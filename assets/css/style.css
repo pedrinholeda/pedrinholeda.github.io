@@ -2157,11 +2157,10 @@ button:active,
 }
 
 /* Lugar vazio onde a caneca é desenhada: o canvas lê a posição dele.
-   No celular fica acima do nome; a partir de 1024px vira a coluna direita. */
+   Só existe a partir de 1024px (coluna direita); no celular a caneca
+   é fundo do texto e não ocupa espaço. */
 .caneca-lugar {
-  width: min(100%, 320px);
-  height: min(34vh, 260px);
-  flex: none;
+  display: none;
 }
 
 @media (min-width: 1024px) {
@@ -2175,6 +2174,7 @@ button:active,
   }
 
   .caneca-lugar {
+    display: block;
     grid-column: 2;
     grid-row: 1;
     width: 100%;
