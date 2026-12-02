@@ -211,6 +211,18 @@ test.describe("caneca ASCII no topo", () => {
     expect(noBotao).toBe(true);
   });
 
+  test("tem lugar próprio: à direita no desktop, acima do nome no celular", async ({ page }, info) => {
+    await page.goto("/");
+    const lugar = await page.locator(".caneca-lugar").boundingBox();
+    const nome = await page.locator("#welcome").boundingBox();
+    expect(lugar.height).toBeGreaterThan(150);
+    if (info.project.name === "desktop") {
+      expect(lugar.x).toBeGreaterThan(nome.x + nome.width - 40);
+    } else {
+      expect(lugar.y + lugar.height).toBeLessThanOrEqual(nome.y);
+    }
+  });
+
   test("desenha e se mexe", async ({ page }) => {
     await page.goto("/");
     await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
