@@ -155,6 +155,7 @@ test.describe("neve de Natal", () => {
     test(`botão aparece em ${data.slice(0, 10)}`, async ({ page }) => {
       await abrirEm(page, data);
       await expect(page.locator("#neve-toggle")).toBeVisible();
+      await expect(page.locator("#neve-toggle")).toHaveText("🎄");
     });
   }
 
