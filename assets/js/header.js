@@ -121,16 +121,16 @@ document.addEventListener("DOMContentLoaded", function () {
       skills_subtitle: "Tecnologias e ferramentas que uso no dia a dia",
       hybrid_dev_title: "Multiplataforma",
       hybrid_dev_desc:
-        "React Native e Flutter para apps em iOS e Android com uma base de código, tipagem forte e UI consistente.",
+        "React Native e Flutter: uma base de código para iOS e Android.",
       native_ios_title: "iOS nativo",
       native_ios_desc:
-        "Swift e SwiftUI com foco em APIs da Apple, padrões de arquitetura e qualidade de código.",
+        "Swift e SwiftUI, perto do ecossistema Apple.",
       architecture_title: "Arquitetura",
       architecture_desc:
-        "Código organizado e escalável com padrões consolidados, pensado para times e produtos que crescem.",
+        "MVVM, Clean Architecture e SOLID, para produtos que crescem.",
       quality_title: "Qualidade",
       quality_desc:
-        "Testes automatizados, análise estática e code review para entregar com segurança e manter o app saudável.",
+        "Jest, Testing Library, SonarQube e code review antes de cada entrega.",
 
 
       // Apps em produção
@@ -280,16 +280,16 @@ document.addEventListener("DOMContentLoaded", function () {
       skills_subtitle: "Technologies and tools I use every day",
       hybrid_dev_title: "Cross-platform",
       hybrid_dev_desc:
-        "React Native and Flutter for iOS and Android apps from a single codebase, with strong typing and consistent UI.",
+        "React Native and Flutter: one codebase for iOS and Android.",
       native_ios_title: "Native iOS",
       native_ios_desc:
-        "Swift and SwiftUI focused on Apple APIs, architecture patterns and code quality.",
+        "Swift and SwiftUI, close to the Apple ecosystem.",
       architecture_title: "Architecture",
       architecture_desc:
-        "Organized, scalable code built on proven patterns, designed for growing teams and products.",
+        "MVVM, Clean Architecture and SOLID, for products that grow.",
       quality_title: "Quality",
       quality_desc:
-        "Automated tests, static analysis and code review to ship safely and keep the app healthy.",
+        "Jest, Testing Library, SonarQube and code review before each release.",
 
 
       // Production apps
