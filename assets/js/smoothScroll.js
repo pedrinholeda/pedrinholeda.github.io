@@ -17,7 +17,8 @@
     frame = null;
   }
 
-  function smoothScrollTo(targetY) {
+  // duracao é opcional; sem ela, cresce com a distância.
+  function smoothScrollTo(targetY, duracao) {
     cancel();
     const maxY = document.documentElement.scrollHeight - window.innerHeight;
     const endY = Math.max(0, Math.min(targetY, maxY));
@@ -26,7 +27,7 @@
     if (Math.abs(distance) < 2) return;
 
     // Duração proporcional à distância, entre 450ms e 1100ms
-    const duration = Math.min(1100, Math.max(450, Math.abs(distance) * 0.5));
+    const duration = duracao || Math.min(1100, Math.max(450, Math.abs(distance) * 0.5));
     const startTime = performance.now();
 
     function step(now) {

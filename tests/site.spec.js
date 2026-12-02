@@ -279,3 +279,67 @@ test.describe("crachá no Sobre", () => {
     expect(await deslocamento(page)).toBeLessThan(1);
   });
 });
+
+test.describe("voltar ao topo (estilingue)", () => {
+  const botao = (page) => page.locator("#backToTop");
+
+  test("só aparece depois do topo, ao subir ou perto do fim", async ({ page }) => {
+    await expect(botao(page)).toHaveCSS("opacity", "0");
+    await expect(botao(page)).toHaveCSS("pointer-events", "none");
+    // Descendo pelo meio da página: continua escondido.
+    for (const y of [900, 1400, 1900]) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(80);
+    }
+    await expect(botao(page)).not.toHaveClass(/visivel/);
+    // Subiu um pouco: aparece.
+    await page.evaluate(() => window.scrollTo(0, 1700));
+    await expect(botao(page)).toHaveClass(/visivel/);
+    // Perto do fim: aparece mesmo descendo.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(botao(page)).not.toHaveClass(/visivel/);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(botao(page)).toHaveClass(/visivel/);
+  });
+
+  test("clique e teclado levam ao topo", async ({ page }) => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await botao(page).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    // Escondido, segue no Tab: ao receber foco, aparece.
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    await botao(page).focus();
+    await expect(botao(page)).toHaveClass(/visivel/);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test("puxar e soltar lança para o topo; puxão curto só devolve", async ({ page, isMobile }) => {
+    test.skip(isMobile, "arrasto com mouse; o toque usa os mesmos eventos de ponteiro");
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(botao(page)).toHaveClass(/visivel/);
+    const c = await botao(page).boundingBox();
+    const meio = { x: c.x + c.width / 2, y: c.y + c.height / 2 };
+
+    // Puxão curto: volta para o lugar e não rola.
+    await page.mouse.move(meio.x, meio.y);
+    await page.mouse.down();
+    await page.mouse.move(meio.x, meio.y + 15, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+
+    // Puxão longo: o elástico aparece e, ao soltar, a página sobe.
+    const y0 = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(meio.x, meio.y);
+    await page.mouse.down();
+    await page.mouse.move(meio.x - 90, meio.y + 20, { steps: 8 }); // no canto, puxa para a esquerda
+    await expect(page.locator("svg.estilingue")).toHaveClass(/ativo/);
+    await page.mouse.up();
+    await expect(page.locator("svg.estilingue")).not.toHaveClass(/ativo/);
+    expect(y0).toBeGreaterThan(1000);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  });
+});

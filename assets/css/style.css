@@ -173,7 +173,7 @@ body.no-scroll {
 .fixed-button {
   position: fixed;
   border: none;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   width: 50px;
@@ -183,14 +183,70 @@ body.no-scroll {
   color: var(--color-black);
   cursor: pointer;
   z-index: 1000;
+  /* Escondido continua no Tab: ao receber foco, o script o mostra. */
   opacity: 0;
-  transition: opacity 0.5s ease, box-shadow 0.5s ease;
+  pointer-events: none;
+  translate: 0 16px;
+  transition: opacity 0.3s ease, translate 0.3s ease,
+    transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
+.fixed-button.visivel,
+.fixed-button.lancado {
+  opacity: 1;
+  pointer-events: auto;
+  translate: 0 0;
+}
+
+/* Voltar ao topo como estilingue (assets/js/actionButton.js) */
 #backToTop {
   bottom: max(20px, env(safe-area-inset-bottom));
   right: max(20px, env(safe-area-inset-right));
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
+  touch-action: none;
+}
+
+#backToTop.puxando {
+  cursor: grabbing;
+  transition: none;
+}
+
+#backToTop.lancado {
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.9, 0.4);
+}
+
+.estilingue {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 999;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.estilingue.ativo {
+  opacity: 1;
+}
+
+.estilingue-forquilha {
+  stroke: var(--color-papel);
+  stroke-width: 5;
+}
+
+.estilingue-elastico {
+  stroke: var(--color-sinal);
+  stroke-width: 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fixed-button {
+    transition: opacity 0.2s;
+  }
 }
 
 .fixed-button i {
