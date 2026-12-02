@@ -7,7 +7,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 - Identidade "ficha técnica": etiquetas de seção, cantos de registro e um cartão de papel no rodapé com código de barras e hora local
 - Topo vivo (`assets/js/asciiHero.js`): uma caneca de café em 3D desenhada em caracteres e o vapor dela espalhado pela tela inteira, com uma "piscina calma" atrás do texto. O cursor arrasta o vapor e deixa um rastro de glifos, clicar abre uma onda e clicar no café mexe a espuma. No celular a caneca vira fundo do texto; com "reduzir movimento", fica parada. As técnicas de desenho vêm do [ascii-sharks](https://github.com/stackedlol/ascii-sharks) (MIT)
 - Micrográficos de pontos: anos, empresas e downloads nos cartões do Sobre, e uma matriz de uso por ano na Stack, com os dados tirados da Experiência (atualize a matriz no `index.html` quando mudar de emprego); fundo pontilhado no topo
-- Crachá pendurado no Sobre (`assets/js/cracha.js`): dá para puxar e soltar, e clicar ou apertar Enter para virar
+- Crachá pendurado no Sobre (`assets/js/cracha.js`): fita impressa com mosquetão; dá para puxar e soltar (o cartão inclina em 3D e o plástico reflete), e clicar ou apertar Enter para virar e ver a assinatura no verso
 - Voltar ao topo em forma de estilingue (`assets/js/actionButton.js`): aparece ao subir a página ou perto do fim; clique e teclado funcionam como sempre, e puxar e soltar lança a página para o topo
 - Página 404 com um buraco negro em caracteres (`404.html`, `assets/js/buracoNegro.js`) que engole o endereço que não existe, e um botão de volta ao início
 - Alguns segredos espalhados pelo site (`assets/js/easterEggs.js`); a primeira dica está no console do navegador
