@@ -366,17 +366,48 @@
               data-aos="fade-left"
               data-aos-duration="1000"
             >
-              <div class="imagem-sobre">
-                <picture>
-                  <source srcset="assets/img/perfil.webp" type="image/webp" />
-                  <img
-                    src="assets/img/perfil.jpg"
-                    alt="Foto de perfil do Pedro Léda"
-                    width="400"
-                    height="369"
-                    loading="lazy"
-                  />
-                </picture>
+              <div class="cracha-area">
+                <svg class="cracha-cordao" aria-hidden="true">
+                  <path class="cracha-fita" d="M0 0" />
+                </svg>
+                <button
+                  type="button"
+                  class="cracha"
+                  aria-pressed="false"
+                >
+                  <span class="cracha-giro">
+                    <span class="cracha-face cracha-frente">
+                      <span class="cracha-topo">
+                        <span class="cracha-serie">PL-01</span>
+                        <span class="ficha-selo" data-i18n="ficha_funcao">mobile</span>
+                      </span>
+                      <span class="cracha-foto">
+                        <picture>
+                          <source srcset="assets/img/perfil.webp" type="image/webp" />
+                          <img
+                            src="assets/img/perfil.jpg"
+                            alt=""
+                            width="400"
+                            height="369"
+                            loading="lazy"
+                            draggable="false"
+                          />
+                        </picture>
+                      </span>
+                      <span class="cracha-nome">Pedro Léda</span>
+                      <span class="cracha-funcao" data-i18n="cracha_funcao">Desenvolvedor mobile</span>
+                      <span class="ficha-hachura"></span>
+                      <svg class="ficha-barras" data-codigo="PL-01" aria-hidden="true"></svg>
+                    </span>
+                    <span class="cracha-face cracha-verso" aria-hidden="true">
+                      <span class="cracha-serie">PL-01</span>
+                      <span class="cracha-recado" data-i18n="cracha_recado">Se você virou o crachá, a gente já tem assunto.</span>
+                      <span class="cracha-validade" data-i18n="cracha_validade">Válido enquanto houver café.</span>
+                      <span class="ficha-hachura"></span>
+                    </span>
+                  </span>
+                  <span class="sr-only" data-i18n="cracha_virar">Virar crachá</span>
+                </button>
               </div>
             </div>
           </div>
@@ -1009,6 +1040,7 @@
     <script src="assets/js/slideSobre.js"></script>
     <script src="assets/js/appsCarrossel.js"></script>
     <script src="assets/js/ficha.js"></script>
+    <script src="assets/js/cracha.js"></script>
     <script src="assets/js/neve.js"></script>
     <script src="assets/vendor/typed.min.js"></script>
     <script src="assets/js/typed.js"></script>
