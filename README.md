@@ -7,6 +7,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 - Identidade "ficha técnica": etiquetas de seção, cantos de registro e um cartão de papel no rodapé com código de barras e hora local
 - Topo com uma caneca de café desenhada em caracteres (`assets/js/asciiHero.js`): o vapor desvia do cursor e glifos acendem por onde ele passa; fica parada com "reduzir movimento"
 - Crachá pendurado no Sobre (`assets/js/cracha.js`): dá para puxar e soltar, e clicar ou apertar Enter para virar
+- Voltar ao topo em forma de estilingue (`assets/js/actionButton.js`): aparece ao subir a página ou perto do fim; clique e teclado funcionam como sempre, e puxar e soltar lança a página para o topo
 - Neve de Natal opcional, com botão que só aparece de 1 a 26 de dezembro (período em `assets/js/neve.js`)
 - Design responsivo (mobile e desktop)
 - Carrossel dos apps em produção, com ícones, números e links para App Store e Google Play
