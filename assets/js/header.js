@@ -124,6 +124,10 @@ document.addEventListener("DOMContentLoaded", function () {
       ficha_contato: "João Pessoa, Brasil",
       ficha_funcao: "mobile",
       ficha_hora: "em João Pessoa",
+      now_label: "Agora",
+      now_work: "provavelmente programando",
+      now_sleep: "provavelmente dormindo",
+      now_break: "provavelmente tomando um café",
       apps: "Apps",
       apps_subtitle:
         "Alguns dos apps em produção em que trabalhei. Downloads da Google Play.",
@@ -183,12 +187,6 @@ document.addEventListener("DOMContentLoaded", function () {
       sending_text: "Enviando...",
 
       // Footer
-      footer_home: "Início",
-      footer_about: "Sobre",
-      footer_skills: "Stack",
-      footer_apps: "Apps",
-      footer_experience: "Experiência",
-      footer_contact: "Contato",
       copyright: `© ${new Date().getFullYear()} Pedro Léda`,
 
       // Rodapé
@@ -210,9 +208,6 @@ document.addEventListener("DOMContentLoaded", function () {
       go_to_apps: "Ir para seção apps",
       go_to_experience: "Ir para seção experiência",
       go_to_contact: "Ir para seção contato",
-      visit_github: "Visitar GitHub",
-      visit_linkedin: "Visitar LinkedIn",
-      footer_menu: "Menu do rodapé",
 
       // Validação do formulário
       validation_name_required: "Nome é obrigatório",
@@ -287,6 +282,10 @@ document.addEventListener("DOMContentLoaded", function () {
       ficha_contato: "João Pessoa, Brazil",
       ficha_funcao: "mobile",
       ficha_hora: "in João Pessoa",
+      now_label: "Now",
+      now_work: "probably coding",
+      now_sleep: "probably asleep",
+      now_break: "probably having a coffee",
       apps: "Apps",
       apps_subtitle:
         "Some of the production apps I worked on. Downloads from Google Play.",
@@ -346,12 +345,6 @@ document.addEventListener("DOMContentLoaded", function () {
       sending_text: "Sending...",
 
       // Footer
-      footer_home: "Home",
-      footer_about: "About",
-      footer_skills: "Stack",
-      footer_apps: "Apps",
-      footer_experience: "Experience",
-      footer_contact: "Contact",
       copyright: `© ${new Date().getFullYear()} Pedro Léda`,
 
       // Footer credits
@@ -373,9 +366,6 @@ document.addEventListener("DOMContentLoaded", function () {
       go_to_apps: "Go to apps section",
       go_to_experience: "Go to experience section",
       go_to_contact: "Go to contact section",
-      visit_github: "Visit GitHub",
-      visit_linkedin: "Visit LinkedIn",
-      footer_menu: "Footer menu",
 
       // Form validation
       validation_name_required: "Name is required",

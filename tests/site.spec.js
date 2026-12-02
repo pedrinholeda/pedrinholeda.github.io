@@ -130,7 +130,7 @@ test.describe("ficha técnica", () => {
 
   test("rodapé mostra código de barras e hora de João Pessoa", async ({ page }) => {
     // 14 caracteres (*BORA UM CAFE*) com 5 barras cada
-    await expect(page.locator(".ficha-rodape .ficha-barras rect")).toHaveCount(70);
+    await expect(page.locator("footer .ficha-barras rect")).toHaveCount(70);
     await expect(page.locator(".ficha-hora")).toHaveText(/^\d{2}:\d{2}$/);
     const hora = await page.locator(".ficha-hora").textContent();
     const esperado = new Intl.DateTimeFormat("pt-BR", {
@@ -540,4 +540,35 @@ test.describe("pontilhados", () => {
     await page.locator("#lang-toggle").click();
     await expect(page.locator(".matriz-uso")).toHaveAttribute("aria-label", /React Native from 2019 to 2026/);
   });
+});
+
+test.describe("rodapé enxuto", () => {
+  test("só assinatura e o bloco agora, sem repetir menu e redes", async ({ page }) => {
+    const rodape = page.locator("footer");
+    await expect(rodape.locator("nav")).toHaveCount(0);
+    await expect(rodape.locator("a[href*='github.com'], a[href*='linkedin.com']")).toHaveCount(0);
+    await expect(rodape.locator("img")).toHaveCount(0);
+    await expect(rodape.locator(".rodape-agora")).toBeVisible();
+    await expect(rodape).toContainText(/© \d{4} Pedro Léda/);
+    // As redes continuam no Contato.
+    await expect(page.locator("#contato a[href*='github.com']")).toHaveCount(1);
+  });
+
+  // Horários em João Pessoa (UTC−3). 2 de dezembro de 2026 é uma quarta.
+  for (const [quando, status, en] of [
+    ["2026-12-02T15:00:00-03:00", "programando", "coding"],
+    ["2026-12-02T02:30:00-03:00", "dormindo", "asleep"],
+    ["2026-12-06T15:00:00-03:00", "café", "coffee"],
+    ["2026-12-02T20:00:00-03:00", "café", "coffee"],
+  ]) {
+    test(`agora: ${quando.slice(0, 16)} mostra ${status}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(quando));
+      await page.goto("/");
+      const agora = page.locator(".rodape-status:not([hidden])");
+      await expect(agora).toHaveCount(1);
+      await expect(agora).toContainText(status);
+      await page.locator("#lang-toggle").click();
+      await expect(agora).toContainText(en);
+    });
+  }
 });

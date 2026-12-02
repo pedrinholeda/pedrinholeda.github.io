@@ -4,7 +4,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 
 ## Funcionalidades
 
-- Identidade "ficha técnica": etiquetas de seção, cantos de registro e um cartão de papel no rodapé com código de barras e hora local
+- Identidade "ficha técnica": etiquetas de seção e cantos de registro; o rodapé tem só a assinatura com código de barras e um bloco "agora" com a hora de João Pessoa e um palpite do que o Pedro está fazendo (`assets/js/ficha.js`)
 - Topo com uma caneca de café em 3D desenhada em caracteres (`assets/js/asciiHero.js`): o vapor sobe em fios, o cursor arrasta o vapor e puxa a luz, segurar o clique sopra e clicar no café mexe a espuma; fica parada com "reduzir movimento". A rampa curta e os glifos de contorno vêm do [ascii-sharks](https://github.com/stackedlol/ascii-sharks) (MIT)
 - Micrográficos de pontos: anos, empresas e downloads nos cartões do Sobre, e uma matriz de uso por ano na Stack, com os dados tirados da Experiência (atualize a matriz no `index.html` quando mudar de emprego); fundo pontilhado no topo
 - Crachá pendurado no Sobre (`assets/js/cracha.js`): dá para puxar e soltar, e clicar ou apertar Enter para virar
