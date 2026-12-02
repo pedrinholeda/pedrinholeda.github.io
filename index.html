@@ -18,7 +18,7 @@
     />
     <meta name="author" content="Pedro Léda" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#f5f5f2" />
+    <meta name="theme-color" content="#f3ead7" />
     <script>
       // Tema antes da primeira pintura, para a página não piscar:
       // a escolha salva ou, sem ela, o tema claro.
@@ -147,6 +147,7 @@
           <a href="#contato" data-i18n="menu_contact" data-section="contato">Contato</a>
         </nav>
         <div class="menu">
+          <div class="ajustes">
           <button
             type="button"
             id="neve-toggle"
@@ -157,7 +158,7 @@
             title="Neve de Natal"
             hidden
           >
-            <span aria-hidden="true">*</span>
+            <span aria-hidden="true">🎄</span>
           </button>
           <button
             type="button"
@@ -182,6 +183,7 @@
           >
             EN
           </button>
+          </div>
           <label
             class="hamburger"
             id="menuToggleLabel"
@@ -223,7 +225,7 @@
             <a
               href="#skills"
               data-i18n-aria-label="go_to_skills"
-              aria-label="Ir para seção skills"
+              aria-label="Ir para seção stack"
               data-i18n="menu_skills"
               data-section="skills"
               >STACK</a
@@ -282,8 +284,8 @@
               data-aos-duration="1000"
             >
               <p data-i18n="intro_text">
-                Há mais de 5 anos criando aplicativos móveis com tecnologias
-                nativas e multiplataforma, da arquitetura à publicação nas lojas.
+                Crio aplicativos móveis com tecnologias nativas e
+                multiplataforma, da arquitetura à publicação nas lojas.
               </p>
             </div>
             <div
@@ -324,35 +326,10 @@
       <!--Sobre-->
       <section id="sobre" class="sobre" aria-labelledby="sobre-titulo">
         <div class="container-sobre">
-          <!--Slide Sobre-->
-          <div
-            class="headline-sobre"
-            data-aos="fade-up"
-            data-aos-duration="1000"
-          >
-            <div
-              class="headline-scroll"
-              id="headline-scroll"
-              aria-hidden="true"
-            >
-              <span class="bold" data-i18n="menu_about">SOBRE</span>
-              <span class="divisor"></span>
-              <span class="light" data-i18n="menu_about">SOBRE</span>
-              <span class="divisor"></span>
-              <span class="bold" data-i18n="menu_about">SOBRE</span>
-              <span class="divisor"></span>
-              <span class="light" data-i18n="menu_about">SOBRE</span>
-              <span class="divisor"></span>
-              <span class="bold" data-i18n="menu_about">SOBRE</span>
-              <span class="divisor"></span>
-              <span class="light" data-i18n="menu_about">SOBRE</span>
-              <span class="divisor"></span>
-            </div>
-          </div>
           <p class="ficha-secao" aria-hidden="true">
             <span class="ficha-indice">01/05</span>
             <span class="ficha-regua"></span>
-            <span class="ficha-fato" data-i18n="ficha_sobre">desde 2019</span>
+            <span class="ficha-fato" data-i18n="ficha_sobre">iOS e Android</span>
           </p>
           <div class="conteudo-sobre">
             <div
@@ -381,12 +358,6 @@
                   <span class="pontos-legenda" aria-hidden="true"><b>2019</b><b>2026</b></span>
                 </li>
                 <li>
-                  <strong>6</strong>
-                  <span data-i18n="stat_companies">empresas</span>
-                  <span class="pontos pontos-linha" aria-hidden="true"><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-atual"></i></span>
-                  <span class="pontos-legenda" aria-hidden="true"><b data-i18n="stat_companies_now">a atual em vermelho</b></span>
-                </li>
-                <li>
                   <strong>45M+</strong>
                   <span data-i18n="stat_downloads">downloads nos apps em que trabalhei</span>
                   <span class="pontos pontos-milhoes" aria-hidden="true"><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i><i class="ponto-on"></i></span>
@@ -401,13 +372,15 @@
             >
               <div class="cracha-area">
                 <svg class="cracha-cordao" aria-hidden="true">
-                  <path class="cracha-fita" d="M0 0" />
+                  <path id="cracha-fita" class="cracha-fita" d="M0 0" />
+                  <text class="cracha-fita-texto"><textPath href="#cracha-fita" startOffset="24">PEDRO LÉDA · MOBILE · PEDRO LÉDA · MOBILE · PEDRO LÉDA · MOBILE · PEDRO LÉDA · MOBILE · PEDRO LÉDA · MOBILE · PEDRO LÉDA · MOBILE · PEDRO LÉDA · MOBILE · PEDRO LÉDA · MOBILE ·</textPath></text>
                 </svg>
                 <button
                   type="button"
                   class="cracha"
                   aria-pressed="false"
                 >
+                  <span class="cracha-presilha" aria-hidden="true"></span>
                   <span class="cracha-giro">
                     <span class="cracha-face cracha-frente">
                       <span class="cracha-topo">
@@ -429,14 +402,27 @@
                       </span>
                       <span class="cracha-nome">Pedro Léda</span>
                       <span class="cracha-funcao" data-i18n="cracha_funcao">Desenvolvedor mobile</span>
+                      <span class="cracha-dados">
+                        <span><small data-i18n="cracha_desde">desde</small>2019</span>
+                        <span><small data-i18n="cracha_base">base</small>João Pessoa</span>
+                        <span><small data-i18n="cracha_validade_rotulo">validade</small>12/26</span>
+                      </span>
                       <span class="ficha-hachura"></span>
                       <svg class="ficha-barras" data-codigo="PL-01" aria-hidden="true"></svg>
+                      <span class="cracha-brilho" aria-hidden="true"></span>
                     </span>
                     <span class="cracha-face cracha-verso" aria-hidden="true">
                       <span class="cracha-serie">PL-01</span>
                       <span class="cracha-recado" data-i18n="cracha_recado">Se você virou o crachá, a gente já tem assunto.</span>
+                      <svg class="cracha-assinatura" viewBox="0 0 160 56" aria-hidden="true">
+                        <path
+                          pathLength="1"
+                          d="M8 40 C 10 26, 12 12, 16 8 C 20 4, 30 8, 28 16 C 26 24, 16 26, 14 24 M 14 24 C 18 34, 22 40, 30 34 C 36 30, 34 22, 40 24 C 46 26, 40 36, 46 36 C 52 36, 54 22, 60 22 C 64 22, 62 34, 68 32 C 74 30, 76 14, 80 10 C 82 26, 80 36, 86 34 C 92 32, 94 24, 100 26 C 106 28, 100 36, 108 34 C 116 32, 120 26, 126 28 C 132 30, 130 38, 124 38 C 118 38, 118 28, 128 26 C 138 24, 146 30, 154 22"
+                        />
+                      </svg>
                       <span class="cracha-validade" data-i18n="cracha_validade">Válido enquanto houver café.</span>
                       <span class="ficha-hachura"></span>
+                      <span class="cracha-brilho" aria-hidden="true"></span>
                     </span>
                   </span>
                   <span class="sr-only" data-i18n="cracha_virar">Virar crachá</span>
@@ -521,8 +507,7 @@
           <div class="headline-secao" data-aos="fade-up" data-aos-duration="1000">
             <h2 id="experiencia-titulo" data-i18n="experiences">Experiência</h2>
             <p data-i18n="experiences_subtitle">
-              Mais de 5 anos construindo apps em produção, de produtos internos a
-              apps com milhões de downloads.
+              Onde trabalhei, do emprego atual ao primeiro.
             </p>
           </div>
 
@@ -931,76 +916,19 @@
       <!--Fim Contato-->
       <!--Footer-->
       <footer class="footer" id="footer">
-        <div class="container-footer">
-          <div class="footer-column logo-column">
-            <a href="#inicio" aria-label="Pedro Léda - Início">
-              <img
-                src="assets/img/logo-branco.png"
-                alt="Logo Pedro Léda"
-                width="120"
-                height="120"
-                loading="lazy"
-              />
-            </a>
-          </div>
-          <div class="footer-column menu-column">
-            <nav
-              class="footer-nav"
-              data-i18n-aria-label="footer_menu"
-              aria-label="Menu do rodapé"
-            >
-              <a href="#inicio" data-i18n="footer_home">Início</a>
-              <a href="#sobre" data-i18n="footer_about">Sobre</a>
-              <a href="#skills" data-i18n="footer_skills">Stack</a>
-              <a href="#experiencia" data-i18n="footer_experience">Experiência</a>
-              <a href="#apps" data-i18n="footer_apps">Apps</a>
-              <a href="#contato" data-i18n="footer_contact">Contato</a>
-            </nav>
-          </div>
-          <div class="footer-column social-column">
-            <ul class="social-links">
-              <li>
-                <a
-                  href="https://github.com/pedrinholeda"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-i18n-aria-label="visit_github"
-                  aria-label="Visitar GitHub"
-                >
-                  <i class="bi bi-github" aria-hidden="true"></i> GitHub
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.linkedin.com/in/pedroleda/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-i18n-aria-label="visit_linkedin"
-                  aria-label="Visitar LinkedIn"
-                >
-                  <i class="bi bi-linkedin" aria-hidden="true"></i> LinkedIn
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div class="ficha-rodape">
-          <div class="ficha-rodape-topo">
-            <span class="ficha-serie">PL-01</span>
-            <span class="ficha-selo" data-i18n="ficha_funcao">mobile</span>
-          </div>
-          <span class="ficha-hachura" aria-hidden="true"></span>
-          <div class="ficha-rodape-meio">
-            <span>Pedro Léda</span>
-            <span>
-              <time class="ficha-hora" datetime="">--:--</time>
-              <span data-i18n="ficha_hora">em João Pessoa</span>
-            </span>
-          </div>
-          <svg class="ficha-barras" data-codigo="BORA UM CAFE" aria-hidden="true" focusable="false"></svg>
-        </div>
-        <div class="credits-column">
+        <p class="rodape-agora">
+          <span class="rodape-rotulo" data-i18n="now_label">Agora</span>
+          <span>
+            <time class="ficha-hora" datetime="">--:--</time>
+            <span data-i18n="ficha_hora">em João Pessoa</span>,
+            <span class="rodape-status" data-status="trabalho" data-i18n="now_work">provavelmente programando</span>
+            <span class="rodape-status" data-status="sono" data-i18n="now_sleep" hidden>provavelmente dormindo</span>
+            <span class="rodape-status" data-status="folga" data-i18n="now_break" hidden>provavelmente tomando um café</span>
+          </span>
+        </p>
+        <div class="rodape-assinatura">
           <p data-i18n="copyright">&copy; 2026 Pedro Léda</p>
+          <svg class="ficha-barras" data-codigo="BORA UM CAFE" aria-hidden="true" focusable="false"></svg>
           <p>
             <span data-i18n="made_with">Feito com café e código</span>
             <i class="bi bi-cup-hot-fill" aria-hidden="true"></i>
@@ -1025,7 +953,6 @@
     <script src="assets/js/header.js"></script>
     <script src="assets/js/tema.js"></script>
     <script src="assets/js/actionButton.js"></script>
-    <script src="assets/js/slideSobre.js"></script>
     <script src="assets/js/appsCarrossel.js"></script>
     <script src="assets/js/ficha.js"></script>
     <script src="assets/js/cracha.js"></script>
