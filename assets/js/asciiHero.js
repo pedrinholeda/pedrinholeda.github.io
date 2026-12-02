@@ -6,8 +6,13 @@
 // A geometria é calculada uma vez por tamanho de tela; a cada quadro só se
 // refaz a luz, a faixa impressa que gira, a espuma do café e o vapor.
 //
-// Interações: o cursor arrasta o vapor e puxa a luz; segurar o clique sopra o
-// vapor; clicar no café mexe a espuma. É decoração: o canvas não recebe
+// O topo inteiro é a cena, como no ascii-sharks: o vapor se espalha pela tela
+// com correntes e vento, e uma "piscina calma" atrás do texto o deixa legível.
+// No desktop a caneca é grande e apoiada fora do quadro; no celular vira fundo.
+//
+// Interações: o cursor arrasta o vapor, puxa a luz e deixa um rastro de
+// glifos salmão; clicar abre uma onda no vapor; segurar sopra; clicar no
+// café mexe a espuma. É decoração: o canvas não recebe
 // cliques, pausa fora da tela e vira um quadro parado com "reduzir movimento".
 (function () {
   const canvas = document.getElementById("ascii-hero");
@@ -20,7 +25,10 @@
   // Do mais vazio ao mais denso. Rampa curta e encorpada, e glifos leves no
   // contorno: técnica do ascii-sharks (github.com/stackedlol/ascii-sharks, MIT).
   const RAMPA = ":;t%SX8#@";
-  const CONTORNO = ".',`";
+  const CONTORNO = ".',`"; // contorno com pouca cobertura
+  const CONTORNO_CHEIO = ":;"; // contorno quase todo coberto
+  const RAMPA_PIRES = ".:;t%S"; // o pires fica mais leve que a caneca
+  const RAMPA_RASTRO = ".:+*";
   const RAMPA_VAPOR = " .·:-~=+*";
   const FAIXA = "CAFÉ E CÓDIGO · PL-01 · ";
   const FPS = 30;
@@ -50,6 +58,10 @@
   let trocaEm = 0;
   let refazerEm = 0;
   let boca = { centro: { x: 0, y: 0 }, rx: 1, ry: 1 };
+  let estreito = false; // celular: a caneca vira fundo do texto
+  let calma = new Float32Array(0); // 1 longe do texto, ~0.15 atrás dele
+  let rastro = new Float32Array(0); // por onde o cursor passou (apaga devagar)
+  let ondas = []; // cliques: anéis que se abrem no vapor
 
   // ---------- Câmera ----------
   // Ortográfica, olhando de cima num ângulo de ~24 graus.
@@ -201,50 +213,81 @@
     const c1 = Math.min(colunas, Math.ceil((alvo.x + meiaL) / celW));
     const l0 = Math.max(0, Math.floor((alvo.y - 1.75 * escala) / celH));
     const l1 = Math.min(linhas, Math.ceil((alvo.y + 1.0 * escala) / celH));
+    // Lança um raio pelo ponto (px, py) da tela; devolve o acerto ou null.
+    function raio(px, py) {
+      const s = (px - alvo.x) / escala;
+      const u = (alvo.y - py) / escala;
+      // Origem do raio: no plano da câmera, recuada
+      const ox = CENTRO[0] + s;
+      const oy = CENTRO[1] + u * CIMA[1] - 4 * DIR[1];
+      const oz = CENTRO[2] + u * CIMA[2] - 4 * DIR[2];
+      let dist = 0;
+      for (let i = 0; i < 64 && dist < 8; i++) {
+        const x = ox + DIR[0] * dist;
+        const y = oy + DIR[1] * dist;
+        const z = oz + DIR[2] * dist;
+        const [d, mat] = cena(x, y, z, t);
+        if (d < 0.0015) return { x, y, z, mat };
+        dist += d * 0.9;
+      }
+      return null;
+    }
+    function celula(c, l, acerto, cob) {
+      const { x, y, z, mat } = acerto;
+      const n = normal(cena, x, y, z, t);
+      celulas.push({
+        c,
+        l,
+        mat,
+        n,
+        x,
+        y,
+        z,
+        sombra: sombra(cena, x + n[0] * 0.01, y + n[1] * 0.01, z + n[2] * 0.01, t),
+        angulo: Math.atan2(z, x),
+        cob,
+      });
+      ocupado[l * colunas + c] = 1;
+    }
+    const centro = new Uint8Array(colunas * linhas);
     for (let l = l0; l < l1; l++) {
       for (let c = c0; c < c1; c++) {
-        const s = (c * celW + celW / 2 - alvo.x) / escala;
-        const u = (alvo.y - (l * celH + celH / 2)) / escala;
-        // Origem do raio: no plano da câmera, recuada
-        const ox = CENTRO[0] + s;
-        const oy = CENTRO[1] + u * CIMA[1] - 4 * DIR[1];
-        const oz = CENTRO[2] + u * CIMA[2] - 4 * DIR[2];
-        let dist = 0;
-        let acertou = null;
-        for (let i = 0; i < 64 && dist < 8; i++) {
-          const x = ox + DIR[0] * dist;
-          const y = oy + DIR[1] * dist;
-          const z = oz + DIR[2] * dist;
-          const [d, mat] = cena(x, y, z, t);
-          if (d < 0.0015) {
-            acertou = { x, y, z, mat };
-            break;
-          }
-          dist += d * 0.9;
-        }
-        if (!acertou) continue;
-        const { x, y, z, mat } = acertou;
-        const n = normal(cena, x, y, z, t);
-        celulas.push({
-          c,
-          l,
-          mat,
-          n,
-          x,
-          y,
-          z,
-          sombra: sombra(cena, x + n[0] * 0.01, y + n[1] * 0.01, z + n[2] * 0.01, t),
-          angulo: Math.atan2(z, x),
-          borda: false,
-        });
-        ocupado[l * colunas + c] = 1;
+        const acerto = raio(c * celW + celW / 2, l * celH + celH / 2);
+        if (!acerto) continue;
+        centro[l * colunas + c] = 1;
+        celula(c, l, acerto, 1);
       }
     }
-    // Contorno: células com algum vizinho vazio ganham glifos leves.
-    for (const k of celulas) {
-      const i = k.l * colunas + k.c;
-      k.borda =
-        !ocupado[i - 1] || !ocupado[i + 1] || !ocupado[i - colunas] || !ocupado[i + colunas];
+    // Contorno com cobertura parcial (técnica do ascii-sharks): nas células
+    // da borda, quatro raios por célula dizem quanto dela a caneca cobre.
+    const SUB = [
+      [0.25, 0.25],
+      [0.75, 0.25],
+      [0.25, 0.75],
+      [0.75, 0.75],
+    ];
+    const porIndice = new Map(celulas.map((k) => [k.l * colunas + k.c, k]));
+    for (let l = Math.max(1, l0); l < Math.min(linhas - 1, l1); l++) {
+      for (let c = Math.max(1, c0); c < Math.min(colunas - 1, c1); c++) {
+        const i = l * colunas + c;
+        const v = centro[i];
+        const vizinhoDiferente =
+          centro[i - 1] !== v || centro[i + 1] !== v || centro[i - colunas] !== v || centro[i + colunas] !== v;
+        if (!vizinhoDiferente) continue;
+        let acertos = 0;
+        let primeiro = null;
+        for (const [fx, fy] of SUB) {
+          const a = raio(c * celW + fx * celW, l * celH + fy * celH);
+          if (a) {
+            acertos++;
+            primeiro = primeiro || a;
+          }
+        }
+        const cob = acertos / SUB.length;
+        const k = porIndice.get(i);
+        if (k) k.cob = Math.max(0.25, cob);
+        else if (primeiro) celula(c, l, primeiro, cob);
+      }
     }
     // A boca do café, na tela, para o vapor e para o clique.
     boca = {
@@ -259,8 +302,8 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     largura = hero.clientWidth;
     altura = hero.clientHeight;
-    const estreito = largura < 700;
-    fonte = estreito ? 9 : 11;
+    estreito = largura < 1024;
+    fonte = largura < 700 ? 9 : 11;
     celW = fonte * 0.62;
     celH = fonte * 1.12;
     colunas = Math.ceil(largura / celW);
@@ -272,17 +315,41 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.textBaseline = "top";
 
-    // O lugar da caneca vem do layout (uma caixa vazia no topo).
     const caixaHero = hero.getBoundingClientRect();
-    const r = lugar
-      ? lugar.getBoundingClientRect()
-      : { left: caixaHero.left + largura * 0.6, top: caixaHero.top + altura * 0.3, width: largura * 0.35, height: altura * 0.5 };
-    escala = Math.max(40, Math.min(r.height / 2.3, r.width / 2.35));
-    alvo = {
-      x: r.left - caixaHero.left + r.width / 2,
-      y: r.top - caixaHero.top + r.height * 0.55,
-    };
+    if (!estreito && lugar && lugar.offsetWidth) {
+      // Desktop: caneca grande na coluna da direita, com o pires cortado
+      // pela borda de baixo, como algo apoiado fora do quadro.
+      const r = lugar.getBoundingClientRect();
+      escala = Math.max(60, Math.min(altura * 0.3, r.width / 1.9));
+      alvo = { x: r.left - caixaHero.left + r.width / 2, y: altura - escala * 1.5 };
+    } else {
+      // Celular: a caneca vira fundo do texto, no meio da tela.
+      escala = Math.max(50, Math.min(largura / 2.3, altura * 0.22));
+      alvo = { x: largura / 2, y: altura * 0.58 };
+    }
     densidade = new Float32Array(colunas * linhas);
+    rastro = new Float32Array(colunas * linhas);
+    ondas = [];
+
+    // Piscina calma atrás do texto: vapor e (no celular) a caneca ficam fracos ali.
+    calma = new Float32Array(colunas * linhas).fill(1);
+    const texto = hero.querySelector(".conteudo-inicio");
+    if (texto) {
+      const t = texto.getBoundingClientRect();
+      const cx = t.left - caixaHero.left + t.width / 2;
+      const cy = t.top - caixaHero.top + t.height / 2;
+      const rx = t.width * 0.62;
+      const ry = t.height * 0.62;
+      for (let l = 0; l < linhas; l++) {
+        for (let c = 0; c < colunas; c++) {
+          const ex = (c * celW + celW / 2 - cx) / rx;
+          const ey = (l * celH + celH / 2 - cy) / ry;
+          const e = ex * ex + ey * ey;
+          const f = Math.max(0, Math.min(1, (e - 0.45) / 0.7));
+          calma[l * colunas + c] = 0.15 + 0.85 * f * f * (3 - 2 * f);
+        }
+      }
+    }
     construir();
     particulas = [];
   }
@@ -299,7 +366,7 @@
 
   // ---------- Vapor ----------
   function maxParticulas() {
-    return largura < 700 ? 90 : 170;
+    return estreito ? 150 : 260;
   }
 
   // Sorteio do vapor. Com "reduzir movimento" usa uma semente fixa, para o
@@ -327,7 +394,7 @@
       vx: (sorteio() - 0.5) * escala * 0.05,
       vy: -escala * (0.14 + sorteio() * 0.14),
       vida: 1,
-      dura: 3.2 + sorteio() * 2.6,
+      dura: 6 + sorteio() * 4,
       semente: sorteio() * 100,
     };
   }
@@ -338,14 +405,14 @@
       return;
     }
     const total = maxParticulas() * (1 + Math.min(1, mexida) * 0.6);
-    const porQuadro = Math.ceil((total / 4) * dt);
+    const porQuadro = Math.ceil((total / 6) * dt);
     for (let i = 0; i < porQuadro && particulas.length < total; i++) particulas.push(nova());
 
     const sobe = escala * 0.32; // empuxo, proporcional ao tamanho
     for (let i = particulas.length - 1; i >= 0; i--) {
       const p = particulas[i];
       p.vida -= dt / p.dura;
-      if (p.vida <= 0 || p.y < -20) {
+      if (p.vida <= 0 || p.y < -60 || p.x < -80 || p.x > largura + 80) {
         particulas.splice(i, 1);
         continue;
       }
@@ -358,6 +425,24 @@
         escala *
         idade *
         dt;
+      // Campo de correntes: redemoinhos lentos pela tela toda, e no desktop
+      // um vento leve que leva o vapor para cima do texto.
+      p.vx += (Math.sin(p.y * 0.011 + t * 0.5 + p.semente * 0.1) * 34 + Math.sin(p.x * 0.008 - t * 0.3) * 18) * idade * dt;
+      p.vy += Math.cos(p.x * 0.01 + t * 0.4 + p.semente) * 14 * idade * dt;
+      if (!estreito) p.vx -= escala * 0.3 * idade * dt;
+      // Cliques: o anel que passa empurra o vapor para fora
+      for (const o of ondas) {
+        const raioOnda = (t - o.t) * escala * 1.4;
+        const dx = p.x - o.x;
+        const dy = p.y - o.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const faixa = Math.abs(d - raioOnda);
+        if (faixa < escala * 0.25) {
+          const f = (1 - faixa / (escala * 0.25)) * (1 - (t - o.t) / 1.4);
+          p.vx += (dx / d) * 520 * f * dt;
+          p.vy += (dy / d) * 520 * f * dt;
+        }
+      }
       // O cursor arrasta o vapor por onde passa
       if (ponteiro.ativo) {
         const dx = p.x - ponteiro.x;
@@ -388,7 +473,7 @@
     for (const p of particulas) {
       const idade = 1 - p.vida;
       const peso = Math.min(1, idade * 5) * p.vida * 0.8; // entra e sai suave
-      const espalha = 1 + idade * 2.6; // em células
+      const espalha = 1 + idade * 4; // em células: nuvens cada vez mais soltas
       // Cada fio ondula em S, mais solto quanto mais alto.
       const fase = p.fio * 2.1;
       const onda = Math.sin(p.y * 0.016 + t * 1.2 + fase) * escala * 0.22 * idade;
@@ -421,21 +506,46 @@
     ctx.clearRect(0, 0, largura, altura);
     ctx.font = `600 ${fonte}px "JetBrains Mono", ui-monospace, monospace`;
 
-    // Vapor (atrás da caneca)
+    // Vapor (atrás da caneca), rastro do cursor e anéis dos cliques
     vaporDensidade(relogio);
-    ctx.fillStyle = tinta;
-    ctx.globalAlpha = claro ? 0.5 : 0.55;
+    const alfaVapor = (claro ? 0.5 : 0.55) * (estreito ? 0.85 : 1);
+    const aneis = ondas.map((o) => ({ x: o.x, y: o.y, r: (relogio - o.t) * escala * 1.4, a: 1 - (relogio - o.t) / 1.4 }));
     for (let l = 0; l < linhas; l++) {
       const base = l * colunas;
+      const y = l * celH + celH / 2;
       for (let c = 0; c < colunas; c++) {
-        const d = densidade[base + c];
-        if (d < 0.09 || ocupado[base + c]) continue;
+        const i = base + c;
+        if (ocupado[i]) continue;
+        const x = c * celW + celW / 2;
+        const r = rastro[i];
+        if (r > 0.06) {
+          ctx.globalAlpha = Math.min(1, r) * 0.75;
+          ctx.fillStyle = destaque;
+          ctx.fillText(caractere(RAMPA_RASTRO, Math.min(0.99, r)), c * celW, l * celH);
+          continue;
+        }
+        let anel = 0;
+        for (const o of aneis) {
+          const faixa = Math.abs(Math.hypot(x - o.x, y - o.y) - o.r);
+          if (faixa < celW * 1.8) anel = Math.max(anel, o.a * (1 - faixa / (celW * 1.8)));
+        }
+        if (anel > 0.1) {
+          ctx.globalAlpha = Math.min(1, anel * 1.1);
+          ctx.fillStyle = anel > 0.55 ? destaque : tinta;
+          ctx.fillText(anel > 0.55 ? "+" : anel > 0.3 ? ":" : "·", c * celW, l * celH);
+          continue;
+        }
+        const d = densidade[i] * calma[i];
+        if (d < 0.09) continue;
+        ctx.globalAlpha = alfaVapor;
+        ctx.fillStyle = tinta;
         ctx.fillText(caractere(RAMPA_VAPOR, Math.min(1, d * 0.6)), c * celW, l * celH);
       }
     }
 
     // Luz: puxada de leve na direção do cursor
-    let luz = LUZ_BASE;
+    // Sem cursor, a luz passeia devagar: a caneca nunca fica parada.
+    let luz = normalizar([LUZ_BASE[0] + Math.sin(relogio * 0.35) * 0.45, LUZ_BASE[1], LUZ_BASE[2] + Math.cos(relogio * 0.27) * 0.2]);
     if (ponteiro.ativo && !calmo.matches) {
       const ox = Math.max(-1, Math.min(1, (ponteiro.x - alvo.x) / (escala * 3)));
       const oy = Math.max(-1, Math.min(1, (ponteiro.y - alvo.y) / (escala * 3)));
@@ -455,8 +565,11 @@
       let cor = tinta;
       let alfa = 1;
 
+      const dentro = k.mat === 1 && k.y > Y_CAFE - 0.02 && k.n[0] * k.x + k.n[2] * k.z < 0;
       if (k.mat === 1 && k.n[1] > 0.6 && k.y > 1.22) {
         b = 0.9; // a borda de cima da caneca, clara
+      } else if (dentro) {
+        b *= 0.55; // a parede de dentro, na sombra da boca
       } else if (k.mat === 1 && figuraNome === "caneca") {
         // Faixa impressa em volta do corpo
         const naParede = Math.abs(comp(k.x, k.z) - R_CORPO) < 0.04;
@@ -502,15 +615,19 @@
         b = 0.22 + 0.12 * Math.sin(k.x * 14 + tc * 3);
       }
 
-      if (!ch && k.borda) {
-        ch = CONTORNO[(k.c * 7 + k.l * 3) % CONTORNO.length];
-        alfa = 0.85;
+      if (!ch && k.cob < 1) {
+        // Contorno: glifo leve ou cheio conforme quanto da célula é caneca.
+        const jogo = k.cob < 0.5 ? CONTORNO : CONTORNO_CHEIO;
+        ch = jogo[(k.c * 7 + k.l * 3) % jogo.length];
+        alfa = 0.45 + k.cob * 0.5;
       }
       if (!ch) {
         // No tema claro, luz é papel: superfície clara usa menos tinta.
         const nivel = claro ? 0.1 + (1 - Math.min(1, b)) * 0.85 : Math.min(1, b);
-        ch = caractere(RAMPA, nivel);
+        ch = caractere(k.mat === 3 ? RAMPA_PIRES : RAMPA, nivel);
       }
+      // No celular a caneca é fundo: fraca, e mais ainda atrás do texto.
+      if (estreito) alfa *= 0.4 * calma[k.l * colunas + k.c];
       ctx.globalAlpha = alfa;
       ctx.fillStyle = cor;
       ctx.fillText(ch, k.c * celW, k.l * celH);
@@ -537,6 +654,9 @@
       refazerEm = agora + 140;
       construir();
     }
+    const apaga = Math.exp(-dt * 1.6);
+    for (let i = 0; i < rastro.length; i++) if (rastro[i]) rastro[i] = rastro[i] > 0.02 ? rastro[i] * apaga : 0;
+    ondas = ondas.filter((o) => relogio - o.t < 1.4);
     vaporPasso(dt, relogio);
     desenhar();
   }
@@ -572,6 +692,27 @@
     return { x: e.clientX - r.left, y: e.clientY - r.top, dentro: e.clientY >= r.top && e.clientY <= r.bottom };
   }
 
+  // Acende as células ao longo do caminho do cursor.
+  function marcarRastro(x0, y0, x1, y1) {
+    if (!rastro.length) return;
+    const passos = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (celW * 0.8)));
+    for (let s = 0; s <= passos; s++) {
+      const x = x0 + ((x1 - x0) * s) / passos;
+      const y = y0 + ((y1 - y0) * s) / passos;
+      const c = Math.floor(x / celW);
+      const l = Math.floor(y / celH);
+      for (let dl = -1; dl <= 1; dl++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const cc = c + dc;
+          const ll = l + dl;
+          if (cc < 0 || ll < 0 || cc >= colunas || ll >= linhas) continue;
+          const i = ll * colunas + cc;
+          rastro[i] = Math.max(rastro[i], dl === 0 && dc === 0 ? 1 : 0.55);
+        }
+      }
+    }
+  }
+
   window.addEventListener(
     "pointermove",
     (e) => {
@@ -581,6 +722,7 @@
       if (ponteiro.ativo) {
         ponteiro.vx = ponteiro.vx * 0.5 + ((p.x - ponteiro.x) / dt) * 500;
         ponteiro.vy = ponteiro.vy * 0.5 + ((p.y - ponteiro.y) / dt) * 500;
+        if (p.dentro) marcarRastro(ponteiro.x, ponteiro.y, p.x, p.y);
       } else {
         ponteiro.vx = 0;
         ponteiro.vy = 0;
@@ -610,6 +752,9 @@
         for (let i = 0; i < 60; i++) particulas.push(nova());
         return;
       }
+      // Em qualquer outro lugar do topo: uma onda se abre no vapor.
+      ondas.push({ x: p.x, y: p.y, t: relogio });
+      if (ondas.length > 3) ondas.shift();
       ponteiro.soprando = true;
     },
     { passive: true }
@@ -666,6 +811,15 @@
     },
     get figura() {
       return figuraNome;
+    },
+    // Estado visível, para os testes.
+    get rastro() {
+      let n = 0;
+      for (const v of rastro) if (v > 0.06) n++;
+      return n;
+    },
+    get ondas() {
+      return ondas.length;
     },
     // Onde está o café na tela (para os testes).
     get boca() {

@@ -12,7 +12,7 @@
     void raiz.offsetWidth; // aplica os estilos novos antes de religar as transições
     requestAnimationFrame(() => requestAnimationFrame(() => raiz.classList.remove("trocando-tema")));
     if (botao) botao.setAttribute("aria-pressed", String(tema === "claro"));
-    if (meta) meta.setAttribute("content", tema === "claro" ? "#f5f5f2" : "#000000");
+    if (meta) meta.setAttribute("content", tema === "claro" ? "#f3ead7" : "#000000");
     document.dispatchEvent(new CustomEvent("tema", { detail: tema }));
   }
 
