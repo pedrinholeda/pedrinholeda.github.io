@@ -343,3 +343,54 @@ test.describe("voltar ao topo (estilingue)", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
 });
+
+test.describe("página 404", () => {
+  const ENDERECO = "/projetos/app-que-sumiu";
+  test.use({ locale: "pt-BR" });
+
+  test("responde 404, mostra o endereço e leva de volta ao início", async ({ page }) => {
+    const resposta = await page.goto(ENDERECO);
+    expect(resposta.status()).toBe(404);
+    await expect(page.locator("h1")).toHaveText("Esta página caiu num buraco negro.");
+    await expect(page.locator(".caminho-404")).toHaveText(ENDERECO);
+    await expect(page.locator("#buraco-negro")).toHaveAttribute("aria-hidden", "true");
+    // Folha de estilo e script carregam mesmo num endereço com subpastas.
+    await expect(page.locator(".cta")).toHaveCSS("border-radius", "50px");
+
+    await page.locator(".cta").click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("#welcome")).toBeVisible();
+  });
+
+  test("sem violações de acessibilidade (axe)", async ({ page }) => {
+    await page.goto(ENDERECO);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  });
+
+  test("o buraco negro gira, e fica parado com reduzir movimento", async ({ page }) => {
+    const retrato = () => page.locator("#buraco-negro").evaluate((c) => c.toDataURL());
+    await page.goto(ENDERECO);
+    await expect.poll(async () => (await retrato()).length).toBeGreaterThan(5000);
+    const antes = await retrato();
+    await page.waitForTimeout(300);
+    expect(await retrato()).not.toBe(antes);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect.poll(async () => (await retrato()).length).toBeGreaterThan(5000);
+    const parado = await retrato();
+    await page.waitForTimeout(300);
+    expect(await retrato()).toBe(parado);
+  });
+
+  test.describe("em inglês", () => {
+    test.use({ locale: "en-US" });
+    test("usa o idioma do navegador", async ({ page }) => {
+      await page.goto(ENDERECO);
+      await expect(page.locator("h1")).toHaveText("This page fell into a black hole.");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await expect(page.locator(".cta")).toContainText("Back to the home page");
+    });
+  });
+});
