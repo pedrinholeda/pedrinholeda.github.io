@@ -15,6 +15,15 @@
   --color-gray2: #9c9d9d;
   --color-white: #f6f6f6;
   --color-destaque1: #e7fc00;
+  /* Identidade "ficha técnica": artefatos cor de papel, um vermelho de sinal
+     usado com parcimônia e uma mono para números e etiquetas. */
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  --color-papel: #e4e4df;
+  --color-papel-tinta: #161616;
+  --color-papel-apagado: #55554f;
+  --color-sinal: #ff4f5e;
+  /* Pontilhado reutilizável (réguas e divisórias) */
+  --pontilhado: radial-gradient(circle, var(--color-gray1) 1px, transparent 1.3px) 0 50% / 6px 6px repeat-x;
   --section-padding: clamp(3rem, 6vw, 5rem);
   --header-height: 5rem;
 }
@@ -1044,6 +1053,126 @@ button:active,
   }
 }
 
+/*************** FICHA TÉCNICA (identidade) *****/
+/* Linha de ficha no topo de cada seção: índice no documento, régua
+   pontilhada e um fato da seção. */
+.ficha-secao {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-bottom: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--color-gray2);
+}
+
+.ficha-indice {
+  color: var(--color-sinal);
+}
+
+.ficha-regua {
+  flex: 1;
+  height: 6px;
+  background: var(--pontilhado);
+}
+
+/* Cantos de registro nos cards, como marcas de corte de um impresso */
+.box-skills::after,
+.app-card::after,
+.sobre-destaques li::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  --canto: hsla(0, 0%, 100%, 0.28);
+  background:
+    linear-gradient(var(--canto), var(--canto)) top left / 8px 1px,
+    linear-gradient(var(--canto), var(--canto)) top left / 1px 8px,
+    linear-gradient(var(--canto), var(--canto)) top right / 8px 1px,
+    linear-gradient(var(--canto), var(--canto)) top right / 1px 8px,
+    linear-gradient(var(--canto), var(--canto)) bottom left / 8px 1px,
+    linear-gradient(var(--canto), var(--canto)) bottom left / 1px 8px,
+    linear-gradient(var(--canto), var(--canto)) bottom right / 8px 1px,
+    linear-gradient(var(--canto), var(--canto)) bottom right / 1px 8px;
+  background-repeat: no-repeat;
+}
+
+.app-card,
+.sobre-destaques li {
+  position: relative;
+}
+
+/* Números em mono: são dados, não títulos */
+.sobre-destaques strong,
+.app-numero,
+.exp-date {
+  font-family: var(--font-mono);
+  letter-spacing: -0.02em;
+}
+
+/* Cartão de papel no rodapé: o "documento" do portfólio */
+.ficha-rodape {
+  width: min(100%, 360px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border-radius: 14px;
+  background: var(--color-papel);
+  color: var(--color-papel-tinta);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: left;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+.ficha-rodape-topo,
+.ficha-rodape-meio {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ficha-serie {
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.ficha-selo {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-sinal);
+  color: var(--color-papel-tinta);
+}
+
+.ficha-hachura {
+  height: 10px;
+  background: repeating-linear-gradient(
+    -60deg,
+    var(--color-papel-tinta) 0 1px,
+    transparent 1px 5px
+  );
+}
+
+.ficha-rodape-meio {
+  color: var(--color-papel-apagado);
+}
+
+.ficha-hora {
+  color: var(--color-papel-tinta);
+}
+
+.ficha-barras {
+  width: 100%;
+  height: 34px;
+  fill: var(--color-papel-tinta);
+}
+
 /*************** CABEÇALHO DE SEÇÃO (Stack / Experiência / Contato) *****/
 .headline-secao {
   width: 100%;
@@ -1300,7 +1429,8 @@ button:active,
   flex-wrap: wrap;
   gap: 0.75rem 1.5rem;
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--pontilhado);
+  background-position: 0 0;
 }
 
 .contato-connect {
@@ -1525,7 +1655,8 @@ button:active,
   align-items: center;
   gap: 2rem;
   padding-bottom: 2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--pontilhado);
+  background-position: 0 100%;
 }
 
 .footer-column {

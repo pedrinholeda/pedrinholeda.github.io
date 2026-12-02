@@ -112,6 +112,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
       // Apps em produção
+      ficha_sobre: "desde 2019",
+      ficha_skills: "4 frentes",
+      ficha_experiencia: "6 empresas",
+      ficha_apps: "7 apps em produção",
+      ficha_contato: "João Pessoa, Brasil",
+      ficha_funcao: "mobile",
+      ficha_hora: "em João Pessoa",
       apps: "Apps",
       apps_subtitle:
         "Alguns dos apps em produção em que trabalhei. Downloads da Google Play.",
@@ -257,6 +264,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
       // Production apps
+      ficha_sobre: "since 2019",
+      ficha_skills: "4 areas",
+      ficha_experiencia: "6 companies",
+      ficha_apps: "7 apps in production",
+      ficha_contato: "João Pessoa, Brazil",
+      ficha_funcao: "mobile",
+      ficha_hora: "in João Pessoa",
       apps: "Apps",
       apps_subtitle:
         "Some of the production apps I worked on. Downloads from Google Play.",

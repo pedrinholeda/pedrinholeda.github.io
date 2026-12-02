@@ -25,3 +25,16 @@
   font-display: swap;
   font-style: normal;
 }
+
+/**
+ * JetBrains Mono — 400, só o subconjunto latino (woff2)
+ * Licença SIL OFL 1.1, em JetBrainsMono-OFL.txt
+ * https://www.jetbrains.com/lp/mono/
+ */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-Regular-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  font-style: normal;
+}
