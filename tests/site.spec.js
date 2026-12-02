@@ -190,3 +190,42 @@ test.describe("neve de Natal", () => {
     await expect(page.locator("canvas.neve")).toBeHidden();
   });
 });
+
+test.describe("caneca ASCII no topo", () => {
+  const retrato = (page) => page.locator("#ascii-hero").evaluate((c) => c.toDataURL());
+
+  test("é decoração: escondida do leitor de tela e sem cliques", async ({ page }) => {
+    await page.goto("/");
+    const canvas = page.locator("#ascii-hero");
+    await expect(canvas).toHaveAttribute("aria-hidden", "true");
+    await expect(canvas).toHaveCSS("pointer-events", "none");
+    await expect(page.locator('script[src*="particles"]')).toHaveCount(0);
+    // O botão principal continua clicável por cima do desenho.
+    const cta = page.locator(".cta-group .cta").first();
+    await cta.scrollIntoViewIfNeeded();
+    const caixa = await cta.boundingBox();
+    const noBotao = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y).closest(".cta") !== null,
+      [caixa.x + caixa.width / 2, caixa.y + caixa.height / 2]
+    );
+    expect(noBotao).toBe(true);
+  });
+
+  test("desenha e se mexe", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    const antes = await retrato(page);
+    await page.waitForTimeout(400);
+    expect(await retrato(page)).not.toBe(antes);
+  });
+
+  test("fica parada com reduzir movimento", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    const antes = await retrato(page);
+    await page.mouse.move(200, 300);
+    await page.waitForTimeout(400);
+    expect(await retrato(page)).toBe(antes);
+  });
+});
