@@ -440,11 +440,15 @@ button:active,
   align-items: center;
   justify-content: center;
   padding: 6rem 1rem 2rem 1rem;
+  position: relative;
+  overflow: hidden;
   z-index: 1;
   user-select: none;
 }
 
 .container-inicio {
+  position: relative;
+  z-index: 1;
   width: 100%;
   min-height: 100vh;
   color: var(--color-white);
@@ -1823,14 +1827,14 @@ button:active,
   color: var(--color-destaque1);
 }
 
-#particles-js {
+/* Caneca em caracteres atrás do topo: decoração, nunca recebe cliques. */
+.ascii-hero {
   position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  top: 0;
-  left: 0;
   z-index: 0;
-  background: transparent;
+  pointer-events: none;
 }
 
 .container-inicio {
