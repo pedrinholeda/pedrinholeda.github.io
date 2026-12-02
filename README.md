@@ -5,6 +5,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 ## Funcionalidades
 
 - Identidade "ficha técnica": etiquetas de seção, cantos de registro e um cartão de papel no rodapé com código de barras e hora local
+- Neve de Natal opcional, com botão que só aparece de 1 a 26 de dezembro (período em `assets/js/neve.js`)
 - Design responsivo (mobile e desktop)
 - Carrossel dos apps em produção, com ícones, números e links para App Store e Google Play
 - Formulário de contato (Formspree)
