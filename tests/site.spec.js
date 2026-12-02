@@ -130,7 +130,7 @@ test.describe("ficha técnica", () => {
 
   test("rodapé mostra código de barras e hora de João Pessoa", async ({ page }) => {
     // 7 caracteres (*PL-01*) com 5 barras cada
-    await expect(page.locator(".ficha-barras rect")).toHaveCount(35);
+    await expect(page.locator(".ficha-rodape .ficha-barras rect")).toHaveCount(35);
     await expect(page.locator(".ficha-hora")).toHaveText(/^\d{2}:\d{2}$/);
     const hora = await page.locator(".ficha-hora").textContent();
     const esperado = new Intl.DateTimeFormat("pt-BR", {
@@ -227,5 +227,55 @@ test.describe("caneca ASCII no topo", () => {
     await page.mouse.move(200, 300);
     await page.waitForTimeout(400);
     expect(await retrato(page)).toBe(antes);
+  });
+});
+
+test.describe("crachá no Sobre", () => {
+  const deslocamento = (page) =>
+    page.locator(".cracha").evaluate((el) => {
+      const m = new DOMMatrix(getComputedStyle(el).transform);
+      return Math.hypot(m.m41, m.m42);
+    });
+
+  async function puxar(page, dx, dy) {
+    const cracha = page.locator(".cracha");
+    await cracha.scrollIntoViewIfNeeded();
+    const c = await cracha.boundingBox();
+    await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(c.x + c.width / 2 + dx, c.y + c.height / 2 + dy, { steps: 8 });
+  }
+
+  test("vira com clique e com teclado", async ({ page }) => {
+    const cracha = page.locator(".cracha");
+    await cracha.scrollIntoViewIfNeeded();
+    await expect(cracha).toHaveAttribute("aria-pressed", "false");
+    await cracha.click();
+    await expect(cracha).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".cracha-recado")).toContainText("virou o crachá");
+    await expect(cracha).toHaveAccessibleName(/virou o crachá.*Virar crachá/);
+
+    await cracha.focus();
+    await page.keyboard.press("Enter");
+    await expect(cracha).toHaveAttribute("aria-pressed", "false");
+
+    await page.locator("#lang-toggle").click();
+    await expect(page.locator(".cracha-recado")).toContainText("flipped the badge");
+    await expect(cracha).toHaveAccessibleName(/Pedro Léda.*Flip badge/);
+  });
+
+  test("puxar não vira, estica o cordão e volta ao lugar", async ({ page }) => {
+    await puxar(page, 120, 40);
+    expect(await deslocamento(page)).toBeGreaterThan(60);
+    await page.mouse.up();
+    await expect(page.locator(".cracha")).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(() => deslocamento(page), { timeout: 6000 }).toBeLessThan(1);
+  });
+
+  test("com reduzir movimento, volta na hora sem balançar", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await puxar(page, 120, 40);
+    await page.mouse.up();
+    expect(await deslocamento(page)).toBeLessThan(1);
   });
 });
