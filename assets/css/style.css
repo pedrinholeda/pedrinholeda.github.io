@@ -723,26 +723,210 @@ button:active,
   justify-content: center;
 }
 
-.imagem-sobre {
+/* Crachá pendurado (assets/js/cracha.js). O script move o cartão e
+   redesenha o cordão; sem script ele fica parado, pendurado reto. */
+.cracha-area {
+  --cordao: 130px;
+  position: relative;
+  width: 100%;
+  height: calc(var(--cordao) + 400px);
+}
+
+.cracha-cordao {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cracha-fita {
+  fill: none;
+  stroke: var(--color-sinal);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.cracha {
+  position: absolute;
+  top: var(--cordao);
+  left: calc(50% - 130px);
+  width: 260px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+  transition: none; /* quem move é o script, quadro a quadro */
+  transform-origin: 50% 0;
+  touch-action: pan-y;
+  perspective: 900px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cracha:active {
+  cursor: grabbing;
+}
+
+.cracha:focus-visible {
+  outline: none;
+}
+
+.cracha:focus-visible .cracha-face {
+  outline: 2px solid var(--color-destaque1);
+  outline-offset: 4px;
+}
+
+.cracha-giro {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.cracha[aria-pressed="true"] .cracha-giro {
+  transform: rotateY(180deg);
+}
+
+.cracha-face {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.6rem 1.1rem 1rem;
+  border-radius: 14px;
+  background: var(--color-papel);
+  color: var(--color-papel-tinta);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  backface-visibility: hidden;
+}
+
+/* Furo e presilha no alto do cartão */
+.cracha-face::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-black);
+  box-shadow: inset 0 0 0 2px var(--color-papel-apagado);
+}
+
+.cracha-frente {
   position: relative;
 }
 
-/* O picture (WebP com JPG de reserva) não cria caixa: a largura em % da foto
-   continua relativa a .imagem-sobre. */
-.imagem-sobre picture {
-  display: contents;
+.cracha-verso {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  transform: rotateY(180deg);
 }
 
-.imagem-sobre img {
-  width: 80%;
-  max-width: 400px;
-  z-index: 99;
-  border-radius: 50%;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-  border: 3px solid rgba(231, 252, 0, 0.2);
+.cracha-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cracha-serie {
+  color: var(--color-papel-apagado);
+}
+
+/* Foto em retícula: cinza com uma trama de pontos da cor do papel por cima */
+.cracha-foto {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-papel-tinta);
+}
+
+.cracha-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.25) brightness(1.05);
+  pointer-events: none;
+}
+
+.cracha-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, transparent 1.1px, var(--color-papel) 1.6px) 0 0 / 4px 4px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+.cracha-nome {
+  margin-top: 0.2rem;
+  font-family: var(--font-grande);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.cracha-funcao {
+  color: var(--color-papel-apagado);
+}
+
+.cracha .ficha-barras {
+  height: 26px;
+}
+
+.cracha-recado {
+  font-family: var(--font-grande);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.cracha-validade {
+  color: var(--color-papel-apagado);
+}
+
+.cracha-verso .ficha-hachura {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  left: 1.1rem;
+}
+
+.cracha-verso .cracha-serie {
+  position: absolute;
+  top: 1.6rem;
+  left: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .cracha-area {
+    --cordao: 80px;
+    height: calc(var(--cordao) + 350px);
+  }
+
+  .cracha {
+    left: calc(50% - 110px);
+    width: 220px;
+  }
+
+  .cracha-nome {
+    font-size: 1.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cracha-giro {
+    transition: none;
+  }
 }
 
 /*************** SKILLS *****/
@@ -1858,10 +2042,6 @@ button:active,
     width: 100%;
   }
 
-  .imagem-sobre img {
-    width: 60%;
-    max-width: 300px;
-  }
 }
 
 @media (max-width: 768px) {
@@ -1930,10 +2110,6 @@ button:active,
     font-size: 0.8rem;
   }
 
-  .imagem-sobre img {
-    width: 70%;
-    max-width: 250px;
-  }
 
   /* Skills */
   .skills {
@@ -2131,10 +2307,6 @@ button:active,
     width: 100%;
   }
 
-  .imagem-sobre {
-    justify-content: center;
-    position: static;
-  }
 
   .conteudo-contato {
     flex-direction: column;
