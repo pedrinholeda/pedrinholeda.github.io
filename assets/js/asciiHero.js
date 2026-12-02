@@ -11,8 +11,9 @@
 
   const RAMPA = " .:-=+*#%@"; // do mais claro ao mais denso
   const GLIFOS = "01{}<>/\\=+*#$%&?!";
-  const COR_PAPEL = "#e4e4df";
-  const CORES_GLIFO = ["#ff4f5e", "#e4e4df", "#9c9d9d"];
+  // A tinta vem do tema (--fg), lida a cada quadro.
+  const tinta = () => getComputedStyle(document.documentElement).getPropertyValue("--fg").trim() || "#e4e4df";
+  const CORES_GLIFO = ["#ff4f5e", "--fg", "#9c9d9d"];
   const FPS = 30;
 
   let fonte = 13;
@@ -216,7 +217,8 @@
     const t = (agora - inicio) / 1000;
     ctx.clearRect(0, 0, largura, altura);
     ctx.font = `${fonte}px "JetBrains Mono", ui-monospace, monospace`;
-    ctx.fillStyle = COR_PAPEL;
+    const corTinta = tinta();
+    ctx.fillStyle = corTinta;
     const g = caneca;
 
     // Só percorre a coluna onde estão a caneca e o vapor.
@@ -257,7 +259,7 @@
         continue;
       }
       ctx.globalAlpha = vida * 0.9;
-      ctx.fillStyle = g2.cor;
+      ctx.fillStyle = g2.cor === "--fg" ? corTinta : g2.cor;
       ctx.fillText(g2.char, g2.c * celW, g2.r * celH);
     }
     ctx.globalAlpha = 1;
@@ -328,6 +330,7 @@
   if ("ResizeObserver" in window) new ResizeObserver(remedir).observe(hero);
   else window.addEventListener("resize", remedir);
   calmo.addEventListener?.("change", iniciar);
+  document.addEventListener("tema", () => caneca && iniciar());
 
   // Fonte mono carregada antes do primeiro desenho, para a grade não pular.
   (document.fonts ? document.fonts.load(`13px "JetBrains Mono"`) : Promise.resolve())

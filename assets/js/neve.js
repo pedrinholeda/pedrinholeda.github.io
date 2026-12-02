@@ -73,7 +73,7 @@
     ultimo = t;
     const ritmo = calmo.matches ? 0.35 : 1;
     ctx.clearRect(0, 0, largura, altura);
-    ctx.fillStyle = "#e4e4df";
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--neve").trim() || "#e4e4df";
     for (const f of flocos) {
       f.y += f.queda * ritmo * dt;
       f.fase += dt * 0.8 * ritmo;

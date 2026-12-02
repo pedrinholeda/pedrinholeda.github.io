@@ -11,6 +11,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 - Página 404 com um buraco negro em caracteres (`404.html`, `assets/js/buracoNegro.js`) que engole o endereço que não existe, e um botão de volta ao início
 - Alguns segredos espalhados pelo site (`assets/js/easterEggs.js`); a primeira dica está no console do navegador
 - Neve de Natal opcional, com botão que só aparece de 1 a 26 de dezembro (período em `assets/js/neve.js`)
+- Tema claro e escuro: segue o sistema na primeira visita e o botão do cabeçalho guarda a escolha (`assets/js/tema.js`); as cores ficam em tokens no `:root` de `assets/css/style.css`
 - Design responsivo (mobile e desktop)
 - Carrossel dos apps em produção, com ícones, números e links para App Store e Google Play
 - Formulário de contato (Formspree)
@@ -21,7 +22,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 
 1. **Formspree** — Crie um formulário em [formspree.io](https://formspree.io) e substitua o `action` no `index.html`
 2. **Personalização** — Atualize imagens, textos e links em `index.html` e `assets/js/header.js`
-3. **Cores** — Variáveis CSS em `assets/css/style.css` (`:root`)
+3. **Cores** — Variáveis CSS em `assets/css/style.css`: `:root` para o tema escuro e `:root[data-tema="claro"]` para o claro
 4. **Ícones** — Só os ícones usados ficam em `assets/css/icons.css`, como SVG do [Bootstrap Icons](https://icons.getbootstrap.com). Para usar um novo, copie o SVG dele para uma classe `.bi-nome` no mesmo formato
 
 ## Desenvolvimento

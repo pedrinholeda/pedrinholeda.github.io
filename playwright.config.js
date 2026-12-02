@@ -6,7 +6,8 @@ module.exports = defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: "http://localhost:4173" },
+  // Sistema em modo escuro por padrão; o tema claro tem testes próprios.
+  use: { baseURL: "http://localhost:4173", colorScheme: "dark" },
   webServer: {
     command: "npm run serve",
     url: "http://localhost:4173",
