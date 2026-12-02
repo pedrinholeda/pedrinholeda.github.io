@@ -4,6 +4,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 
 ## Funcionalidades
 
+- Identidade "ficha técnica": etiquetas de seção, cantos de registro e um cartão de papel no rodapé com código de barras e hora local
 - Design responsivo (mobile e desktop)
 - Carrossel dos apps em produção, com ícones, números e links para App Store e Google Play
 - Formulário de contato (Formspree)
@@ -42,5 +43,9 @@ O CI (`.github/workflows/ci.yml`) roda essas verificações em todo PR e checa o
 Desenvolvido por Pedro Leda
 
 ## Licença
+
+Fontes: Clash Grotesk e Satoshi (Fontshare) e JetBrains Mono (SIL OFL 1.1, ver `assets/fonts/JetBrainsMono-OFL.txt`).
+
+
 
 [MIT](LICENSE)
