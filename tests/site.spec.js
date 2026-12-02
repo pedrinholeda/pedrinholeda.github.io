@@ -223,6 +223,28 @@ test.describe("caneca ASCII no topo", () => {
     }
   });
 
+  test("o café gira sozinho, sem precisar de clique", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    // Só os pixels de dentro do café: o vapor nunca é desenhado ali.
+    const cafe = () =>
+      page.evaluate(() => {
+        const c = document.getElementById("ascii-hero");
+        const b = window.asciiHero.boca;
+        const k = c.width / c.clientWidth;
+        const w = Math.round(b.rx * 1.2 * k);
+        const h = Math.round(b.ry * 1.2 * k);
+        const x = Math.round((b.x - b.rx * 0.6) * k);
+        const y = Math.round((b.y - b.ry * 0.6) * k);
+        return Array.from(c.getContext("2d").getImageData(x, y, w, h).data.filter((_, i) => i % 4 === 3));
+      });
+    const antes = await cafe();
+    await page.waitForTimeout(1000);
+    const depois = await cafe();
+    const mudou = antes.filter((v, i) => Math.abs(v - depois[i]) > 40).length / antes.length;
+    expect(mudou).toBeGreaterThan(0.05);
+  });
+
   test("desenha e se mexe", async ({ page }) => {
     await page.goto("/");
     await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
