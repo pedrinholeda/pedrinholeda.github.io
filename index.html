@@ -979,76 +979,19 @@
       <!--Fim Contato-->
       <!--Footer-->
       <footer class="footer" id="footer">
-        <div class="container-footer">
-          <div class="footer-column logo-column">
-            <a href="#inicio" aria-label="Pedro Léda - Início">
-              <img
-                src="assets/img/logo-branco.png"
-                alt="Logo Pedro Léda"
-                width="120"
-                height="120"
-                loading="lazy"
-              />
-            </a>
-          </div>
-          <div class="footer-column menu-column">
-            <nav
-              class="footer-nav"
-              data-i18n-aria-label="footer_menu"
-              aria-label="Menu do rodapé"
-            >
-              <a href="#inicio" data-i18n="footer_home">Início</a>
-              <a href="#sobre" data-i18n="footer_about">Sobre</a>
-              <a href="#skills" data-i18n="footer_skills">Stack</a>
-              <a href="#experiencia" data-i18n="footer_experience">Experiência</a>
-              <a href="#apps" data-i18n="footer_apps">Apps</a>
-              <a href="#contato" data-i18n="footer_contact">Contato</a>
-            </nav>
-          </div>
-          <div class="footer-column social-column">
-            <ul class="social-links">
-              <li>
-                <a
-                  href="https://github.com/pedrinholeda"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-i18n-aria-label="visit_github"
-                  aria-label="Visitar GitHub"
-                >
-                  <i class="bi bi-github" aria-hidden="true"></i> GitHub
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.linkedin.com/in/pedroleda/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-i18n-aria-label="visit_linkedin"
-                  aria-label="Visitar LinkedIn"
-                >
-                  <i class="bi bi-linkedin" aria-hidden="true"></i> LinkedIn
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div class="ficha-rodape">
-          <div class="ficha-rodape-topo">
-            <span class="ficha-serie">PL-01</span>
-            <span class="ficha-selo" data-i18n="ficha_funcao">mobile</span>
-          </div>
-          <span class="ficha-hachura" aria-hidden="true"></span>
-          <div class="ficha-rodape-meio">
-            <span>Pedro Léda</span>
-            <span>
-              <time class="ficha-hora" datetime="">--:--</time>
-              <span data-i18n="ficha_hora">em João Pessoa</span>
-            </span>
-          </div>
-          <svg class="ficha-barras" data-codigo="BORA UM CAFE" aria-hidden="true" focusable="false"></svg>
-        </div>
-        <div class="credits-column">
+        <p class="rodape-agora">
+          <span class="rodape-rotulo" data-i18n="now_label">Agora</span>
+          <span>
+            <time class="ficha-hora" datetime="">--:--</time>
+            <span data-i18n="ficha_hora">em João Pessoa</span>,
+            <span class="rodape-status" data-status="trabalho" data-i18n="now_work">provavelmente programando</span>
+            <span class="rodape-status" data-status="sono" data-i18n="now_sleep" hidden>provavelmente dormindo</span>
+            <span class="rodape-status" data-status="folga" data-i18n="now_break" hidden>provavelmente tomando um café</span>
+          </span>
+        </p>
+        <div class="rodape-assinatura">
           <p data-i18n="copyright">&copy; 2026 Pedro Léda</p>
+          <svg class="ficha-barras" data-codigo="BORA UM CAFE" aria-hidden="true" focusable="false"></svg>
           <p>
             <span data-i18n="made_with">Feito com café e código</span>
             <i class="bi bi-cup-hot-fill" aria-hidden="true"></i>

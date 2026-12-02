@@ -1,4 +1,4 @@
-// Detalhes da "ficha técnica" do rodapé: código de barras e hora local.
+// Detalhes do rodapé: código de barras, hora local e o palpite do "agora".
 (function () {
   // Code 39: cada caractere são 9 elementos alternando barra e espaço,
   // começando por barra; "w" é largo e "n" é estreito.
@@ -49,10 +49,28 @@
       hour: "2-digit",
       minute: "2-digit",
     });
+    // Dia da semana e hora em João Pessoa, para o palpite do que o Pedro está fazendo.
+    const partes = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Fortaleza",
+      weekday: "short",
+      hour: "numeric",
+      hourCycle: "h23",
+    });
+    const status = document.querySelectorAll(".rodape-status");
+    const palpite = (agora) => {
+      const p = Object.fromEntries(partes.formatToParts(agora).map((x) => [x.type, x.value]));
+      const hora = Number(p.hour);
+      const util = !["Sat", "Sun"].includes(p.weekday);
+      if (hora >= 23 || hora < 7) return "sono";
+      if (util && hora >= 8 && hora < 18) return "trabalho";
+      return "folga";
+    };
     const atualizar = () => {
       const agora = new Date();
       horaEl.textContent = formato.format(agora);
       horaEl.dateTime = agora.toISOString();
+      const atual = palpite(agora);
+      status.forEach((el) => (el.hidden = el.dataset.status !== atual));
     };
     atualizar();
     setInterval(atualizar, 30000);
