@@ -119,3 +119,28 @@ for (const largura of [360, 700, 900, 1024, 1366, 1920]) {
     }
   });
 }
+
+test.describe("ficha técnica", () => {
+  test("cada seção tem a linha de ficha, traduzida", async ({ page }) => {
+    await expect(page.locator(".ficha-secao")).toHaveCount(5);
+    await expect(page.locator("[data-i18n=ficha_experiencia]")).toHaveText("6 empresas");
+    await page.locator("#lang-toggle").click();
+    await expect(page.locator("[data-i18n=ficha_experiencia]")).toHaveText("6 companies");
+  });
+
+  test("rodapé mostra código de barras e hora de João Pessoa", async ({ page }) => {
+    // 7 caracteres (*PL-01*) com 5 barras cada
+    await expect(page.locator(".ficha-barras rect")).toHaveCount(35);
+    await expect(page.locator(".ficha-hora")).toHaveText(/^\d{2}:\d{2}$/);
+    const hora = await page.locator(".ficha-hora").textContent();
+    const esperado = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Fortaleza",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date());
+    // tolera a virada de minuto entre a página e o teste
+    const minutos = (t) => t.split(":").reduce((h, m) => Number(h) * 60 + Number(m));
+    const diferenca = Math.abs(minutos(hora) - minutos(esperado)) % (24 * 60);
+    expect(Math.min(diferenca, 24 * 60 - diferenca)).toBeLessThanOrEqual(1);
+  });
+});
