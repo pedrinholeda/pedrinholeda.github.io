@@ -18,7 +18,7 @@
   const recado = pt
     ? "Oi! Já que você abriu o console: o código está no GitHub e eu adoraria conversar.\nDica: ↑ ↑ ↓ ↓ ← → ← → B A"
     : "Hi! Since you opened the console: the code is on GitHub and I'd love to chat.\nHint: ↑ ↑ ↓ ↓ ← → ← → B A";
-  console.log(`%c${caneca}`, "color:#e7fc00;font-family:monospace;line-height:1.1");
+  console.log(`%c${caneca}`, "color:#ff4f5e;font-family:monospace;line-height:1.1");
   console.log(`%c${recado}`, "color:#e4e4df;font-family:monospace");
   console.log("%chttps://github.com/pedrinholeda", "color:#ff4f5e;font-family:monospace");
 

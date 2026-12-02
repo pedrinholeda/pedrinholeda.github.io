@@ -12,7 +12,7 @@
   const RAMPA = " .:-=+*#%@"; // do mais claro ao mais denso
   const GLIFOS = "01{}<>/\\=+*#$%&?!";
   const COR_PAPEL = "#e4e4df";
-  const CORES_GLIFO = ["#e7fc00", "#ff4f5e", "#e4e4df"];
+  const CORES_GLIFO = ["#ff4f5e", "#e4e4df", "#9c9d9d"];
   const FPS = 30;
 
   let fonte = 13;
