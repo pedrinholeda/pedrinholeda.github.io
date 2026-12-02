@@ -243,6 +243,27 @@ test.describe("caneca ASCII no topo", () => {
 });
 
 test.describe("crachá no Sobre", () => {
+  test("fita impressa, mosquetão, dados e assinatura no verso", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".cracha-fita-texto textPath")).toContainText("PEDRO LÉDA");
+    await expect(page.locator(".cracha-presilha")).toBeVisible();
+    await expect(page.locator(".cracha-dados")).toContainText("João Pessoa");
+    await expect(page.locator(".cracha-verso .cracha-assinatura path")).toHaveCount(1);
+  });
+
+  test("inclina em 3D enquanto é puxado", async ({ page }) => {
+    await page.goto("/");
+    const cracha = page.locator(".cracha");
+    await cracha.scrollIntoViewIfNeeded();
+    const c = await cracha.boundingBox();
+    await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(c.x + c.width / 2 + 160, c.y + c.height / 2, { steps: 6 });
+    const giro = await cracha.evaluate((el) => /rotateY\((-?[\d.]+)deg\)/.exec(el.style.transform)?.[1]);
+    await page.mouse.up();
+    expect(Math.abs(parseFloat(giro))).toBeGreaterThan(2);
+  });
+
   const deslocamento = (page) =>
     page.locator(".cracha").evaluate((el) => {
       const m = new DOMMatrix(getComputedStyle(el).transform);
