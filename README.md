@@ -5,14 +5,15 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 ## Funcionalidades
 
 - Identidade "ficha técnica": etiquetas de seção e cantos de registro; o rodapé tem só a assinatura com código de barras e um bloco "agora" com a hora de João Pessoa e um palpite do que o Pedro está fazendo (`assets/js/ficha.js`)
-- Topo com uma caneca de café em 3D desenhada em caracteres (`assets/js/asciiHero.js`): o vapor sobe em fios, o cursor arrasta o vapor e puxa a luz, segurar o clique sopra e clicar no café mexe a espuma; fica parada com "reduzir movimento". A rampa curta e os glifos de contorno vêm do [ascii-sharks](https://github.com/stackedlol/ascii-sharks) (MIT)
-- Micrográficos de pontos: anos, empresas e downloads nos cartões do Sobre, e uma matriz de uso por ano na Stack, com os dados tirados da Experiência (atualize a matriz no `index.html` quando mudar de emprego); fundo pontilhado no topo
-- Crachá pendurado no Sobre (`assets/js/cracha.js`): dá para puxar e soltar, e clicar ou apertar Enter para virar
+- Topo vivo (`assets/js/asciiHero.js`): uma caneca de café em 3D desenhada em caracteres e o vapor dela espalhado pela tela inteira, com uma "piscina calma" atrás do texto. O cursor arrasta o vapor e deixa um rastro de glifos, clicar abre uma onda e clicar no café mexe a espuma. No celular a caneca vira fundo do texto; com "reduzir movimento", fica parada. As técnicas de desenho vêm do [ascii-sharks](https://github.com/stackedlol/ascii-sharks) (MIT)
+- Micrográficos de pontos: anos e downloads nos cartões do Sobre, e uma matriz de uso por ano na Stack, com os dados tirados da Experiência (atualize a matriz no `index.html` quando mudar de emprego); fundo pontilhado no topo
+- Crachá pendurado no Sobre (`assets/js/cracha.js`): fita impressa com mosquetão; dá para puxar e soltar (o cartão inclina em 3D e o plástico reflete), e clicar ou apertar Enter para virar e ver a assinatura no verso
 - Voltar ao topo em forma de estilingue (`assets/js/actionButton.js`): aparece ao subir a página ou perto do fim; clique e teclado funcionam como sempre, e puxar e soltar lança a página para o topo
 - Página 404 com um buraco negro em caracteres (`404.html`, `assets/js/buracoNegro.js`) que engole o endereço que não existe, e um botão de volta ao início
 - Alguns segredos espalhados pelo site (`assets/js/easterEggs.js`); a primeira dica está no console do navegador
 - Neve de Natal opcional, com botão que só aparece de 1 a 26 de dezembro (período em `assets/js/neve.js`)
 - Tema claro por padrão, com escuro opcional: o botão do cabeçalho troca e guarda a escolha (`assets/js/tema.js`); as cores ficam em tokens no `:root` de `assets/css/style.css`
+- Cabeçalho em pílula de vidro que some ao descer e volta ao subir (`assets/js/header.js`); no celular mostra só o logo e o menu, e tema, idioma e neve ficam dentro do menu
 - Design responsivo (mobile e desktop)
 - Carrossel dos apps em produção, com ícones, números e links para App Store e Google Play
 - Formulário de contato (Formspree)

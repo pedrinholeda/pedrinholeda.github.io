@@ -19,6 +19,10 @@ document.addEventListener("DOMContentLoaded", function () {
     menuToggle.checked = isOpen;
     menuAberto.classList.toggle("active", isOpen);
     body.classList.toggle("no-scroll", isOpen);
+    if (header) {
+      header.classList.toggle("menu-ligado", isOpen);
+      if (isOpen) header.classList.remove("header-oculto");
+    }
   }
 
   // Abre/fecha o menu ao mudar o estado do checkbox
@@ -33,6 +37,20 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // A pílula some ao descer e volta ao subir. Fica à vista no topo, com o
+  // menu aberto ou com o foco do teclado dentro dela.
+  let ultimoY = window.scrollY;
+  function esconderAoRolar() {
+    const y = window.scrollY;
+    const delta = y - ultimoY;
+    if (Math.abs(delta) < 6) return;
+    ultimoY = y;
+    const preso = menuToggle.checked || header.querySelector(":focus-visible");
+    header.classList.toggle("header-oculto", delta > 0 && y > 120 && !preso);
+  }
+  // Quem chega pelo Tab encontra a barra de volta.
+  if (header) header.addEventListener("focusin", () => header.classList.remove("header-oculto"));
+
   // Header compacto + seção ativa (requestAnimationFrame)
   let scrollTicking = false;
   function onScroll() {
@@ -41,6 +59,7 @@ document.addEventListener("DOMContentLoaded", function () {
     requestAnimationFrame(() => {
       if (header) {
         header.classList.toggle("header-scrolled", window.scrollY > 50);
+        esconderAoRolar();
       }
       // Ativa a última seção cujo topo já passou de 40% da altura da tela, ou
       // seja, a que a pessoa está vendo. No fim da página, a última seção.
@@ -83,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function () {
       hero_prefix: "Sou desenvolvedor ",
       hero_suffix: "",
       intro_text:
-        "Há mais de 5 anos criando aplicativos móveis com tecnologias nativas e multiplataforma, da arquitetura à publicação nas lojas.",
+        "Crio aplicativos móveis com tecnologias nativas e multiplataforma, da arquitetura à publicação nas lojas.",
       cta_button: "Fale Comigo",
       cta_secondary: "Ver experiências",
 
@@ -92,9 +111,7 @@ document.addEventListener("DOMContentLoaded", function () {
       about_description:
         "Comecei a programar profissionalmente em 2019 e encontrei no mobile o que mais gosto de fazer: transformar ideias em apps que as pessoas usam todos os dias. Já trabalhei com iOS nativo, React Native e Flutter, de produtos internos a apps usados por milhões de pessoas. Hoje desenvolvo o SCond na Segware, direto de João Pessoa.",
       stat_years: "anos de experiência",
-      stat_companies: "empresas",
       stat_downloads: "downloads nos apps em que trabalhei",
-      stat_companies_now: "a atual em vermelho",
       stat_downloads_key: "1 ponto = 1 milhão",
       stack_matrix:
         "Uso por ano, tirado da experiência: React Native de 2019 a 2026; Swift de 2021 a 2026; Flutter de 2023 a 2026; JavaScript e TypeScript em 2019, 2020, 2021 e 2026.",
@@ -117,7 +134,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
       // Apps em produção
-      ficha_sobre: "desde 2019",
+      ficha_sobre: "iOS e Android",
       ficha_skills: "4 frentes",
       ficha_experiencia: "6 empresas",
       ficha_apps: "7 apps em produção",
@@ -148,7 +165,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // Experiência e projetos
       experiences_subtitle:
-        "Mais de 5 anos construindo apps em produção, de produtos internos a apps com milhões de downloads.",
+        "Onde trabalhei, do emprego atual ao primeiro.",
       exp_bb_role: "Junior Developer",
 
       // Experiências profissionais
@@ -202,9 +219,12 @@ document.addEventListener("DOMContentLoaded", function () {
       cracha_funcao: "Desenvolvedor mobile",
       cracha_recado: "Se você virou o crachá, a gente já tem assunto.",
       cracha_validade: "Válido enquanto houver café.",
+      cracha_desde: "desde",
+      cracha_base: "base",
+      cracha_validade_rotulo: "validade",
       go_to_home: "Ir para seção início",
       go_to_about: "Ir para seção sobre",
-      go_to_skills: "Ir para seção skills",
+      go_to_skills: "Ir para seção stack",
       go_to_apps: "Ir para seção apps",
       go_to_experience: "Ir para seção experiência",
       go_to_contact: "Ir para seção contato",
@@ -241,7 +261,7 @@ document.addEventListener("DOMContentLoaded", function () {
       hero_prefix: "I'm a ",
       hero_suffix: " developer",
       intro_text:
-        "5+ years building mobile apps with native and cross-platform technologies, from architecture to store release.",
+        "I build mobile apps with native and cross-platform technologies, from architecture to store release.",
       cta_button: "Get in Touch",
       cta_secondary: "View experience",
 
@@ -250,9 +270,7 @@ document.addEventListener("DOMContentLoaded", function () {
       about_description:
         "I started coding professionally in 2019 and found in mobile what I enjoy most: turning ideas into apps people use every day. I've worked with native iOS, React Native and Flutter, from internal products to apps used by millions of people. Today I build SCond at Segware, from João Pessoa, Brazil.",
       stat_years: "years of experience",
-      stat_companies: "companies",
       stat_downloads: "downloads across the apps I worked on",
-      stat_companies_now: "current one in red",
       stat_downloads_key: "1 dot = 1 million",
       stack_matrix:
         "Use by year, taken from my experience: React Native from 2019 to 2026; Swift from 2021 to 2026; Flutter from 2023 to 2026; JavaScript and TypeScript in 2019, 2020, 2021 and 2026.",
@@ -275,7 +293,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
       // Production apps
-      ficha_sobre: "since 2019",
+      ficha_sobre: "iOS and Android",
       ficha_skills: "4 areas",
       ficha_experiencia: "6 companies",
       ficha_apps: "7 apps in production",
@@ -306,7 +324,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // Experience and projects
       experiences_subtitle:
-        "5+ years building production apps, from internal products to apps with millions of downloads.",
+        "Where I\'ve worked, from my current job back to the first.",
       exp_bb_role: "Junior Developer",
 
       // Experiências profissionais
@@ -360,9 +378,12 @@ document.addEventListener("DOMContentLoaded", function () {
       cracha_funcao: "Mobile developer",
       cracha_recado: "If you flipped the badge, we already have something to talk about.",
       cracha_validade: "Valid while the coffee lasts.",
+      cracha_desde: "since",
+      cracha_base: "based in",
+      cracha_validade_rotulo: "valid thru",
       go_to_home: "Go to home section",
       go_to_about: "Go to about section",
-      go_to_skills: "Go to skills section",
+      go_to_skills: "Go to stack section",
       go_to_apps: "Go to apps section",
       go_to_experience: "Go to experience section",
       go_to_contact: "Go to contact section",

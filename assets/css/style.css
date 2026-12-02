@@ -27,8 +27,12 @@
   /* Tema (escuro por padrão; o claro está em :root[data-tema="claro"]) */
   --bg: var(--color-black);
   --fg: var(--color-white);
-  --bg-vidro: rgba(0, 0, 0, 0.85);
-  --bg-vidro-forte: rgba(0, 0, 0, 0.95);
+  /* Vidro do cabeçalho: o fundo da página quase transparente. */
+  --bg-vidro: color-mix(in srgb, var(--bg) 55%, transparent);
+  --bg-vidro-forte: color-mix(in srgb, var(--bg) 78%, transparent);
+  --vidro-luz: rgba(255, 255, 255, 0.07);
+  --vidro-borda: rgba(255, 255, 255, 0.45);
+  --vidro-borda-baixa: rgba(255, 255, 255, 0.12);
   --superficie: rgba(30, 30, 30, 0.7);
   --superficie-forte: rgba(30, 30, 30, 0.9);
   --linha: rgba(255, 255, 255, 0.15);
@@ -38,7 +42,7 @@
   --inverso-tinta: var(--color-black);
   --tinta-destaque: #000; /* texto sobre o salmão */
   --neve: #e4e4df;
-  --sombra-cabecalho: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --sombra-cabecalho: 0 8px 32px rgba(0, 0, 0, 0.45);
   --destaque-texto: var(--color-sinal);
   --sombra-artefato: 0 18px 40px rgba(0, 0, 0, 0.5);
   --ok: #4caf50;
@@ -53,22 +57,25 @@
 /* Tema claro, no espírito da referência: papel quase branco, cartões
    cinza-claros, tinta preta e o salmão escurecido quando vira texto. */
 :root[data-tema="claro"] {
-  --bg: #f5f5f2;
+  --bg: #f3ead7; /* creme, papel antigo */
   --fg: #161616;
-  --color-gray1: #c9c9c3;
-  --color-gray2: #5c5c56;
-  --bg-vidro: rgba(245, 245, 242, 0.85);
-  --bg-vidro-forte: rgba(245, 245, 242, 0.95);
-  --superficie: #e9e9e5;
-  --superficie-forte: #ffffff;
+  --color-gray1: #cdc2aa;
+  --color-gray2: #5a5244;
+  --vidro-luz: rgba(255, 255, 255, 0.5);
+  --vidro-borda: rgba(255, 255, 255, 0.95);
+  --vidro-borda-baixa: rgba(0, 0, 0, 0.1);
+  --superficie: #ebe0c8;
+  --superficie-forte: #faf5ea;
   --linha: rgba(0, 0, 0, 0.14);
   --linha-forte: rgba(0, 0, 0, 0.28);
   --linha-suave: rgba(0, 0, 0, 0.06);
   --inverso: #161616;
-  --inverso-tinta: #f5f5f2;
-  --destaque-texto: #c8283a;
-  --neve: #8a8a84;
-  --sombra-cabecalho: 0 1px 0 rgba(0, 0, 0, 0.08);
+  --inverso-tinta: #f3ead7;
+  --destaque-texto: #b42030;
+  --color-papel: #faf5ea; /* crachá e cartão do rodapé: papel mais claro que o fundo */
+  --color-papel-apagado: #5a5244;
+  --neve: #8f8470;
+  --sombra-cabecalho: 0 6px 24px rgba(40, 30, 10, 0.12), 0 1px 2px rgba(40, 30, 10, 0.08);
   --sombra-artefato: 0 10px 24px rgba(0, 0, 0, 0.12);
   --ok: #2e7d32;
   --erro: #c62828;
@@ -324,37 +331,84 @@ body.no-scroll {
 }
 
 /*************** HEADER *****/
+/* Pílula flutuante de vidro. O vidro mora no ::before para o cabeçalho não
+   virar bloco de referência do menu aberto (position: fixed lá dentro). */
 .header {
   user-select: none;
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  padding: 1.25rem 1.5rem;
-  padding-top: max(1.25rem, env(safe-area-inset-top));
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: max(0.75rem, calc((100% - 72rem) / 2));
+  right: max(0.75rem, calc((100% - 72rem) / 2));
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  border-radius: 999px;
   z-index: 99;
-  transition: padding 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
-  background-color: var(--bg-vidro);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease;
 }
 
-.header.header-scrolled {
-  padding-top: max(0.75rem, env(safe-area-inset-top));
-  padding-bottom: 0.75rem;
-  background-color: var(--bg-vidro-forte);
+.header::before,
+.header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Corpo do vidro: desfoca e satura o que passa por baixo. */
+.header::before {
+  background:
+    linear-gradient(180deg, var(--vidro-luz) 0%, transparent 55%),
+    var(--bg-vidro);
+  backdrop-filter: blur(14px) saturate(1.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8);
   box-shadow: var(--sombra-cabecalho);
+  transition: background-color 0.3s ease;
+}
+
+/* Borda que pega a luz: clara em cima à esquerda, sombra embaixo à direita. */
+.header::after {
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    var(--vidro-borda) 0%,
+    transparent 35%,
+    transparent 65%,
+    var(--vidro-borda-baixa) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.header.header-scrolled::before {
+  background:
+    linear-gradient(180deg, var(--vidro-luz) 0%, transparent 55%),
+    var(--bg-vidro-forte);
+}
+
+/* Some ao descer a página, volta ao subir. */
+.header.header-oculto {
+  translate: 0 calc(-100% - 1.5rem);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header {
+    transition: none;
+  }
 }
 
 /* Logo */
 .logo {
   width: auto;
   flex-shrink: 0;
+  position: relative;
+  z-index: 100;
 }
 
 .logo a {
@@ -363,13 +417,8 @@ body.no-scroll {
 }
 
 .logo img {
-  width: 90px;
+  width: 40px;
   height: auto;
-  transition: width 0.3s ease;
-}
-
-.header.header-scrolled .logo img {
-  width: 75px;
 }
 
 /* Navegação desktop */
@@ -420,8 +469,15 @@ body.no-scroll {
   display: none;
 }
 
+.hamburger {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
 .hamburger svg {
-  height: 3em;
+  height: 2.2em;
   transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -477,7 +533,7 @@ body.no-scroll {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4rem;
+  gap: clamp(1.25rem, 5vh, 3rem);
   transition: opacity 0.5s ease-in-out;
 }
 
@@ -504,9 +560,36 @@ body.no-scroll {
   transition: all 0.3s ease;
 }
 
+/* Tema, idioma e neve. No celular só aparecem com o menu aberto,
+   em fila no pé dele. */
+.ajustes {
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 1023.98px) {
+  .ajustes {
+    display: none;
+  }
+
+  .header.menu-ligado .ajustes {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(2.5rem, env(safe-area-inset-bottom));
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .header.menu-ligado .ajustes > * {
+    margin-right: 0;
+  }
+}
+
 /* Botão de troca de idioma */
 .lang-toggle {
-  margin-right: 1rem;
+  margin-right: 0.5rem;
   padding: 0.5rem 1rem;
   border-radius: 20px;
   border: none;
@@ -703,61 +786,6 @@ button:active {
   gap: 2rem;
 }
 
-.headline-sobre {
-  height: auto;
-  min-height: 10vh;
-  width: 100%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  margin-bottom: 2rem;
-}
-
-.headline-scroll {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  animation: scroll 20s linear infinite;
-}
-
-@keyframes scroll {
-  0% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.headline-scroll span {
-  font-family: var(--font-grande);
-  font-size: 5rem;
-  text-transform: uppercase;
-  display: flex;
-  align-items: center;
-}
-
-.headline-scroll .divisor {
-  width: 20px;
-  height: 20px;
-  background-color: var(--color-gray2);
-  border-radius: 50%;
-  margin: 0 20px;
-}
-
-.headline-scroll .bold {
-  font-weight: bold;
-  color: var(--fg);
-}
-
-.headline-scroll .light {
-  font-weight: 300;
-  color: var(--color-gray2);
-}
-
 .conteudo-sobre {
   position: relative;
   width: 100%;
@@ -798,7 +826,7 @@ button:active {
 .sobre-destaques {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
 }
 
@@ -967,6 +995,7 @@ button:active {
   filter: grayscale(1) contrast(1.25) brightness(1.05);
   pointer-events: none;
 }
+
 
 .cracha-foto::after {
   content: "";
@@ -1466,7 +1495,8 @@ button:active {
 }
 
 .neve-toggle span {
-  transform: translateY(0.12em);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.05rem;
 }
 
 .neve-toggle[aria-pressed="true"] {
@@ -2051,11 +2081,10 @@ button:active {
 }
 
 /* Lugar vazio onde a caneca é desenhada: o canvas lê a posição dele.
-   No celular fica acima do nome; a partir de 1024px vira a coluna direita. */
+   Só existe a partir de 1024px (coluna direita); no celular a caneca
+   é fundo do texto e não ocupa espaço. */
 .caneca-lugar {
-  width: min(100%, 320px);
-  height: min(34vh, 260px);
-  flex: none;
+  display: none;
 }
 
 @media (min-width: 1024px) {
@@ -2069,6 +2098,7 @@ button:active {
   }
 
   .caneca-lugar {
+    display: block;
     grid-column: 2;
     grid-row: 1;
     width: 100%;
@@ -2106,19 +2136,6 @@ button:active {
 }
 
 @media (max-width: 768px) {
-  .header {
-    padding: 1rem;
-  }
-
-  .logo img {
-    width: 80px;
-  }
-
-  .lang-toggle {
-    padding: 0.4rem 0.8rem;
-    font-size: 0.9rem;
-  }
-
   /* Início */
   .inicio {
     padding: 5rem 1rem 2rem 1rem;
@@ -2227,18 +2244,6 @@ button:active {
 }
 
 @media (max-width: 480px) {
-  .header {
-    padding: 0.8rem;
-  }
-
-  .logo img {
-    width: 70px;
-  }
-
-  .lang-toggle {
-    padding: 0.3rem 0.6rem;
-    font-size: 0.8rem;
-  }
 
   /* Início */
   .inicio {
@@ -2321,11 +2326,6 @@ button:active {
   [data-aos] {
     transform: none !important;
   }
-
-  /* Letreiro do "Sobre" mais lento */
-  .headline-scroll {
-    animation-duration: 60s;
-  }
 }
 
 /* Melhorias de acessibilidade */
@@ -2371,14 +2371,6 @@ button:active {
 
 /* Telas muito estreitas (iPhone SE, Galaxy Fold) */
 @media (max-width: 360px) {
-  .header {
-    padding: 0.6rem;
-  }
-
-  .logo img {
-    width: 60px;
-  }
-
   .titulo-inicio h1 {
     font-size: 1.75rem;
   }
@@ -2415,11 +2407,6 @@ button:active {
 
   .hamburger {
     display: none;
-  }
-
-  .header {
-    padding-left: 2rem;
-    padding-right: 2rem;
   }
 }
 
@@ -2577,5 +2564,110 @@ button:active {
   .inicio::before {
     -webkit-mask-image: radial-gradient(ellipse 80% 40% at 50% 28%, #000 0%, transparent 75%);
     mask-image: radial-gradient(ellipse 80% 40% at 50% 28%, #000 0%, transparent 75%);
+  }
+}
+
+/*************** CRACHÁ, DETALHES *****/
+/* Fita impressa: o texto corre pela curva do cordão. */
+.cracha-fita-texto {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  fill: var(--tinta-destaque);
+  dominant-baseline: central;
+}
+
+/* Mosquetão de metal entre a fita e o furo do cartão */
+.cracha-presilha {
+  position: absolute;
+  top: -16px;
+  left: calc(50% - 9px);
+  z-index: 2;
+  width: 18px;
+  height: 30px;
+  border: 3px solid #9a9a96;
+  border-radius: 9px 9px 7px 7px;
+  box-shadow: inset 1px 0 0 #e8e8e4, 1px 1px 0 rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.cracha-presilha::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: -3px;
+  width: 3px;
+  height: 9px;
+  background: var(--bg);
+}
+
+.cracha-dados {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--color-papel-apagado);
+  font-size: 0.68rem;
+}
+
+.cracha-dados span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.cracha-dados small {
+  font-size: 0.6rem;
+  color: var(--color-papel-apagado);
+}
+
+/* Reflexo de plástico laminado: anda conforme o cartão inclina */
+.cracha-brilho {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+      105deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.55) 46%,
+      rgba(255, 255, 255, 0.15) 52%,
+      transparent 66%
+    )
+    var(--brilho, 50%) 0 / 260% 100% no-repeat;
+  opacity: var(--brilho-forca, 0.18);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.cracha-assinatura {
+  width: 150px;
+  height: auto;
+  margin-top: 0.6rem;
+}
+
+.cracha-assinatura path {
+  fill: none;
+  stroke: var(--color-papel-tinta);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* Ao virar, a assinatura é escrita na hora */
+@media (prefers-reduced-motion: no-preference) {
+  .cracha[aria-pressed="true"] .cracha-assinatura path {
+    animation: assinar 1.3s 0.35s ease-in-out both;
+  }
+}
+
+@keyframes assinar {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
