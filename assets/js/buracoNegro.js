@@ -49,7 +49,7 @@
 
   const RAMPA = " .,:-=+*#%@";
   const COR_PAPEL = "#e4e4df";
-  const COR_ANEL = "#e7fc00";
+  const COR_ANEL = "#ff4f5e";
   const COR_SINAL = "#ff4f5e";
   const INCLINACAO = 3.2; // achatamento do disco visto de lado
   const PALAVRAS = ["React Native", "Flutter", "Swift", "TypeScript", "Pedro Léda", "apps", "45M+", "João Pessoa", "SwiftUI", "deploy"];
@@ -178,7 +178,7 @@
         const { b, anel } = brilho(px, py, seg);
         if (b < 0.06) continue;
         ctx.globalAlpha = Math.min(1, 0.35 + b * 0.65);
-        ctx.fillStyle = anel ? (flash > 0 ? COR_SINAL : COR_ANEL) : COR_PAPEL;
+        ctx.fillStyle = anel ? (flash > 0 ? COR_PAPEL : COR_ANEL) : COR_PAPEL;
         ctx.fillText(caractere(b), px, py);
       }
     }

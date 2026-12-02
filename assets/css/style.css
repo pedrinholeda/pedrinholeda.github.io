@@ -14,7 +14,6 @@
   --color-gray1: #3d4143;
   --color-gray2: #9c9d9d;
   --color-white: #f6f6f6;
-  --color-destaque1: #e7fc00;
   /* Identidade "ficha técnica": artefatos cor de papel, um vermelho de sinal
      usado com parcimônia e uma mono para números e etiquetas. */
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
@@ -22,6 +21,8 @@
   --color-papel-tinta: #161616;
   --color-papel-apagado: #55554f;
   --color-sinal: #ff4f5e;
+  /* Único destaque do site: o salmão de sinal. */
+  --color-destaque: var(--color-sinal);
   /* Pontilhado reutilizável (réguas e divisórias) */
   --pontilhado: radial-gradient(circle, var(--color-gray1) 1px, transparent 1.3px) 0 50% / 6px 6px repeat-x;
   --section-padding: clamp(3rem, 6vw, 5rem);
@@ -98,7 +99,7 @@ h3 {
   left: 1rem;
   z-index: 10000;
   padding: 0.75rem 1.25rem;
-  background: var(--color-destaque1);
+  background: var(--color-destaque);
   color: var(--color-black);
   font-weight: 700;
   border-radius: 8px;
@@ -130,7 +131,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 [tabindex="0"]:focus-visible {
-  outline: 2px solid var(--color-destaque1);
+  outline: 2px solid var(--color-destaque);
   outline-offset: 2px;
 }
 
@@ -159,7 +160,7 @@ body.no-scroll {
 .cta,
 .lang-toggle {
   color: var(--color-black);
-  background: var(--color-destaque1);
+  background: var(--color-destaque);
 }
 
 .btn:hover,
@@ -338,11 +339,11 @@ body.no-scroll {
 
 .nav-desktop a:hover,
 .nav-desktop a.active {
-  color: var(--color-destaque1);
+  color: var(--color-destaque);
 }
 
 .nav-desktop a.active {
-  background-color: rgba(231, 252, 0, 0.08);
+  background-color: rgba(255, 79, 94, 0.08);
 }
 
 /* Menu */
@@ -442,7 +443,7 @@ body.no-scroll {
 
 .nav-menu a:hover,
 .nav-menu a.active {
-  color: var(--color-destaque1);
+  color: var(--color-destaque);
   transition: all 0.3s ease;
 }
 
@@ -452,7 +453,7 @@ body.no-scroll {
   padding: 0.5rem 1rem;
   border-radius: 20px;
   border: none;
-  background: var(--color-destaque1);
+  background: var(--color-destaque);
   color: var(--color-black);
   font-weight: bold;
   cursor: pointer;
@@ -567,7 +568,7 @@ button:active,
   padding: 14px 28px;
   border: none;
   border-radius: 50px;
-  background: var(--color-destaque1);
+  background: var(--color-destaque);
   cursor: pointer;
   transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
 }
@@ -590,7 +591,7 @@ button:active,
 }
 
 .cta:hover {
-  box-shadow: 0 4px 24px rgba(231, 252, 0, 0.3);
+  box-shadow: 0 4px 24px rgba(255, 79, 94, 0.3);
 }
 
 .cta:hover svg {
@@ -619,9 +620,9 @@ button:active,
 }
 
 .cta-secondary:hover {
-  border-color: var(--color-destaque1);
-  color: var(--color-destaque1);
-  background: rgba(231, 252, 0, 0.06);
+  border-color: var(--color-destaque);
+  color: var(--color-destaque);
+  background: rgba(255, 79, 94, 0.06);
 }
 
 .cta-secondary:active {
@@ -761,7 +762,7 @@ button:active,
 .sobre-destaques strong {
   font-family: var(--font-grande);
   font-size: clamp(1.8rem, 2vw + 1rem, 2.5rem);
-  color: var(--color-destaque1);
+  color: var(--color-destaque);
   line-height: 1;
 }
 
@@ -833,7 +834,7 @@ button:active,
 }
 
 .cracha:focus-visible .cracha-face {
-  outline: 2px solid var(--color-destaque1);
+  outline: 2px solid var(--color-destaque);
   outline-offset: 4px;
 }
 
@@ -1090,8 +1091,8 @@ button:active,
 .skills-techs span {
   font-size: 0.75rem;
   padding: 0.35rem 0.7rem;
-  background: rgba(231, 252, 0, 0.15);
-  color: var(--color-destaque1);
+  background: rgba(255, 79, 94, 0.15);
+  color: var(--color-destaque);
   border-radius: 20px;
   font-weight: 600;
   letter-spacing: 0.5px;
@@ -1155,7 +1156,7 @@ button:active,
 }
 
 .apps-janela:focus-visible {
-  outline: 2px solid var(--color-destaque1);
+  outline: 2px solid var(--color-destaque);
   outline-offset: 4px;
   border-radius: 20px;
 }
@@ -1185,7 +1186,7 @@ button:active,
 }
 
 .app-card:hover {
-  border-color: rgba(231, 252, 0, 0.4);
+  border-color: rgba(255, 79, 94, 0.4);
   transform: translateY(-4px);
 }
 
@@ -1215,7 +1216,7 @@ button:active,
   font-family: var(--font-grande);
   font-size: clamp(1.8rem, 2vw + 1rem, 2.25rem);
   line-height: 1;
-  color: var(--color-destaque1);
+  color: var(--color-destaque);
 }
 
 .app-numero span {
@@ -1254,8 +1255,8 @@ button:active,
 
 .app-lojas a:hover,
 .app-lojas a:focus-visible {
-  color: var(--color-destaque1);
-  border-color: var(--color-destaque1);
+  color: var(--color-destaque);
+  border-color: var(--color-destaque);
 }
 
 .apps-controles {
@@ -1284,8 +1285,8 @@ button:active,
 
 .apps-seta:hover,
 .apps-seta:focus-visible {
-  color: var(--color-destaque1);
-  border-color: var(--color-destaque1);
+  color: var(--color-destaque);
+  border-color: var(--color-destaque);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1564,7 +1565,7 @@ button:active,
 }
 
 .exp-atual .exp-logo {
-  box-shadow: 0 0 0 4px var(--color-black), 0 0 0 5px var(--color-destaque1);
+  box-shadow: 0 0 0 4px var(--color-black), 0 0 0 5px var(--color-destaque);
 }
 
 .exp-corpo {
@@ -1595,7 +1596,7 @@ button:active,
 }
 
 .exp-topo h3 a:hover {
-  color: var(--color-destaque1);
+  color: var(--color-destaque);
 }
 
 .exp-date {
@@ -1606,7 +1607,7 @@ button:active,
 }
 
 .exp-atual .exp-date {
-  color: var(--color-destaque1);
+  color: var(--color-destaque);
 }
 
 .exp-cargo {
@@ -1666,8 +1667,8 @@ button:active,
 .exp-techs span {
   font-size: 0.75rem;
   padding: 0.35rem 0.7rem;
-  background: rgba(231, 252, 0, 0.12);
-  color: var(--color-destaque1);
+  background: rgba(255, 79, 94, 0.12);
+  color: var(--color-destaque);
   border-radius: 20px;
   font-weight: 600;
   letter-spacing: 0.5px;
@@ -1739,7 +1740,7 @@ button:active,
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--color-destaque1);
+  color: var(--color-destaque);
   text-decoration: none;
   font-weight: 600;
   transition: color 0.3s ease, transform 0.3s ease;
@@ -1779,8 +1780,8 @@ button:active,
 
 .form input:focus,
 .form textarea:focus {
-  border-color: var(--color-destaque1);
-  box-shadow: 0 0 0 3px rgba(231, 252, 0, 0.2);
+  border-color: var(--color-destaque);
+  box-shadow: 0 0 0 3px rgba(255, 79, 94, 0.2);
   transform: translateY(-2px);
 }
 
@@ -1817,7 +1818,7 @@ button:active,
 }
 
 .btn {
-  background-color: var(--color-destaque1);
+  background-color: var(--color-destaque);
   color: var(--color-black);
   font-weight: bold;
   width: clamp(180px, 20vw + 100px, 220px);
@@ -2002,7 +2003,7 @@ button:active,
 }
 
 .footer-nav a:hover {
-  color: var(--color-destaque1);
+  color: var(--color-destaque);
   transform: translateY(-2px);
 }
 
@@ -2038,7 +2039,7 @@ button:active,
 }
 
 .social-links a:hover {
-  color: var(--color-destaque1);
+  color: var(--color-destaque);
   transform: translateY(-2px);
 }
 
@@ -2064,7 +2065,7 @@ button:active,
 
 .credits-column i {
   margin-left: 0.35rem;
-  color: var(--color-destaque1);
+  color: var(--color-destaque);
 }
 
 /* Caneca em caracteres atrás do topo: decoração, nunca recebe cliques. */
@@ -2335,7 +2336,7 @@ button:active,
 /* Melhorias de acessibilidade */
 @media (prefers-contrast: high) {
   :root {
-    --color-destaque1: #ffff00;
+    --color-destaque: #ff8a94;
   }
 }
 
