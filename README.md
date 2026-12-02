@@ -13,6 +13,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 - Alguns segredos espalhados pelo site (`assets/js/easterEggs.js`); a primeira dica está no console do navegador
 - Neve de Natal opcional, com botão que só aparece de 1 a 26 de dezembro (período em `assets/js/neve.js`)
 - Tema claro por padrão, com escuro opcional: o botão do cabeçalho troca e guarda a escolha (`assets/js/tema.js`); as cores ficam em tokens no `:root` de `assets/css/style.css`
+- Cabeçalho em pílula de vidro que some ao descer e volta ao subir (`assets/js/header.js`); no celular mostra só o logo e o menu, e tema, idioma e neve ficam dentro do menu
 - Design responsivo (mobile e desktop)
 - Carrossel dos apps em produção, com ícones, números e links para App Store e Google Play
 - Formulário de contato (Formspree)

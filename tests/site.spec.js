@@ -17,6 +17,26 @@ test.afterEach(() => {
   expect(erros).toEqual([]);
 });
 
+// No celular, tema, idioma e neve ficam dentro do menu: abre o menu se o botão
+// não estiver à vista, clica e fecha de novo.
+async function ajuste(page, seletor) {
+  // A barra some depois de descer: sobe um pouco, como quem procura por ela.
+  if (await page.locator(".header.header-oculto").count()) {
+    await page.evaluate(() => window.scrollBy({ top: -200, behavior: "instant" }));
+    await expect(page.locator(".header")).not.toHaveClass(/header-oculto/);
+  }
+  const botao = page.locator(seletor);
+  const abriu = !(await botao.isVisible());
+  if (abriu) await page.locator("#menuToggleLabel").click();
+  await botao.click();
+  if (abriu) await page.locator("#menuToggleLabel").click();
+}
+
+// Deixa os ajustes à vista: no celular, abre o menu.
+async function mostrarAjustes(page) {
+  if (await page.locator("#menuToggleLabel").isVisible()) await page.locator("#menuToggleLabel").click();
+}
+
 test("carrega com título e seções principais", async ({ page }) => {
   await expect(page).toHaveTitle(/Pedro Léda/);
   for (const id of ["sobre", "skills", "experiencia", "apps", "contato"]) {
@@ -25,11 +45,10 @@ test("carrega com título e seções principais", async ({ page }) => {
 });
 
 test("troca o idioma para inglês e volta", async ({ page }) => {
-  const toggle = page.locator("#lang-toggle");
-  await toggle.click();
+  await ajuste(page, "#lang-toggle");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("[data-i18n=apps_subtitle]")).toHaveText(/production apps I worked on/);
-  await toggle.click();
+  await ajuste(page, "#lang-toggle");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
 });
 
@@ -98,7 +117,7 @@ for (const largura of [360, 700, 900, 1024, 1366, 1920]) {
     test.skip(isMobile, "as larguras são definidas no próprio teste");
     await page.setViewportSize({ width: largura, height: 900 });
     for (const idioma of ["pt", "en"]) {
-      if (idioma === "en") await page.locator("#lang-toggle").click();
+      if (idioma === "en") await ajuste(page, "#lang-toggle");
       const quebradas = await page.evaluate(() => {
         const ruins = [];
         document.querySelectorAll(".box-skills h3").forEach((h3) => {
@@ -124,7 +143,7 @@ test.describe("ficha técnica", () => {
   test("cada seção tem a linha de ficha, traduzida", async ({ page }) => {
     await expect(page.locator(".ficha-secao")).toHaveCount(5);
     await expect(page.locator("[data-i18n=ficha_experiencia]")).toHaveText("6 empresas");
-    await page.locator("#lang-toggle").click();
+    await ajuste(page, "#lang-toggle");
     await expect(page.locator("[data-i18n=ficha_experiencia]")).toHaveText("6 companies");
   });
 
@@ -154,6 +173,7 @@ test.describe("neve de Natal", () => {
   for (const data of ["2026-12-01T00:00:00", "2026-12-15T12:00:00", "2026-12-26T23:59:00"]) {
     test(`botão aparece em ${data.slice(0, 10)}`, async ({ page }) => {
       await abrirEm(page, data);
+      await mostrarAjustes(page);
       await expect(page.locator("#neve-toggle")).toBeVisible();
       await expect(page.locator("#neve-toggle")).toHaveText("🎄");
     });
@@ -174,7 +194,7 @@ test.describe("neve de Natal", () => {
     await expect(botao).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("canvas.neve")).toHaveCount(0);
 
-    await botao.click();
+    await ajuste(page, "#neve-toggle");
     await expect(botao).toHaveAttribute("aria-pressed", "true");
     const neve = page.locator("canvas.neve");
     await expect(neve).toBeVisible();
@@ -187,7 +207,7 @@ test.describe("neve de Natal", () => {
     await expect(page.locator("#neve-toggle")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("canvas.neve")).toBeVisible();
 
-    await page.locator("#neve-toggle").click();
+    await ajuste(page, "#neve-toggle");
     await expect(page.locator("canvas.neve")).toBeHidden();
   });
 });
@@ -334,7 +354,7 @@ test.describe("crachá no Sobre", () => {
     await page.keyboard.press("Enter");
     await expect(cracha).toHaveAttribute("aria-pressed", "false");
 
-    await page.locator("#lang-toggle").click();
+    await ajuste(page, "#lang-toggle");
     await expect(page.locator(".cracha-recado")).toContainText("flipped the badge");
     await expect(cracha).toHaveAccessibleName(/Pedro Léda.*Flip badge/);
   });
@@ -536,27 +556,27 @@ test.describe("tema claro e escuro", () => {
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(243, 234, 215)");
     // O salmão continua como fundo do botão; como texto, escurece para ter contraste.
     await expect(page.locator(".cta-group .cta").first()).toHaveCSS("background-color", "rgb(255, 79, 94)");
-    await page.locator("#tema-toggle").click();
+    await ajuste(page, "#tema-toggle");
     expect(await tema(page)).toBe("escuro");
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(0, 0, 0)");
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#000000");
 
     await page.reload();
     expect(await tema(page)).toBe("escuro");
-    await page.locator("#tema-toggle").click();
+    await ajuste(page, "#tema-toggle");
     await page.reload();
     expect(await tema(page)).toBe("claro");
   });
 
   test("sem violações de acessibilidade no tema escuro (axe)", async ({ page }) => {
-    await page.locator("#tema-toggle").click();
+    await ajuste(page, "#tema-toggle");
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   });
 
   test("traduz o rótulo do botão", async ({ page }) => {
     await expect(page.locator("#tema-toggle")).toHaveAttribute("aria-label", "Tema claro");
-    await page.locator("#lang-toggle").click();
+    await ajuste(page, "#lang-toggle");
     await expect(page.locator("#tema-toggle")).toHaveAttribute("aria-label", "Light theme");
   });
 });
@@ -578,7 +598,58 @@ test.describe("pontilhados", () => {
 
   test("traduz a descrição da matriz", async ({ page }) => {
     await page.goto("/");
-    await page.locator("#lang-toggle").click();
+    await ajuste(page, "#lang-toggle");
     await expect(page.locator(".matriz-uso")).toHaveAttribute("aria-label", /React Native from 2019 to 2026/);
+  });
+});
+
+test.describe("cabeçalho em vidro", () => {
+  const cabecalho = (page) => page.locator(".header").boundingBox();
+
+  test("é uma pílula baixa que não ocupa a largura toda", async ({ page, isMobile }) => {
+    const caixa = await cabecalho(page);
+    const largura = page.viewportSize().width;
+    expect(caixa.height).toBeLessThanOrEqual(isMobile ? 64 : 72);
+    expect(caixa.x).toBeGreaterThan(4);
+    expect(caixa.x + caixa.width).toBeLessThan(largura - 4);
+    const raio = await page.locator(".header").evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    expect(raio).toBeGreaterThanOrEqual(caixa.height / 2 - 1);
+  });
+
+  test("some ao descer e volta ao subir", async ({ page }) => {
+    await page.mouse.move(5, 400);
+    await page.evaluate(() => window.scrollTo({ top: 1200, behavior: "instant" }));
+    await page.evaluate(() => window.scrollTo({ top: 1600, behavior: "instant" }));
+    await expect(page.locator(".header")).toHaveClass(/header-oculto/);
+    await expect.poll(async () => (await cabecalho(page)).y + (await cabecalho(page)).height).toBeLessThanOrEqual(0);
+    await page.evaluate(() => window.scrollTo({ top: 1400, behavior: "instant" }));
+    await expect(page.locator(".header")).not.toHaveClass(/header-oculto/);
+    await expect.poll(async () => (await cabecalho(page)).y).toBeGreaterThanOrEqual(0);
+  });
+
+  test("não some com o menu aberto nem com o foco nele", async ({ page, isMobile }) => {
+    if (isMobile) {
+      await page.locator("#menuToggleLabel").click();
+    } else {
+      await page.keyboard.press("Tab");
+      await page.locator(".nav-desktop a").first().focus();
+    }
+    await page.evaluate(() => window.scrollTo({ top: 1200, behavior: "instant" }));
+    await page.evaluate(() => window.scrollTo({ top: 1600, behavior: "instant" }));
+    await page.waitForTimeout(200);
+    await expect(page.locator(".header")).not.toHaveClass(/header-oculto/);
+  });
+
+  test("no celular, tema e idioma ficam dentro do menu", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "no desktop eles ficam na barra");
+    await expect(page.locator("#tema-toggle")).toBeHidden();
+    await expect(page.locator("#lang-toggle")).toBeHidden();
+    await page.locator("#menuToggleLabel").click();
+    await expect(page.locator("#tema-toggle")).toBeVisible();
+    await expect(page.locator("#lang-toggle")).toBeVisible();
+    await page.locator("#tema-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-tema", "escuro");
+    // O menu continua aberto para trocar o idioma também.
+    await expect(page.locator("#menuToggle")).toBeChecked();
   });
 });
