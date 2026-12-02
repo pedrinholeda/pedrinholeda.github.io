@@ -428,3 +428,15 @@ test.describe("easter eggs", () => {
     expect(await figura(page)).toBe("derramada");
   });
 });
+
+test("o salmão é o único destaque, sem o verde-limão antigo", async ({ page }) => {
+  await expect(page.locator(".cta-group .cta").first()).toHaveCSS("background-color", "rgb(255, 79, 94)");
+  await expect(page.locator("#lang-toggle")).toHaveCSS("background-color", "rgb(255, 79, 94)");
+  const limao = await page.evaluate(() =>
+    [...document.querySelectorAll("*")].some((el) => {
+      const s = getComputedStyle(el);
+      return [s.color, s.backgroundColor, s.borderTopColor, s.outlineColor].some((c) => c.startsWith("rgb(231, 252, 0") || c.startsWith("rgba(231, 252, 0"));
+    })
+  );
+  expect(limao).toBe(false);
+});
