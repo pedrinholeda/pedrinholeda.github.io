@@ -144,3 +144,49 @@ test.describe("ficha técnica", () => {
     expect(Math.min(diferenca, 24 * 60 - diferenca)).toBeLessThanOrEqual(1);
   });
 });
+
+test.describe("neve de Natal", () => {
+  const abrirEm = async (page, data) => {
+    await page.clock.setFixedTime(new Date(data));
+    await page.goto("/");
+  };
+
+  for (const data of ["2026-12-01T00:00:00", "2026-12-15T12:00:00", "2026-12-26T23:59:00"]) {
+    test(`botão aparece em ${data.slice(0, 10)}`, async ({ page }) => {
+      await abrirEm(page, data);
+      await expect(page.locator("#neve-toggle")).toBeVisible();
+    });
+  }
+
+  for (const data of ["2026-11-30T23:59:00", "2026-12-27T00:00:00", "2027-01-01T12:00:00", "2026-07-10T12:00:00"]) {
+    test(`nada de neve em ${data.slice(0, 10)}, mesmo ligada antes`, async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("neve", "1"));
+      await abrirEm(page, data);
+      await expect(page.locator("#neve-toggle")).toBeHidden();
+      await expect(page.locator("canvas.neve")).toHaveCount(0);
+    });
+  }
+
+  test("liga, não bloqueia cliques, fica salva e desliga", async ({ page, isMobile }) => {
+    await abrirEm(page, "2026-12-10T12:00:00");
+    const botao = page.locator("#neve-toggle");
+    await expect(botao).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("canvas.neve")).toHaveCount(0);
+
+    await botao.click();
+    await expect(botao).toHaveAttribute("aria-pressed", "true");
+    const neve = page.locator("canvas.neve");
+    await expect(neve).toBeVisible();
+    await expect(neve).toHaveCSS("pointer-events", "none");
+    // O elemento no centro da tela é o conteúdo, não a neve.
+    const noCentro = await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2).className);
+    expect(noCentro).not.toContain("neve");
+
+    await page.reload();
+    await expect(page.locator("#neve-toggle")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("canvas.neve")).toBeVisible();
+
+    await page.locator("#neve-toggle").click();
+    await expect(page.locator("canvas.neve")).toBeHidden();
+  });
+});
