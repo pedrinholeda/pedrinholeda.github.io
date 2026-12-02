@@ -223,6 +223,28 @@ test.describe("caneca ASCII no topo", () => {
     }
   });
 
+  test("o café gira sozinho, sem precisar de clique", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    // Só os pixels de dentro do café: o vapor nunca é desenhado ali.
+    const cafe = () =>
+      page.evaluate(() => {
+        const c = document.getElementById("ascii-hero");
+        const b = window.asciiHero.boca;
+        const k = c.width / c.clientWidth;
+        const w = Math.round(b.rx * 1.2 * k);
+        const h = Math.round(b.ry * 1.2 * k);
+        const x = Math.round((b.x - b.rx * 0.6) * k);
+        const y = Math.round((b.y - b.ry * 0.6) * k);
+        return Array.from(c.getContext("2d").getImageData(x, y, w, h).data.filter((_, i) => i % 4 === 3));
+      });
+    const antes = await cafe();
+    await page.waitForTimeout(1000);
+    const depois = await cafe();
+    const mudou = antes.filter((v, i) => Math.abs(v - depois[i]) > 40).length / antes.length;
+    expect(mudou).toBeGreaterThan(0.05);
+  });
+
   test("desenha e se mexe", async ({ page }) => {
     await page.goto("/");
     await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
@@ -474,38 +496,39 @@ test("o salmão é o único destaque, sem o verde-limão antigo", async ({ page 
   expect(limao).toBe(false);
 });
 
-test.describe("tema claro", () => {
+test.describe("tema claro e escuro", () => {
   const tema = (page) => page.evaluate(() => document.documentElement.dataset.tema);
 
-  test("segue o sistema na primeira visita", async ({ browser }) => {
-    for (const [esquema, esperado] of [["light", "claro"], ["dark", "escuro"]]) {
+  test("o claro é o padrão na primeira visita, mesmo com o sistema escuro", async ({ browser }) => {
+    for (const esquema of ["light", "dark"]) {
       const contexto = await browser.newContext({ colorScheme: esquema });
       const pagina = await contexto.newPage();
       await pagina.goto("/");
-      expect(await tema(pagina)).toBe(esperado);
-      await expect(pagina.locator("#tema-toggle")).toHaveAttribute("aria-pressed", String(esperado === "claro"));
+      expect(await tema(pagina)).toBe("claro");
+      await expect(pagina.locator("#tema-toggle")).toHaveAttribute("aria-pressed", "true");
+      await expect(pagina.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f3ead7");
       await contexto.close();
     }
   });
 
   test("o botão troca, salva a escolha e ajusta as cores", async ({ page }) => {
-    expect(await tema(page)).toBe("escuro");
-    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(0, 0, 0)");
-    await page.locator("#tema-toggle").click();
     expect(await tema(page)).toBe("claro");
-    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(245, 245, 242)");
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f5f5f2");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(243, 234, 215)");
     // O salmão continua como fundo do botão; como texto, escurece para ter contraste.
     await expect(page.locator(".cta-group .cta").first()).toHaveCSS("background-color", "rgb(255, 79, 94)");
-
-    await page.reload();
-    expect(await tema(page)).toBe("claro");
     await page.locator("#tema-toggle").click();
+    expect(await tema(page)).toBe("escuro");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#000000");
+
     await page.reload();
     expect(await tema(page)).toBe("escuro");
+    await page.locator("#tema-toggle").click();
+    await page.reload();
+    expect(await tema(page)).toBe("claro");
   });
 
-  test("sem violações de acessibilidade no tema claro (axe)", async ({ page }) => {
+  test("sem violações de acessibilidade no tema escuro (axe)", async ({ page }) => {
     await page.locator("#tema-toggle").click();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);

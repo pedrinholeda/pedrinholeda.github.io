@@ -41,6 +41,7 @@
   let particulas = [];
   let ponteiro = { x: -1e4, y: -1e4, vx: 0, vy: 0, ativo: false, soprando: false, t: 0 };
   let mexida = 0; // energia da colher no café (decai)
+  let faseCafe = 0; // ângulo do redemoinho, acumulado quadro a quadro
   let visivel = true;
   let quadro = 0;
   let ultimo = 0;
@@ -478,14 +479,14 @@
         // Café com espuma girando; a colher acelera o redemoinho
         const r = comp(k.x, k.z) / R_DENTRO;
         const a = Math.atan2(k.z, k.x);
-        const giroCafe = relogio * (0.5 + mexida * 4);
-        const espuma = 0.5 + 0.5 * Math.sin(a * 3 + r * 9 - giroCafe);
-        if (espuma > 0.72) {
-          ch = espuma > 0.9 ? "~" : "-";
-          alfa = 0.35 + espuma * 0.3;
+        const espuma = 0.5 + 0.5 * Math.sin(a * 3 + r * 9 - faseCafe);
+        // Braços de espuma: "~" na crista, "-" e "." caindo para o café escuro.
+        if (espuma > 0.55) {
+          ch = espuma > 0.85 ? "~" : espuma > 0.7 ? "-" : ".";
+          alfa = 0.3 + espuma * 0.45;
         } else {
-          ch = r > 0.55 ? "." : " ";
-          alfa = 0.4;
+          ch = r > 0.75 ? "." : " ";
+          alfa = 0.3;
         }
         if (ch === " ") continue;
       } else if (k.mat === 4) {
@@ -524,6 +525,9 @@
     ultimo = agora;
     relogio += dt;
     mexida = Math.max(0, mexida - dt * 0.6);
+    // Acumula a fase: mudar a velocidade não pode fazer o café pular nem
+    // girar ao contrário enquanto a colher perde força.
+    faseCafe += dt * (2.4 + mexida * 9);
     if (ponteiro.ativo && agora - ponteiro.t > 120) {
       ponteiro.vx *= 0.8;
       ponteiro.vy *= 0.8;
@@ -662,6 +666,10 @@
     },
     get figura() {
       return figuraNome;
+    },
+    // Onde está o café na tela (para os testes).
+    get boca() {
+      return { x: boca.centro.x, y: boca.centro.y, rx: boca.rx, ry: boca.ry };
     },
   };
 })();

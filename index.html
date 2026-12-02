@@ -18,18 +18,16 @@
     />
     <meta name="author" content="Pedro Léda" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#f3ead7" />
     <script>
       // Tema antes da primeira pintura, para a página não piscar:
-      // a escolha salva ou, sem ela, a preferência do sistema.
+      // a escolha salva ou, sem ela, o tema claro.
       (function () {
         var tema = null;
         try {
           tema = localStorage.getItem("tema");
         } catch (e) {}
-        if (tema !== "claro" && tema !== "escuro") {
-          tema = window.matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "escuro";
-        }
+        if (tema !== "claro" && tema !== "escuro") tema = "claro";
         document.documentElement.setAttribute("data-tema", tema);
       })();
     </script>
