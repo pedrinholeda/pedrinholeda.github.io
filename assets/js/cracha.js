@@ -1,6 +1,7 @@
 // Crachá pendurado na seção Sobre. Dá para puxar e soltar (ele balança
 // preso ao cordão até parar) e clicar ou apertar Enter para virar.
 // Com "reduzir movimento", não balança: volta direto para o lugar.
+// Ao ser puxado, o cartão inclina em 3D e um reflexo corre pelo plástico.
 (function () {
   const area = document.querySelector(".cracha-area");
   if (!area) return;
@@ -27,12 +28,20 @@
     // O cartão segue a direção do cordão, com um atraso pela velocidade.
     const angulo = -Math.atan2(pos.x, L + pos.y) - vel.x * 0.0004;
     const graus = Math.max(-40, Math.min(40, (angulo * 180) / Math.PI));
-    cracha.style.transform = `translate(${pos.x}px, ${pos.y}px) rotate(${graus}deg)`;
+    // Inclinação em 3D pela velocidade: o cartão "vira o rosto" para o lado
+    // em que é puxado e se acerta quando para.
+    const giroY = Math.max(-28, Math.min(28, vel.x * 0.035));
+    const giroX = Math.max(-16, Math.min(16, -vel.y * 0.022));
+    cracha.style.transform =
+      `translate(${pos.x}px, ${pos.y}px) rotate(${graus}deg) ` +
+      `perspective(900px) rotateX(${giroX}deg) rotateY(${giroY}deg)`;
+    cracha.style.setProperty("--brilho", `${50 - giroY * 2.2 - pos.x * 0.2}%`);
+    cracha.style.setProperty("--brilho-forca", Math.min(0.85, 0.18 + Math.abs(giroY) / 22).toFixed(2));
 
     // Cordão: do alto da área até o furo, curvando quando está frouxo.
     const ax = area.clientWidth / 2;
     const fx = ax + pos.x;
-    const fy = L + pos.y + 12;
+    const fy = L + pos.y - 14; // termina no alto do mosquetão
     const dist = Math.hypot(fx - ax, fy);
     const frouxo = Math.max(0, L - dist) * 0.9;
     fita.setAttribute("d", `M ${ax} -20 Q ${(ax + fx) / 2 + frouxo * 0.3} ${fy / 2 + frouxo} ${fx} ${fy}`);
