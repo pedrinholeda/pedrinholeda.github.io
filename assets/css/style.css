@@ -2537,3 +2537,160 @@ button:active,
     padding-right: 2rem;
   }
 }
+
+/*************** PONTILHADOS *****/
+/* Micrográficos de pontos: decoração com dado de verdade por trás. */
+.sobre-destaques .pontos {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 0.6rem;
+}
+
+.pontos-linha {
+  grid-template-columns: repeat(8, 8px);
+}
+
+.pontos-milhoes {
+  grid-template-columns: repeat(15, minmax(0, 5px));
+  gap: 3px !important;
+}
+
+.sobre-destaques li {
+  min-width: 0;
+}
+
+.pontos i,
+.matriz-grade i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+.pontos .ponto-atual {
+  background: var(--color-destaque);
+}
+
+.sobre-destaques .pontos-legenda {
+  display: flex;
+  justify-content: space-between;
+  max-width: 92px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--color-gray2);
+}
+
+.pontos-legenda b {
+  font-weight: 400;
+}
+
+.pontos-milhoes + .pontos-legenda {
+  max-width: none;
+}
+
+/* Matriz de uso por ano na Stack */
+.matriz-uso {
+  width: 100%;
+  max-width: 760px;
+  margin: 3rem auto 0;
+  padding: 1.5rem;
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  font-family: var(--font-mono);
+  color: var(--color-gray2);
+}
+
+.matriz-grade {
+  display: grid;
+  gap: 0.55rem;
+  overflow-x: auto;
+}
+
+.matriz-linha {
+  display: grid;
+  grid-template-columns: 8.5rem repeat(8, minmax(18px, 1fr));
+  align-items: center;
+  justify-items: center;
+  font-size: 0.8rem;
+}
+
+.matriz-linha span {
+  justify-self: start;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.matriz-anos b {
+  font-weight: 400;
+  font-size: 0.7rem;
+}
+
+.matriz-anos b:last-child {
+  color: var(--destaque-texto);
+}
+
+.matriz-grade i {
+  width: 5px;
+  background: var(--linha-forte);
+}
+
+.matriz-grade .uso-1 {
+  width: 9px;
+  background: var(--fg);
+}
+
+.matriz-grade .uso-2 {
+  width: 14px;
+  background: var(--fg);
+}
+
+.matriz-grade .matriz-linha i:last-child:not(.uso-0) {
+  background: var(--color-destaque);
+}
+
+.matriz-uso .matriz-legenda {
+  margin-top: 1rem;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 480px) {
+  .matriz-uso {
+    padding: 1rem;
+  }
+
+  .matriz-linha {
+    grid-template-columns: 6.5rem repeat(8, minmax(14px, 1fr));
+    font-size: 0.7rem;
+  }
+
+  .pontos-milhoes {
+    grid-template-columns: repeat(15, minmax(0, 4px));
+    gap: 1px !important;
+  }
+
+  .pontos-linha {
+    grid-template-columns: repeat(8, minmax(0, 7px));
+    gap: 2px !important;
+  }
+}
+
+/* Fundo pontilhado no topo, mais forte em volta da caneca */
+.inicio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--linha-forte) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 72% 52%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 70% at 72% 52%, #000 0%, transparent 75%);
+}
+
+@media (max-width: 1023px) {
+  .inicio::before {
+    -webkit-mask-image: radial-gradient(ellipse 80% 40% at 50% 28%, #000 0%, transparent 75%);
+    mask-image: radial-gradient(ellipse 80% 40% at 50% 28%, #000 0%, transparent 75%);
+  }
+}

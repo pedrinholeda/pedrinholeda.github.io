@@ -496,3 +496,25 @@ test.describe("tema claro", () => {
     await expect(page.locator("#tema-toggle")).toHaveAttribute("aria-label", "Light theme");
   });
 });
+
+test.describe("pontilhados", () => {
+  test("cartões do Sobre e matriz da Stack com dados por trás", async ({ page }) => {
+    await page.goto("/");
+    const cartoes = page.locator(".sobre-destaques li");
+    await expect(cartoes.nth(0).locator(".pontos i")).toHaveCount(8);
+    await expect(cartoes.nth(1).locator(".pontos i")).toHaveCount(6);
+    await expect(cartoes.nth(2).locator(".pontos i")).toHaveCount(45);
+    // Os pontos são decoração: o número e o texto continuam sendo o conteúdo.
+    await expect(cartoes.locator(".pontos").first()).toHaveAttribute("aria-hidden", "true");
+    const matriz = page.locator(".matriz-uso");
+    await expect(matriz).toHaveAttribute("role", "img");
+    await expect(matriz).toHaveAttribute("aria-label", /React Native de 2019 a 2026/);
+    await expect(matriz.locator(".matriz-linha:not(.matriz-anos)")).toHaveCount(4);
+  });
+
+  test("traduz a descrição da matriz", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#lang-toggle").click();
+    await expect(page.locator(".matriz-uso")).toHaveAttribute("aria-label", /React Native from 2019 to 2026/);
+  });
+});
