@@ -129,8 +129,8 @@ test.describe("ficha técnica", () => {
   });
 
   test("rodapé mostra código de barras e hora de João Pessoa", async ({ page }) => {
-    // 7 caracteres (*PL-01*) com 5 barras cada
-    await expect(page.locator(".ficha-rodape .ficha-barras rect")).toHaveCount(35);
+    // 14 caracteres (*BORA UM CAFE*) com 5 barras cada
+    await expect(page.locator(".ficha-rodape .ficha-barras rect")).toHaveCount(70);
     await expect(page.locator(".ficha-hora")).toHaveText(/^\d{2}:\d{2}$/);
     const hora = await page.locator(".ficha-hora").textContent();
     const esperado = new Intl.DateTimeFormat("pt-BR", {
@@ -392,5 +392,39 @@ test.describe("página 404", () => {
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
       await expect(page.locator(".cta")).toContainText("Back to the home page");
     });
+  });
+});
+
+test.describe("easter eggs", () => {
+  const figura = (page) => page.evaluate(() => window.asciiHero.figura);
+  const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+
+  test("recado no console com a dica", async ({ page }) => {
+    const mensagens = [];
+    page.on("console", (m) => mensagens.push(m.text()));
+    await page.reload();
+    await expect.poll(() => mensagens.join(" ")).toContain("↑ ↑ ↓ ↓ ← → ← → B A");
+  });
+
+  test("código Konami troca a caneca pelo celular e volta", async ({ page }) => {
+    await expect.poll(() => figura(page)).toBe("caneca");
+    for (const tecla of KONAMI) await page.keyboard.press(tecla);
+    expect(await figura(page)).toBe("celular");
+    for (const tecla of KONAMI) await page.keyboard.press(tecla);
+    expect(await figura(page)).toBe("caneca");
+  });
+
+  test("Konami digitado no formulário não conta", async ({ page }) => {
+    await page.locator("#contato textarea").focus();
+    for (const tecla of KONAMI) await page.keyboard.press(tecla);
+    expect(await figura(page)).toBe("caneca");
+  });
+
+  test("cinco cliques no logo derramam o café", async ({ page }) => {
+    const logo = page.locator(".header .logo a");
+    for (let i = 0; i < 4; i++) await logo.click();
+    expect(await figura(page)).toBe("caneca");
+    await logo.click();
+    expect(await figura(page)).toBe("derramada");
   });
 });
