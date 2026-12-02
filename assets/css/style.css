@@ -53,21 +53,23 @@
 /* Tema claro, no espírito da referência: papel quase branco, cartões
    cinza-claros, tinta preta e o salmão escurecido quando vira texto. */
 :root[data-tema="claro"] {
-  --bg: #f5f5f2;
+  --bg: #f3ead7; /* creme, papel antigo */
   --fg: #161616;
-  --color-gray1: #c9c9c3;
-  --color-gray2: #5c5c56;
-  --bg-vidro: rgba(245, 245, 242, 0.85);
-  --bg-vidro-forte: rgba(245, 245, 242, 0.95);
-  --superficie: #e9e9e5;
-  --superficie-forte: #ffffff;
+  --color-gray1: #cdc2aa;
+  --color-gray2: #5a5244;
+  --bg-vidro: rgba(243, 234, 215, 0.85);
+  --bg-vidro-forte: rgba(243, 234, 215, 0.95);
+  --superficie: #ebe0c8;
+  --superficie-forte: #faf5ea;
   --linha: rgba(0, 0, 0, 0.14);
   --linha-forte: rgba(0, 0, 0, 0.28);
   --linha-suave: rgba(0, 0, 0, 0.06);
   --inverso: #161616;
-  --inverso-tinta: #f5f5f2;
-  --destaque-texto: #c8283a;
-  --neve: #8a8a84;
+  --inverso-tinta: #f3ead7;
+  --destaque-texto: #b42030;
+  --color-papel: #faf5ea; /* crachá e cartão do rodapé: papel mais claro que o fundo */
+  --color-papel-apagado: #5a5244;
+  --neve: #8f8470;
   --sombra-cabecalho: 0 1px 0 rgba(0, 0, 0, 0.08);
   --sombra-artefato: 0 10px 24px rgba(0, 0, 0, 0.12);
   --ok: #2e7d32;
@@ -973,6 +975,7 @@ button:active,
   filter: grayscale(1) contrast(1.25) brightness(1.05);
   pointer-events: none;
 }
+
 
 .cracha-foto::after {
   content: "";
@@ -2693,5 +2696,110 @@ button:active,
   .inicio::before {
     -webkit-mask-image: radial-gradient(ellipse 80% 40% at 50% 28%, #000 0%, transparent 75%);
     mask-image: radial-gradient(ellipse 80% 40% at 50% 28%, #000 0%, transparent 75%);
+  }
+}
+
+/*************** CRACHÁ, DETALHES *****/
+/* Fita impressa: o texto corre pela curva do cordão. */
+.cracha-fita-texto {
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  fill: var(--tinta-destaque);
+  dominant-baseline: central;
+}
+
+/* Mosquetão de metal entre a fita e o furo do cartão */
+.cracha-presilha {
+  position: absolute;
+  top: -16px;
+  left: calc(50% - 9px);
+  z-index: 2;
+  width: 18px;
+  height: 30px;
+  border: 3px solid #9a9a96;
+  border-radius: 9px 9px 7px 7px;
+  box-shadow: inset 1px 0 0 #e8e8e4, 1px 1px 0 rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.cracha-presilha::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: -3px;
+  width: 3px;
+  height: 9px;
+  background: var(--bg);
+}
+
+.cracha-dados {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--color-papel-apagado);
+  font-size: 0.68rem;
+}
+
+.cracha-dados span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.cracha-dados small {
+  font-size: 0.6rem;
+  color: var(--color-papel-apagado);
+}
+
+/* Reflexo de plástico laminado: anda conforme o cartão inclina */
+.cracha-brilho {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+      105deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.55) 46%,
+      rgba(255, 255, 255, 0.15) 52%,
+      transparent 66%
+    )
+    var(--brilho, 50%) 0 / 260% 100% no-repeat;
+  opacity: var(--brilho-forca, 0.18);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.cracha-assinatura {
+  width: 150px;
+  height: auto;
+  margin-top: 0.6rem;
+}
+
+.cracha-assinatura path {
+  fill: none;
+  stroke: var(--color-papel-tinta);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* Ao virar, a assinatura é escrita na hora */
+@media (prefers-reduced-motion: no-preference) {
+  .cracha[aria-pressed="true"] .cracha-assinatura path {
+    animation: assinar 1.3s 0.35s ease-in-out both;
+  }
+}
+
+@keyframes assinar {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
