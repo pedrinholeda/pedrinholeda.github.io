@@ -149,7 +149,7 @@ test.describe("ficha técnica", () => {
 
   test("rodapé mostra código de barras e hora de João Pessoa", async ({ page }) => {
     // 14 caracteres (*BORA UM CAFE*) com 5 barras cada
-    await expect(page.locator(".ficha-rodape .ficha-barras rect")).toHaveCount(70);
+    await expect(page.locator("footer .ficha-barras rect")).toHaveCount(70);
     await expect(page.locator(".ficha-hora")).toHaveText(/^\d{2}:\d{2}$/);
     const hora = await page.locator(".ficha-hora").textContent();
     const esperado = new Intl.DateTimeFormat("pt-BR", {
@@ -588,9 +588,9 @@ test.describe("pontilhados", () => {
   test("cartões do Sobre e matriz da Stack com dados por trás", async ({ page }) => {
     await page.goto("/");
     const cartoes = page.locator(".sobre-destaques li");
+    await expect(cartoes).toHaveCount(2);
     await expect(cartoes.nth(0).locator(".pontos i")).toHaveCount(8);
-    await expect(cartoes.nth(1).locator(".pontos i")).toHaveCount(6);
-    await expect(cartoes.nth(2).locator(".pontos i")).toHaveCount(45);
+    await expect(cartoes.nth(1).locator(".pontos i")).toHaveCount(45);
     // Os pontos são decoração: o número e o texto continuam sendo o conteúdo.
     await expect(cartoes.locator(".pontos").first()).toHaveAttribute("aria-hidden", "true");
     const matriz = page.locator(".matriz-uso");
@@ -662,4 +662,76 @@ test("cada seção tem um título só, sem letreiro repetido", async ({ page }) 
   for (const id of ["sobre", "skills", "experiencia", "apps", "contato"]) {
     await expect(page.locator(`section#${id} h2`)).toHaveCount(1);
   }
+});
+
+test.describe("cada dado num lugar só", () => {
+  for (const idioma of ["pt", "en"]) {
+    test(`anos e empresas não se repetem (${idioma})`, async ({ page }) => {
+      if (idioma === "en") await ajuste(page, "#lang-toggle");
+      // Anos de experiência: só no cartão do Sobre.
+      for (const chave of ["intro_text", "experiences_subtitle", "ficha_sobre"]) {
+        await expect(page.locator(`[data-i18n=${chave}]`)).not.toHaveText(/\b5\b|2019/);
+      }
+      // Quantas empresas: só na etiqueta da Experiência, que fica do lado da lista.
+      await expect(page.locator("[data-i18n=stat_companies]")).toHaveCount(0);
+      await expect(page.locator("[data-i18n=ficha_experiencia]")).toHaveText(/6/);
+    });
+  }
+});
+
+test.describe("rodapé enxuto", () => {
+  test("só assinatura e o bloco agora, sem repetir menu e redes", async ({ page }) => {
+    const rodape = page.locator("footer");
+    await expect(rodape.locator("nav")).toHaveCount(0);
+    await expect(rodape.locator("a[href*='github.com'], a[href*='linkedin.com']")).toHaveCount(0);
+    await expect(rodape.locator("img")).toHaveCount(0);
+    await expect(rodape.locator(".rodape-agora")).toBeVisible();
+    await expect(rodape).toContainText(/© \d{4} Pedro Léda/);
+    // As redes continuam no Contato.
+    await expect(page.locator("#contato a[href*='github.com']")).toHaveCount(1);
+  });
+
+  // Horários em João Pessoa (UTC−3). 2 de dezembro de 2026 é uma quarta.
+  for (const [quando, status, en] of [
+    ["2026-12-02T15:00:00-03:00", "programando", "coding"],
+    ["2026-12-02T02:30:00-03:00", "dormindo", "asleep"],
+    ["2026-12-06T15:00:00-03:00", "café", "coffee"],
+    ["2026-12-02T20:00:00-03:00", "café", "coffee"],
+  ]) {
+    test(`agora: ${quando.slice(0, 16)} mostra ${status}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(quando));
+      await page.goto("/");
+      const agora = page.locator(".rodape-status:not([hidden])");
+      await expect(agora).toHaveCount(1);
+      await expect(agora).toContainText(status);
+      await ajuste(page, "#lang-toggle");
+      await expect(agora).toContainText(en);
+    });
+  }
+});
+
+test.describe("Stack", () => {
+  test("a matriz vem primeiro e os cartões ficam curtos", async ({ page, isMobile }) => {
+    const matriz = page.locator("#skills .matriz-uso");
+    const cartoes = page.locator("#skills .box-skills");
+    const antes = await page.evaluate(() => {
+      const m = document.querySelector("#skills .matriz-uso");
+      const c = document.querySelector("#skills .conteudo-skills");
+      return Boolean(m.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(antes).toBe(true);
+    await expect(cartoes).toHaveCount(4);
+    // Nada de etiquetas repetindo as linhas da matriz, nem ícone decorativo.
+    await expect(page.locator("#skills .skills-techs, #skills .box-skills i")).toHaveCount(0);
+    for (const texto of await cartoes.locator("p").allTextContents()) {
+      expect(texto.trim().length).toBeLessThanOrEqual(80);
+    }
+    if (!isMobile) {
+      await matriz.scrollIntoViewIfNeeded();
+      const m = await matriz.boundingBox();
+      const c = await cartoes.first().boundingBox();
+      expect(m.width).toBeGreaterThan(c.width * 2);
+      expect(c.height).toBeLessThan(220);
+    }
+  });
 });

@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function () {
       hero_prefix: "Sou desenvolvedor ",
       hero_suffix: "",
       intro_text:
-        "Há mais de 5 anos criando aplicativos móveis com tecnologias nativas e multiplataforma, da arquitetura à publicação nas lojas.",
+        "Crio aplicativos móveis com tecnologias nativas e multiplataforma, da arquitetura à publicação nas lojas.",
       cta_button: "Fale Comigo",
       cta_secondary: "Ver experiências",
 
@@ -111,9 +111,7 @@ document.addEventListener("DOMContentLoaded", function () {
       about_description:
         "Comecei a programar profissionalmente em 2019 e encontrei no mobile o que mais gosto de fazer: transformar ideias em apps que as pessoas usam todos os dias. Já trabalhei com iOS nativo, React Native e Flutter, de produtos internos a apps usados por milhões de pessoas. Hoje desenvolvo o SCond na Segware, direto de João Pessoa.",
       stat_years: "anos de experiência",
-      stat_companies: "empresas",
       stat_downloads: "downloads nos apps em que trabalhei",
-      stat_companies_now: "a atual em vermelho",
       stat_downloads_key: "1 ponto = 1 milhão",
       stack_matrix:
         "Uso por ano, tirado da experiência: React Native de 2019 a 2026; Swift de 2021 a 2026; Flutter de 2023 a 2026; JavaScript e TypeScript em 2019, 2020, 2021 e 2026.",
@@ -123,26 +121,30 @@ document.addEventListener("DOMContentLoaded", function () {
       skills_subtitle: "Tecnologias e ferramentas que uso no dia a dia",
       hybrid_dev_title: "Multiplataforma",
       hybrid_dev_desc:
-        "React Native e Flutter para apps em iOS e Android com uma base de código, tipagem forte e UI consistente.",
+        "React Native e Flutter: uma base de código para iOS e Android.",
       native_ios_title: "iOS nativo",
       native_ios_desc:
-        "Swift e SwiftUI com foco em APIs da Apple, padrões de arquitetura e qualidade de código.",
+        "Swift e SwiftUI, perto do ecossistema Apple.",
       architecture_title: "Arquitetura",
       architecture_desc:
-        "Código organizado e escalável com padrões consolidados, pensado para times e produtos que crescem.",
+        "MVVM, Clean Architecture e SOLID, para produtos que crescem.",
       quality_title: "Qualidade",
       quality_desc:
-        "Testes automatizados, análise estática e code review para entregar com segurança e manter o app saudável.",
+        "Jest, Testing Library, SonarQube e code review antes de cada entrega.",
 
 
       // Apps em produção
-      ficha_sobre: "desde 2019",
+      ficha_sobre: "iOS e Android",
       ficha_skills: "4 frentes",
       ficha_experiencia: "6 empresas",
       ficha_apps: "7 apps em produção",
       ficha_contato: "João Pessoa, Brasil",
       ficha_funcao: "mobile",
       ficha_hora: "em João Pessoa",
+      now_label: "Agora",
+      now_work: "provavelmente programando",
+      now_sleep: "provavelmente dormindo",
+      now_break: "provavelmente tomando um café",
       apps: "Apps",
       apps_subtitle:
         "Alguns dos apps em produção em que trabalhei. Downloads da Google Play.",
@@ -163,7 +165,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // Experiência e projetos
       experiences_subtitle:
-        "Mais de 5 anos construindo apps em produção, de produtos internos a apps com milhões de downloads.",
+        "Onde trabalhei, do emprego atual ao primeiro.",
       exp_bb_role: "Junior Developer",
 
       // Experiências profissionais
@@ -202,12 +204,6 @@ document.addEventListener("DOMContentLoaded", function () {
       sending_text: "Enviando...",
 
       // Footer
-      footer_home: "Início",
-      footer_about: "Sobre",
-      footer_skills: "Stack",
-      footer_apps: "Apps",
-      footer_experience: "Experiência",
-      footer_contact: "Contato",
       copyright: `© ${new Date().getFullYear()} Pedro Léda`,
 
       // Rodapé
@@ -230,9 +226,6 @@ document.addEventListener("DOMContentLoaded", function () {
       go_to_apps: "Ir para seção apps",
       go_to_experience: "Ir para seção experiência",
       go_to_contact: "Ir para seção contato",
-      visit_github: "Visitar GitHub",
-      visit_linkedin: "Visitar LinkedIn",
-      footer_menu: "Menu do rodapé",
 
       // Validação do formulário
       validation_name_required: "Nome é obrigatório",
@@ -266,7 +259,7 @@ document.addEventListener("DOMContentLoaded", function () {
       hero_prefix: "I'm a ",
       hero_suffix: " developer",
       intro_text:
-        "5+ years building mobile apps with native and cross-platform technologies, from architecture to store release.",
+        "I build mobile apps with native and cross-platform technologies, from architecture to store release.",
       cta_button: "Get in Touch",
       cta_secondary: "View experience",
 
@@ -275,9 +268,7 @@ document.addEventListener("DOMContentLoaded", function () {
       about_description:
         "I started coding professionally in 2019 and found in mobile what I enjoy most: turning ideas into apps people use every day. I've worked with native iOS, React Native and Flutter, from internal products to apps used by millions of people. Today I build SCond at Segware, from João Pessoa, Brazil.",
       stat_years: "years of experience",
-      stat_companies: "companies",
       stat_downloads: "downloads across the apps I worked on",
-      stat_companies_now: "current one in red",
       stat_downloads_key: "1 dot = 1 million",
       stack_matrix:
         "Use by year, taken from my experience: React Native from 2019 to 2026; Swift from 2021 to 2026; Flutter from 2023 to 2026; JavaScript and TypeScript in 2019, 2020, 2021 and 2026.",
@@ -287,26 +278,30 @@ document.addEventListener("DOMContentLoaded", function () {
       skills_subtitle: "Technologies and tools I use every day",
       hybrid_dev_title: "Cross-platform",
       hybrid_dev_desc:
-        "React Native and Flutter for iOS and Android apps from a single codebase, with strong typing and consistent UI.",
+        "React Native and Flutter: one codebase for iOS and Android.",
       native_ios_title: "Native iOS",
       native_ios_desc:
-        "Swift and SwiftUI focused on Apple APIs, architecture patterns and code quality.",
+        "Swift and SwiftUI, close to the Apple ecosystem.",
       architecture_title: "Architecture",
       architecture_desc:
-        "Organized, scalable code built on proven patterns, designed for growing teams and products.",
+        "MVVM, Clean Architecture and SOLID, for products that grow.",
       quality_title: "Quality",
       quality_desc:
-        "Automated tests, static analysis and code review to ship safely and keep the app healthy.",
+        "Jest, Testing Library, SonarQube and code review before each release.",
 
 
       // Production apps
-      ficha_sobre: "since 2019",
+      ficha_sobre: "iOS and Android",
       ficha_skills: "4 areas",
       ficha_experiencia: "6 companies",
       ficha_apps: "7 apps in production",
       ficha_contato: "João Pessoa, Brazil",
       ficha_funcao: "mobile",
       ficha_hora: "in João Pessoa",
+      now_label: "Now",
+      now_work: "probably coding",
+      now_sleep: "probably asleep",
+      now_break: "probably having a coffee",
       apps: "Apps",
       apps_subtitle:
         "Some of the production apps I worked on. Downloads from Google Play.",
@@ -327,7 +322,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // Experience and projects
       experiences_subtitle:
-        "5+ years building production apps, from internal products to apps with millions of downloads.",
+        "Where I\'ve worked, from my current job back to the first.",
       exp_bb_role: "Junior Developer",
 
       // Experiências profissionais
@@ -366,12 +361,6 @@ document.addEventListener("DOMContentLoaded", function () {
       sending_text: "Sending...",
 
       // Footer
-      footer_home: "Home",
-      footer_about: "About",
-      footer_skills: "Stack",
-      footer_apps: "Apps",
-      footer_experience: "Experience",
-      footer_contact: "Contact",
       copyright: `© ${new Date().getFullYear()} Pedro Léda`,
 
       // Footer credits
@@ -394,9 +383,6 @@ document.addEventListener("DOMContentLoaded", function () {
       go_to_apps: "Go to apps section",
       go_to_experience: "Go to experience section",
       go_to_contact: "Go to contact section",
-      visit_github: "Visit GitHub",
-      visit_linkedin: "Visit LinkedIn",
-      footer_menu: "Footer menu",
 
       // Form validation
       validation_name_required: "Name is required",

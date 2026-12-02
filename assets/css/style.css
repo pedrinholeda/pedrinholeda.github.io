@@ -89,8 +89,7 @@
 }
 
 /* O logo é branco: no tema claro, vira tinta. */
-:root[data-tema="claro"] .logo img,
-:root[data-tema="claro"] .logo-column img {
+:root[data-tema="claro"] .logo img {
   filter: invert(1);
 }
 
@@ -604,9 +603,7 @@ body.no-scroll {
 
 /* Glassmorphism para cards e menus */
 .menu-aberto,
-.box-skills,
-.formulario-contato,
-.footer {
+.formulario-contato {
   background: var(--superficie);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -616,17 +613,12 @@ body.no-scroll {
 
 /* Transições suaves */
 button,
-a,
-.box-skills,
-.footer-nav a,
-.social-links a {
+a {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Microinterações */
-button:active,
-.footer-nav a:active,
-.social-links a:active {
+button:active {
   transform: scale(0.97);
 }
 
@@ -832,7 +824,7 @@ button:active,
 .sobre-destaques {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
 }
 
@@ -1095,94 +1087,38 @@ button:active,
 
 .conteudo-skills {
   display: grid;
-  gap: 1.5rem;
+  gap: 1rem;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1000px;
+  list-style: none;
 }
 
+/* Cartões curtos: o nome da frente e uma linha. O detalhe está na matriz. */
 .box-skills {
   background: var(--superficie);
   border: 1px solid var(--linha);
-  border-radius: 20px;
+  border-radius: 14px;
   color: var(--fg);
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  min-height: 350px;
-  padding: 2rem;
-  gap: 1.5rem;
-  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.1);
+  gap: 0.5rem;
+  padding: 1.25rem 1.25rem 1.4rem;
   position: relative;
-  overflow: hidden;
-}
-
-.box-skills::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--linha-suave),
-    transparent
-  );
-  transition: left 0.5s ease;
-}
-
-.box-skills:hover::before {
-  left: 100%;
-}
-
-.box-skills i {
-  font-size: clamp(3rem, 5vw + 1rem, 4rem);
-  color: var(--fg);
-  position: relative;
-  z-index: 1;
-}
-
-.box-skills {
   container-type: inline-size;
 }
 
 /* O tamanho segue a largura do card (cqi), para que palavras longas como
    "Multiplataforma" caibam inteiras numa linha. */
 .box-skills h3 {
-  font-size: clamp(1.25rem, 12cqi, 2rem);
+  font-size: clamp(1.1rem, 10cqi, 1.4rem);
   overflow-wrap: normal;
   color: var(--fg);
-  position: relative;
-  z-index: 1;
 }
 
 .box-skills p {
-  flex: 1;
   color: var(--color-gray2);
-  font-size: clamp(1rem, 1.2vw + 0.8rem, 1.2rem);
-  font-weight: 500;
-  line-height: 1.6;
-  position: relative;
-  z-index: 1;
-}
-
-.skills-techs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  position: relative;
-  z-index: 1;
-}
-
-.skills-techs span {
-  font-size: 0.75rem;
-  padding: 0.35rem 0.7rem;
-  background: rgba(255, 79, 94, 0.15);
-  color: var(--destaque-texto);
-  border-radius: 20px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 @media (min-width: 600px) {
@@ -1444,31 +1380,6 @@ button:active,
   letter-spacing: -0.02em;
 }
 
-/* Cartão de papel no rodapé: o "documento" do portfólio */
-.ficha-rodape {
-  width: min(100%, 360px);
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  padding: 1.1rem 1.25rem 1.25rem;
-  border-radius: 14px;
-  background: var(--color-papel);
-  color: var(--color-papel-tinta);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-align: left;
-  transform: rotate(-1.5deg);
-  box-shadow: var(--sombra-artefato);
-}
-
-.ficha-rodape-topo,
-.ficha-rodape-meio {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
 .ficha-serie {
   font-size: 1.6rem;
   letter-spacing: -0.03em;
@@ -1489,14 +1400,6 @@ button:active,
     var(--color-papel-tinta) 0 1px,
     transparent 1px 5px
   );
-}
-
-.ficha-rodape-meio {
-  color: var(--color-papel-apagado);
-}
-
-.ficha-hora {
-  color: var(--color-papel-tinta);
 }
 
 .ficha-barras {
@@ -2028,147 +1931,80 @@ button:active,
 /* Responsividade para formulário — regras no bloco @media 768 abaixo */
 
 /*************** FOOTER *****/
+/* Enxuto: o "agora" (hora e palpite) e a assinatura com o código de barras. */
 .footer {
-  background-color: var(--bg);
   width: 100%;
-  padding: 4rem 1rem 2rem 1rem;
+  /* Embaixo, espaço para o botão de voltar ao topo não cobrir a assinatura. */
+  padding: 3rem 1rem 6rem;
   color: var(--fg);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 2rem;
-  text-align: center;
-}
-
-.container-footer {
-  width: 100%;
   max-width: 1400px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 2rem;
-  padding-bottom: 2rem;
-  background: var(--pontilhado);
-  background-position: 0 100%;
-}
-
-.footer-column {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.logo-column {
-  align-items: center;
-}
-
-.logo-column a {
-  display: inline-flex;
-  line-height: 0;
-}
-
-.logo-column img {
-  width: 100px;
-  height: auto;
-  transition: transform 0.3s ease;
-}
-
-.logo-column a:hover img {
-  transform: scale(1.05);
-}
-
-.menu-column {
-  text-align: center;
-  align-items: center;
-}
-
-.footer-nav {
-  display: flex;
-  flex-wrap: wrap;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
-}
-
-.footer-nav a {
-  text-decoration: none;
-  color: var(--fg);
-  font-size: clamp(0.95rem, 1.2vw + 0.7rem, 1.15rem);
-  transition: color 0.3s ease, transform 0.3s ease;
-  padding: 0.5rem 0.85rem;
-  border-radius: 8px;
-}
-
-.footer-nav a:hover {
-  color: var(--destaque-texto);
-  transform: translateY(-2px);
-}
-
-.social-column {
-  text-align: center;
-  align-items: center;
-}
-
-.social-links {
-  list-style: none;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1rem;
-  align-items: center;
-}
-
-.social-links a {
-  text-decoration: none;
-  color: var(--fg);
-  font-size: clamp(0.95rem, 1.2vw + 0.7rem, 1.15rem);
-  display: flex;
-  align-items: center;
-  transition: color 0.3s ease, transform 0.3s ease;
-  padding: 0.5rem 0.85rem;
-  border-radius: 8px;
-}
-
-.social-links a i {
-  margin-right: 0.5rem;
-  font-size: 1.2em;
-}
-
-.social-links a:hover {
-  color: var(--destaque-texto);
-  transform: translateY(-2px);
-}
-
-.credits-column {
-  text-align: center;
-  font-size: clamp(0.8rem, 1vw + 0.6rem, 1rem);
-  width: 100%;
   margin: 0 auto;
-  border-top: none;
-  padding-top: 0;
-  align-items: center;
-  justify-content: center;
+  background: var(--pontilhado);
+  background-position: 0 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.rodape-agora {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-}
-
-.credits-column p {
+  gap: 0.35rem;
   margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
   color: var(--color-gray2);
-  text-align: center;
 }
 
-.credits-column i {
+.rodape-rotulo {
+  font-family: var(--font-grande);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.ficha-hora {
+  color: var(--destaque-texto);
+}
+
+.rodape-assinatura {
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-gray2);
+}
+
+.rodape-assinatura p {
+  margin: 0;
+}
+
+.rodape-assinatura .ficha-barras {
+  width: 180px;
+  height: 22px;
+  fill: var(--fg);
+}
+
+.rodape-assinatura i {
   margin-left: 0.35rem;
   color: var(--destaque-texto);
+}
+
+@media (max-width: 600px) {
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rodape-assinatura {
+    justify-items: start;
+  }
 }
 
 /* Caneca em caracteres atrás do topo: decoração, nunca recebe cliques. */
@@ -2308,12 +2144,6 @@ button:active,
     gap: 1rem;
   }
 
-  .box-skills {
-    min-height: 300px;
-    padding: 1.5rem;
-    gap: 1rem;
-  }
-
   /* Contato */
   .contato {
     padding: 3rem 1rem 2rem 1rem;
@@ -2347,15 +2177,6 @@ button:active,
   .error-message {
     font-size: 0.8rem;
   }
-
-  /* Footer */
-  .container-footer {
-    gap: 1.75rem;
-  }
-
-  .logo-column img {
-    width: 80px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -2380,19 +2201,6 @@ button:active,
   /* Skills */
   .skills {
     padding: 2rem 0.8rem;
-  }
-
-  .box-skills {
-    padding: 1.5rem;
-    min-height: 280px;
-  }
-
-  .box-skills h3 {
-    font-size: 1.3rem;
-  }
-
-  .box-skills p {
-    font-size: 1rem;
   }
 
   /* Contato */
@@ -2579,9 +2387,9 @@ button:active,
 /* Matriz de uso por ano na Stack */
 .matriz-uso {
   width: 100%;
-  max-width: 760px;
-  margin: 3rem auto 0;
-  padding: 1.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2.25rem);
   border: 1px solid var(--linha);
   border-radius: 16px;
   font-family: var(--font-mono);
@@ -2596,10 +2404,11 @@ button:active,
 
 .matriz-linha {
   display: grid;
-  grid-template-columns: 8.5rem repeat(8, minmax(18px, 1fr));
+  grid-template-columns: 11rem repeat(8, minmax(18px, 1fr));
   align-items: center;
   justify-items: center;
-  font-size: 0.8rem;
+  min-height: 2.25rem;
+  font-size: 1rem;
 }
 
 .matriz-linha span {
@@ -2610,7 +2419,7 @@ button:active,
 
 .matriz-anos b {
   font-weight: 400;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .matriz-anos b:last-child {
@@ -2618,17 +2427,17 @@ button:active,
 }
 
 .matriz-grade i {
-  width: 5px;
+  width: 6px;
   background: var(--linha-forte);
 }
 
 .matriz-grade .uso-1 {
-  width: 9px;
+  width: 13px;
   background: var(--fg);
 }
 
 .matriz-grade .uso-2 {
-  width: 14px;
+  width: 22px;
   background: var(--fg);
 }
 
@@ -2637,8 +2446,8 @@ button:active,
 }
 
 .matriz-uso .matriz-legenda {
-  margin-top: 1rem;
-  font-size: 0.7rem;
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
 }
 
 @media (max-width: 480px) {
@@ -2648,7 +2457,16 @@ button:active,
 
   .matriz-linha {
     grid-template-columns: 6.5rem repeat(8, minmax(14px, 1fr));
-    font-size: 0.7rem;
+    min-height: 1.5rem;
+    font-size: 0.75rem;
+  }
+
+  .matriz-grade .uso-1 {
+    width: 9px;
+  }
+
+  .matriz-grade .uso-2 {
+    width: 14px;
   }
 
   .pontos-milhoes {
