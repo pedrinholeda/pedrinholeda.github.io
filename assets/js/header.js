@@ -19,6 +19,10 @@ document.addEventListener("DOMContentLoaded", function () {
     menuToggle.checked = isOpen;
     menuAberto.classList.toggle("active", isOpen);
     body.classList.toggle("no-scroll", isOpen);
+    if (header) {
+      header.classList.toggle("menu-ligado", isOpen);
+      if (isOpen) header.classList.remove("header-oculto");
+    }
   }
 
   // Abre/fecha o menu ao mudar o estado do checkbox
@@ -33,6 +37,20 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // A pílula some ao descer e volta ao subir. Fica à vista no topo, com o
+  // menu aberto ou com o foco do teclado dentro dela.
+  let ultimoY = window.scrollY;
+  function esconderAoRolar() {
+    const y = window.scrollY;
+    const delta = y - ultimoY;
+    if (Math.abs(delta) < 6) return;
+    ultimoY = y;
+    const preso = menuToggle.checked || header.querySelector(":focus-visible");
+    header.classList.toggle("header-oculto", delta > 0 && y > 120 && !preso);
+  }
+  // Quem chega pelo Tab encontra a barra de volta.
+  if (header) header.addEventListener("focusin", () => header.classList.remove("header-oculto"));
+
   // Header compacto + seção ativa (requestAnimationFrame)
   let scrollTicking = false;
   function onScroll() {
@@ -41,6 +59,7 @@ document.addEventListener("DOMContentLoaded", function () {
     requestAnimationFrame(() => {
       if (header) {
         header.classList.toggle("header-scrolled", window.scrollY > 50);
+        esconderAoRolar();
       }
       // Ativa a última seção cujo topo já passou de 40% da altura da tela, ou
       // seja, a que a pessoa está vendo. No fim da página, a última seção.
