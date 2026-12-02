@@ -232,16 +232,33 @@ test.describe("caneca ASCII no topo", () => {
     expect(noBotao).toBe(true);
   });
 
-  test("tem lugar próprio: à direita no desktop, acima do nome no celular", async ({ page }, info) => {
+  test("à direita no desktop; no celular vira fundo atrás do texto", async ({ page }, info) => {
     await page.goto("/");
-    const lugar = await page.locator(".caneca-lugar").boundingBox();
+    await expect.poll(() => page.evaluate(() => window.asciiHero.boca.rx)).toBeGreaterThan(1);
     const nome = await page.locator("#welcome").boundingBox();
-    expect(lugar.height).toBeGreaterThan(150);
+    const boca = await page.evaluate(() => window.asciiHero.boca);
     if (info.project.name === "desktop") {
+      const lugar = await page.locator(".caneca-lugar").boundingBox();
       expect(lugar.x).toBeGreaterThan(nome.x + nome.width - 40);
+      expect(boca.x).toBeGreaterThan(nome.x + nome.width - 40);
     } else {
-      expect(lugar.y + lugar.height).toBeLessThanOrEqual(nome.y);
+      // Sem espaço próprio: a caneca fica no meio, atrás do texto.
+      await expect(page.locator(".caneca-lugar")).toBeHidden();
+      const largura = await page.evaluate(() => document.getElementById("inicio").clientWidth);
+      expect(Math.abs(boca.x - largura / 2)).toBeLessThan(4);
+      expect(boca.y).toBeGreaterThan(nome.y);
     }
+  });
+
+  test("o cursor deixa rastro e o clique abre uma onda no vapor", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(() => window.asciiHero.boca.rx)).toBeGreaterThan(1);
+    const caixa = await page.locator("#inicio").boundingBox();
+    await page.mouse.move(caixa.x + 20, caixa.y + caixa.height * 0.85);
+    await page.mouse.move(caixa.x + caixa.width * 0.4, caixa.y + caixa.height * 0.85, { steps: 8 });
+    expect(await page.evaluate(() => window.asciiHero.rastro)).toBeGreaterThan(10);
+    await page.mouse.click(caixa.x + 30, caixa.y + caixa.height * 0.9);
+    expect(await page.evaluate(() => window.asciiHero.ondas)).toBe(1);
   });
 
   test("o café gira sozinho, sem precisar de clique", async ({ page }) => {
@@ -262,7 +279,9 @@ test.describe("caneca ASCII no topo", () => {
     const antes = await cafe();
     await page.waitForTimeout(1000);
     const depois = await cafe();
-    const mudou = antes.filter((v, i) => Math.abs(v - depois[i]) > 40).length / antes.length;
+    // Limite relativo: no celular a caneca é fundo, desenhada bem mais fraca.
+    const limite = Math.max(...antes, ...depois) * 0.3;
+    const mudou = antes.filter((v, i) => Math.abs(v - depois[i]) > limite).length / antes.length;
     expect(mudou).toBeGreaterThan(0.05);
   });
 
