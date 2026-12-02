@@ -1508,7 +1508,8 @@ button:active,
 }
 
 .neve-toggle span {
-  transform: translateY(0.12em);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.05rem;
 }
 
 .neve-toggle[aria-pressed="true"] {
