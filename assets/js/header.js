@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function () {
       hero_prefix: "Sou desenvolvedor ",
       hero_suffix: "",
       intro_text:
-        "Há mais de 5 anos criando aplicativos móveis com tecnologias nativas e multiplataforma, da arquitetura à publicação nas lojas.",
+        "Crio aplicativos móveis com tecnologias nativas e multiplataforma, da arquitetura à publicação nas lojas.",
       cta_button: "Fale Comigo",
       cta_secondary: "Ver experiências",
 
@@ -111,9 +111,7 @@ document.addEventListener("DOMContentLoaded", function () {
       about_description:
         "Comecei a programar profissionalmente em 2019 e encontrei no mobile o que mais gosto de fazer: transformar ideias em apps que as pessoas usam todos os dias. Já trabalhei com iOS nativo, React Native e Flutter, de produtos internos a apps usados por milhões de pessoas. Hoje desenvolvo o SCond na Segware, direto de João Pessoa.",
       stat_years: "anos de experiência",
-      stat_companies: "empresas",
       stat_downloads: "downloads nos apps em que trabalhei",
-      stat_companies_now: "a atual em vermelho",
       stat_downloads_key: "1 ponto = 1 milhão",
       stack_matrix:
         "Uso por ano, tirado da experiência: React Native de 2019 a 2026; Swift de 2021 a 2026; Flutter de 2023 a 2026; JavaScript e TypeScript em 2019, 2020, 2021 e 2026.",
@@ -136,7 +134,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
       // Apps em produção
-      ficha_sobre: "desde 2019",
+      ficha_sobre: "iOS e Android",
       ficha_skills: "4 frentes",
       ficha_experiencia: "6 empresas",
       ficha_apps: "7 apps em produção",
@@ -163,7 +161,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // Experiência e projetos
       experiences_subtitle:
-        "Mais de 5 anos construindo apps em produção, de produtos internos a apps com milhões de downloads.",
+        "Onde trabalhei, do emprego atual ao primeiro.",
       exp_bb_role: "Junior Developer",
 
       // Experiências profissionais
@@ -268,7 +266,7 @@ document.addEventListener("DOMContentLoaded", function () {
       hero_prefix: "I'm a ",
       hero_suffix: " developer",
       intro_text:
-        "5+ years building mobile apps with native and cross-platform technologies, from architecture to store release.",
+        "I build mobile apps with native and cross-platform technologies, from architecture to store release.",
       cta_button: "Get in Touch",
       cta_secondary: "View experience",
 
@@ -277,9 +275,7 @@ document.addEventListener("DOMContentLoaded", function () {
       about_description:
         "I started coding professionally in 2019 and found in mobile what I enjoy most: turning ideas into apps people use every day. I've worked with native iOS, React Native and Flutter, from internal products to apps used by millions of people. Today I build SCond at Segware, from João Pessoa, Brazil.",
       stat_years: "years of experience",
-      stat_companies: "companies",
       stat_downloads: "downloads across the apps I worked on",
-      stat_companies_now: "current one in red",
       stat_downloads_key: "1 dot = 1 million",
       stack_matrix:
         "Use by year, taken from my experience: React Native from 2019 to 2026; Swift from 2021 to 2026; Flutter from 2023 to 2026; JavaScript and TypeScript in 2019, 2020, 2021 and 2026.",
@@ -302,7 +298,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
       // Production apps
-      ficha_sobre: "since 2019",
+      ficha_sobre: "iOS and Android",
       ficha_skills: "4 areas",
       ficha_experiencia: "6 companies",
       ficha_apps: "7 apps in production",
@@ -329,7 +325,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // Experience and projects
       experiences_subtitle:
-        "5+ years building production apps, from internal products to apps with millions of downloads.",
+        "Where I\'ve worked, from my current job back to the first.",
       exp_bb_role: "Junior Developer",
 
       // Experiências profissionais
