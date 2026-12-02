@@ -31,19 +31,22 @@
   let ultimoDesenho = 0;
   let inicio = performance.now();
 
-  // Figura atual. Outras figuras (o celular do easter egg) seguem o mesmo
-  // formato: brilho(px, py) entre 0 e 1 e a boca, de onde sai o vapor.
+  // Figuras. Todas usam a mesma geometria (a da caneca) e dizem o brilho
+  // (0 a 1) de cada ponto; t é o tempo, em segundos, desde a troca.
+  // "vapor: false" desliga o vapor; "margem" alarga a área desenhada.
+  const geometriaCaneca = (w, h, mobile) => {
+    const altura = mobile ? Math.min(h * 0.11, 90) : Math.min(h * 0.2, 170);
+    const largura = altura * 0.82;
+    const cx = w - largura - (mobile ? 12 : 50);
+    const base = h - (mobile ? 22 : 48);
+    return { cx, base, largura, altura, topo: base - altura };
+  };
+
   const figuras = {
     caneca: {
       // No desktop, canto inferior direito da parte visível; no celular,
       // abaixo dos botões, no fim da seção.
-      geometria(w, h, mobile) {
-        const altura = mobile ? Math.min(h * 0.11, 90) : Math.min(h * 0.2, 170);
-        const largura = altura * 0.82;
-        const cx = w - largura - (mobile ? 12 : 50);
-        const base = h - (mobile ? 22 : 48);
-        return { cx, base, largura, altura, topo: base - altura };
-      },
+      geometria: geometriaCaneca,
       brilho(px, py, g) {
         const meia = g.largura / 2;
         const dx = px - g.cx;
@@ -72,7 +75,83 @@
         return 0;
       },
     },
+
+    // Código Konami: a caneca vira um celular, com ícones na tela.
+    celular: {
+      vapor: false,
+      geometria: geometriaCaneca,
+      brilho(px, py, g) {
+        const alt = g.altura * 1.15;
+        const larg = alt * 0.5;
+        const cy = g.base - alt / 2;
+        const dx = Math.abs(px - g.cx);
+        const dy = Math.abs(py - cy);
+        const raio = larg * 0.22;
+        const fora = (x, y, meiaL, meiaA, r) =>
+          Math.hypot(Math.max(x - (meiaL - r), 0), Math.max(y - (meiaA - r), 0)) > r;
+        if (fora(dx, dy, larg / 2, alt / 2, raio)) return 0;
+        // A borda de cima e de baixo precisa ter ao menos uma linha da grade.
+        const borda = larg * 0.09;
+        const bordaY = Math.max(borda, celH * 1.05);
+        if (fora(dx, dy, larg / 2 - borda, alt / 2 - bordaY, raio * 0.7)) {
+          return px < g.cx ? 0.95 : 0.7; // moldura, com luz da esquerda
+        }
+        // Ilha no alto da tela
+        const ilhaY = cy - alt / 2 + bordaY + alt * 0.04;
+        if (dx < larg * 0.14 && Math.abs(py - ilhaY) < alt * 0.018) return 0.8;
+        // Grade de ícones 3 x 4
+        const telaX = px - (g.cx - larg / 2 + borda);
+        const telaY = py - (ilhaY + alt * 0.06);
+        const passoX = (larg - borda * 2) / 3;
+        const passoY = passoX * 1.05;
+        const col = Math.floor(telaX / passoX);
+        const lin = Math.floor(telaY / passoY);
+        if (telaY > 0 && lin < 4 && col >= 0 && col < 3) {
+          const ux = (telaX % passoX) / passoX;
+          const uy = (telaY % passoY) / passoY;
+          if (ux > 0.2 && ux < 0.8 && uy > 0.15 && uy < 0.75) return 0.45 + ((col + lin) % 3) * 0.12;
+        }
+        return 0.08; // tela apagada
+      },
+    },
+
+    // Cinco cliques no logo: a caneca tomba e o café se espalha.
+    derramada: {
+      vapor: false,
+      margem: 2.8,
+      geometria: geometriaCaneca,
+      brilho(px, py, g, t) {
+        const meia = g.largura / 2;
+        const yc = g.base - meia; // eixo da caneca deitada
+        const xBoca = g.cx - g.altura * 0.45;
+        const xFundo = g.cx + g.altura * 0.55;
+        // Boca virada para a esquerda: aro claro e o fundo escuro
+        const boca = ((px - xBoca) / (g.altura * 0.18)) ** 2 + ((py - yc) / meia) ** 2;
+        if (boca < 1) return boca > 0.6 ? 0.95 : 0;
+        // Corpo deitado, com luz de cima
+        if (px >= xBoca && px <= xFundo && Math.abs(py - yc) <= meia) {
+          const u = (py - yc) / meia;
+          return Math.min(1, 0.3 + 0.6 * Math.max(0, Math.cos((u + 0.35) * 1.3)));
+        }
+        // Alça, agora em cima
+        const ax = g.cx + g.altura * 0.08;
+        const ay = yc - meia * 0.92;
+        const d = Math.hypot(px - ax, (py - ay) / 1.15);
+        if (py < ay && Math.abs(d - g.altura * 0.22) < g.altura * 0.05) return 0.6;
+        // Poça que cresce para a esquerda, com ondinhas
+        const tt = Math.max(0, t);
+        const rx = Math.min(g.altura * 1.7, g.altura * 0.15 + tt * g.altura * 0.8);
+        const ry = Math.max(celH * 0.8, g.altura * 0.04 + Math.min(g.altura * 0.06, tt * g.altura * 0.03));
+        const pcx = xBoca - rx * 0.7;
+        const poca = ((px - pcx) / rx) ** 2 + ((py - g.base) / ry) ** 2;
+        if (poca < 1) return 0.3 + 0.15 * Math.sin(px * 0.15 + tt * 3) + 0.15 * (1 - poca);
+        // Fio de café saindo da boca até o chão
+        if (Math.abs(px - (xBoca - g.altura * 0.06)) < g.altura * 0.035 && py > yc && py < g.base) return 0.3;
+        return 0;
+      },
+    },
   };
+  let trocaEm = performance.now();
   let figura = figuras.caneca;
 
   function medir() {
@@ -141,12 +220,14 @@
     const g = caneca;
 
     // Só percorre a coluna onde estão a caneca e o vapor.
-    const x0 = Math.max(0, Math.floor((g.cx - g.largura * 1.8) / celW));
+    const margem = figura.margem || 1.8;
+    const x0 = Math.max(0, Math.floor((g.cx - g.largura * margem) / celW));
     const x1 = Math.min(colunas, Math.ceil((g.cx + g.largura * 1.8) / celW));
+    const tFigura = calmo.matches ? 10 : (agora - trocaEm) / 1000;
     const yFim = Math.min(linhas, Math.ceil((g.base + g.altura * 0.1) / celH));
 
     ctx.globalAlpha = alfa.vapor;
-    for (let r = 0; r < yFim; r++) {
+    for (let r = 0; figura.vapor !== false && r < yFim; r++) {
       const py = r * celH + celH / 2;
       if (py > g.topo) break;
       for (let c = x0; c < x1; c++) {
@@ -157,12 +238,12 @@
     }
 
     ctx.globalAlpha = alfa.figura;
-    const yIni = Math.max(0, Math.floor((g.topo - g.altura * 0.12) / celH));
+    const yIni = Math.max(0, Math.floor((g.topo - g.altura * 0.25) / celH));
     for (let r = yIni; r < yFim; r++) {
       const py = r * celH + celH / 2;
       for (let c = x0; c < x1; c++) {
         const px = c * celW + celW / 2;
-        const b = figura.brilho(px, py, g);
+        const b = figura.brilho(px, py, g, tFigura);
         if (b > 0) ctx.fillText(caractere(b), c * celW, r * celH);
       }
     }
@@ -258,12 +339,17 @@
 
   // Para outros scripts (easter eggs) trocarem a figura.
   window.asciiHero = {
-    figuras,
     usar(nome) {
       if (!figuras[nome]) return;
       figura = figuras[nome];
-      medir();
-      iniciar();
+      trocaEm = performance.now();
+      if (caneca) {
+        medir();
+        iniciar();
+      }
+    },
+    get figura() {
+      return Object.keys(figuras).find((nome) => figuras[nome] === figura);
     },
   };
 })();
