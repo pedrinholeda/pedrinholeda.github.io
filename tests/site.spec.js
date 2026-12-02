@@ -664,7 +664,7 @@ test("cada seção tem um título só, sem letreiro repetido", async ({ page }) 
 test.describe("cada dado num lugar só", () => {
   for (const idioma of ["pt", "en"]) {
     test(`anos e empresas não se repetem (${idioma})`, async ({ page }) => {
-      if (idioma === "en") await page.locator("#lang-toggle").click();
+      if (idioma === "en") await ajuste(page, "#lang-toggle");
       // Anos de experiência: só no cartão do Sobre.
       for (const chave of ["intro_text", "experiences_subtitle", "ficha_sobre"]) {
         await expect(page.locator(`[data-i18n=${chave}]`)).not.toHaveText(/\b5\b|2019/);
