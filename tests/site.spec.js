@@ -653,3 +653,10 @@ test.describe("cabeçalho em vidro", () => {
     await expect(page.locator("#menuToggle")).toBeChecked();
   });
 });
+
+test("cada seção tem um título só, sem letreiro repetido", async ({ page }) => {
+  await expect(page.locator("#headline-scroll, .headline-scroll")).toHaveCount(0);
+  for (const id of ["sobre", "skills", "experiencia", "apps", "contato"]) {
+    await expect(page.locator(`section#${id} h2`)).toHaveCount(1);
+  }
+});

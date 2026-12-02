@@ -792,61 +792,6 @@ button:active,
   gap: 2rem;
 }
 
-.headline-sobre {
-  height: auto;
-  min-height: 10vh;
-  width: 100%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  margin-bottom: 2rem;
-}
-
-.headline-scroll {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  animation: scroll 20s linear infinite;
-}
-
-@keyframes scroll {
-  0% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.headline-scroll span {
-  font-family: var(--font-grande);
-  font-size: 5rem;
-  text-transform: uppercase;
-  display: flex;
-  align-items: center;
-}
-
-.headline-scroll .divisor {
-  width: 20px;
-  height: 20px;
-  background-color: var(--color-gray2);
-  border-radius: 50%;
-  margin: 0 20px;
-}
-
-.headline-scroll .bold {
-  font-weight: bold;
-  color: var(--fg);
-}
-
-.headline-scroll .light {
-  font-weight: 300;
-  color: var(--color-gray2);
-}
-
 .conteudo-sobre {
   position: relative;
   width: 100%;
@@ -2495,11 +2440,6 @@ button:active,
   /* Elementos aparecem com fade, sem deslizar */
   [data-aos] {
     transform: none !important;
-  }
-
-  /* Letreiro do "Sobre" mais lento */
-  .headline-scroll {
-    animation-duration: 60s;
   }
 }
 
