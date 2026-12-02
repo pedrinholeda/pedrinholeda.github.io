@@ -2719,8 +2719,6 @@ button:active,
 
 .cracha-dados {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 0.6rem;
   padding-top: 0.5rem;
   border-top: 1px dashed var(--color-papel-apagado);
   font-size: 0.68rem;

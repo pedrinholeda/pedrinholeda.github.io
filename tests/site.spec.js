@@ -310,6 +310,9 @@ test.describe("crachá no Sobre", () => {
     await expect(page.locator(".cracha-fita-texto textPath")).toContainText("PEDRO LÉDA");
     await expect(page.locator(".cracha-presilha")).toBeVisible();
     await expect(page.locator(".cracha-dados")).toContainText("João Pessoa");
+    // Só a base: o ano e a validade repetiam o Sobre e não diziam nada.
+    await expect(page.locator(".cracha-dados > span")).toHaveCount(1);
+    await expect(page.locator(".cracha-dados")).not.toContainText(/2019|12\/26/);
     await expect(page.locator(".cracha-verso .cracha-assinatura path")).toHaveCount(1);
   });
 
