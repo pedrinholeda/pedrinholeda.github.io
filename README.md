@@ -9,6 +9,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 - Crachá pendurado no Sobre (`assets/js/cracha.js`): dá para puxar e soltar, e clicar ou apertar Enter para virar
 - Voltar ao topo em forma de estilingue (`assets/js/actionButton.js`): aparece ao subir a página ou perto do fim; clique e teclado funcionam como sempre, e puxar e soltar lança a página para o topo
 - Página 404 com um buraco negro em caracteres (`404.html`, `assets/js/buracoNegro.js`) que engole o endereço que não existe, e um botão de volta ao início
+- Alguns segredos espalhados pelo site (`assets/js/easterEggs.js`); a primeira dica está no console do navegador
 - Neve de Natal opcional, com botão que só aparece de 1 a 26 de dezembro (período em `assets/js/neve.js`)
 - Design responsivo (mobile e desktop)
 - Carrossel dos apps em produção, com ícones, números e links para App Store e Google Play
