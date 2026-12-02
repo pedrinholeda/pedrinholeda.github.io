@@ -1,0 +1,84 @@
+/* Página 404: o buraco negro ocupa a tela (assets/js/buracoNegro.js) e o
+   texto fica embaixo, com o caminho de volta sempre à vista. */
+.pagina-404 {
+  display: block; /* o body do site é flex; aqui o fluxo é simples */
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--color-black);
+  color: var(--color-white);
+  font-family: var(--font-pequena);
+}
+
+.buraco-negro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.topo-404 {
+  position: relative;
+  z-index: 1;
+  padding: 1.25rem max(1rem, env(safe-area-inset-left));
+}
+
+.topo-404 img {
+  display: block;
+  width: 56px;
+  height: auto;
+}
+
+.conteudo-404 {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  width: min(640px, 100% - 2rem);
+  margin: calc(100vh - 25rem) auto 3rem;
+  margin: calc(100dvh - 25rem) auto 3rem;
+}
+
+.conteudo-404 .ficha-secao {
+  width: 100%;
+  margin: 0;
+}
+
+.conteudo-404 h1 {
+  font-family: var(--font-grande);
+  font-size: clamp(2rem, 4vw + 1rem, 3.4rem);
+  font-weight: 600;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.texto-404 {
+  color: var(--color-gray2);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.caminho-404 {
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  background: var(--color-papel);
+  color: var(--color-papel-tinta);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  word-break: break-all;
+}
+
+.conteudo-404 .cta {
+  margin-top: 0.5rem;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .conteudo-404 {
+    margin-top: calc(100dvh - 26rem);
+  }
+}
