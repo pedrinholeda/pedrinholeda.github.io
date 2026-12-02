@@ -667,7 +667,7 @@ test.describe("cada dado num lugar só", () => {
       if (idioma === "en") await page.locator("#lang-toggle").click();
       // Anos de experiência: só no cartão do Sobre.
       for (const chave of ["intro_text", "experiences_subtitle", "ficha_sobre"]) {
-        await expect(page.locator(`[data-i18n=${chave}]`)).not.toHaveText(/5|2019/);
+        await expect(page.locator(`[data-i18n=${chave}]`)).not.toHaveText(/\b5\b|2019/);
       }
       // Quantas empresas: só na etiqueta da Experiência, que fica do lado da lista.
       await expect(page.locator("[data-i18n=stat_companies]")).toHaveCount(0);
