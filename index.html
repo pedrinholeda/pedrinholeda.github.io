@@ -19,6 +19,20 @@
     <meta name="author" content="Pedro Léda" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#000000" />
+    <script>
+      // Tema antes da primeira pintura, para a página não piscar:
+      // a escolha salva ou, sem ela, a preferência do sistema.
+      (function () {
+        var tema = null;
+        try {
+          tema = localStorage.getItem("tema");
+        } catch (e) {}
+        if (tema !== "claro" && tema !== "escuro") {
+          tema = window.matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "escuro";
+        }
+        document.documentElement.setAttribute("data-tema", tema);
+      })();
+    </script>
     <link rel="canonical" href="https://pedrinholeda.github.io/" />
 
     <!-- Open Graph / Facebook -->
@@ -138,7 +152,7 @@
           <button
             type="button"
             id="neve-toggle"
-            class="neve-toggle"
+            class="botao-redondo neve-toggle"
             aria-pressed="false"
             data-i18n-aria-label="snow_toggle"
             aria-label="Neve de Natal"
@@ -146,6 +160,20 @@
             hidden
           >
             <span aria-hidden="true">*</span>
+          </button>
+          <button
+            type="button"
+            id="tema-toggle"
+            class="botao-redondo tema-toggle"
+            aria-pressed="false"
+            data-i18n-aria-label="theme_toggle"
+            aria-label="Tema claro"
+            title="Tema claro"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" />
+              <path d="M10 3 A7 7 0 0 1 10 17 Z" />
+            </svg>
           </button>
           <button
             type="button"
@@ -1036,6 +1064,7 @@
     <!--JavaScript-->
     <script src="assets/js/smoothScroll.js"></script>
     <script src="assets/js/header.js"></script>
+    <script src="assets/js/tema.js"></script>
     <script src="assets/js/actionButton.js"></script>
     <script src="assets/js/slideSobre.js"></script>
     <script src="assets/js/appsCarrossel.js"></script>
