@@ -541,3 +541,10 @@ test.describe("pontilhados", () => {
     await expect(page.locator(".matriz-uso")).toHaveAttribute("aria-label", /React Native from 2019 to 2026/);
   });
 });
+
+test("cada seção tem um título só, sem letreiro repetido", async ({ page }) => {
+  await expect(page.locator("#headline-scroll, .headline-scroll")).toHaveCount(0);
+  for (const id of ["sobre", "skills", "experiencia", "apps", "contato"]) {
+    await expect(page.locator(`section#${id} h2`)).toHaveCount(1);
+  }
+});
