@@ -524,9 +524,9 @@ test.describe("pontilhados", () => {
   test("cartões do Sobre e matriz da Stack com dados por trás", async ({ page }) => {
     await page.goto("/");
     const cartoes = page.locator(".sobre-destaques li");
+    await expect(cartoes).toHaveCount(2);
     await expect(cartoes.nth(0).locator(".pontos i")).toHaveCount(8);
-    await expect(cartoes.nth(1).locator(".pontos i")).toHaveCount(6);
-    await expect(cartoes.nth(2).locator(".pontos i")).toHaveCount(45);
+    await expect(cartoes.nth(1).locator(".pontos i")).toHaveCount(45);
     // Os pontos são decoração: o número e o texto continuam sendo o conteúdo.
     await expect(cartoes.locator(".pontos").first()).toHaveAttribute("aria-hidden", "true");
     const matriz = page.locator(".matriz-uso");
@@ -540,4 +540,19 @@ test.describe("pontilhados", () => {
     await page.locator("#lang-toggle").click();
     await expect(page.locator(".matriz-uso")).toHaveAttribute("aria-label", /React Native from 2019 to 2026/);
   });
+});
+
+test.describe("cada dado num lugar só", () => {
+  for (const idioma of ["pt", "en"]) {
+    test(`anos e empresas não se repetem (${idioma})`, async ({ page }) => {
+      if (idioma === "en") await page.locator("#lang-toggle").click();
+      // Anos de experiência: só no cartão do Sobre.
+      for (const chave of ["intro_text", "experiences_subtitle", "ficha_sobre"]) {
+        await expect(page.locator(`[data-i18n=${chave}]`)).not.toHaveText(/5|2019/);
+      }
+      // Quantas empresas: só na etiqueta da Experiência, que fica do lado da lista.
+      await expect(page.locator("[data-i18n=stat_companies]")).toHaveCount(0);
+      await expect(page.locator("[data-i18n=ficha_experiencia]")).toHaveText(/6/);
+    });
+  }
 });
