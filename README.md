@@ -11,7 +11,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 - Página 404 com um buraco negro em caracteres (`404.html`, `assets/js/buracoNegro.js`) que engole o endereço que não existe, e um botão de volta ao início
 - Alguns segredos espalhados pelo site (`assets/js/easterEggs.js`); a primeira dica está no console do navegador
 - Neve de Natal opcional, com botão que só aparece de 1 a 26 de dezembro (período em `assets/js/neve.js`)
-- Tema claro e escuro: segue o sistema na primeira visita e o botão do cabeçalho guarda a escolha (`assets/js/tema.js`); as cores ficam em tokens no `:root` de `assets/css/style.css`
+- Tema claro por padrão, com escuro opcional: o botão do cabeçalho troca e guarda a escolha (`assets/js/tema.js`); as cores ficam em tokens no `:root` de `assets/css/style.css`
 - Design responsivo (mobile e desktop)
 - Carrossel dos apps em produção, com ícones, números e links para App Store e Google Play
 - Formulário de contato (Formspree)
