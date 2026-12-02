@@ -223,6 +223,28 @@ test.describe("caneca ASCII no topo", () => {
     }
   });
 
+  test("o café gira sozinho, sem precisar de clique", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    // Só os pixels de dentro do café: o vapor nunca é desenhado ali.
+    const cafe = () =>
+      page.evaluate(() => {
+        const c = document.getElementById("ascii-hero");
+        const b = window.asciiHero.boca;
+        const k = c.width / c.clientWidth;
+        const w = Math.round(b.rx * 1.2 * k);
+        const h = Math.round(b.ry * 1.2 * k);
+        const x = Math.round((b.x - b.rx * 0.6) * k);
+        const y = Math.round((b.y - b.ry * 0.6) * k);
+        return Array.from(c.getContext("2d").getImageData(x, y, w, h).data.filter((_, i) => i % 4 === 3));
+      });
+    const antes = await cafe();
+    await page.waitForTimeout(1000);
+    const depois = await cafe();
+    const mudou = antes.filter((v, i) => Math.abs(v - depois[i]) > 40).length / antes.length;
+    expect(mudou).toBeGreaterThan(0.05);
+  });
+
   test("desenha e se mexe", async ({ page }) => {
     await page.goto("/");
     await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
@@ -495,5 +517,27 @@ test.describe("tema claro e escuro", () => {
     await expect(page.locator("#tema-toggle")).toHaveAttribute("aria-label", "Tema claro");
     await page.locator("#lang-toggle").click();
     await expect(page.locator("#tema-toggle")).toHaveAttribute("aria-label", "Light theme");
+  });
+});
+
+test.describe("pontilhados", () => {
+  test("cartões do Sobre e matriz da Stack com dados por trás", async ({ page }) => {
+    await page.goto("/");
+    const cartoes = page.locator(".sobre-destaques li");
+    await expect(cartoes.nth(0).locator(".pontos i")).toHaveCount(8);
+    await expect(cartoes.nth(1).locator(".pontos i")).toHaveCount(6);
+    await expect(cartoes.nth(2).locator(".pontos i")).toHaveCount(45);
+    // Os pontos são decoração: o número e o texto continuam sendo o conteúdo.
+    await expect(cartoes.locator(".pontos").first()).toHaveAttribute("aria-hidden", "true");
+    const matriz = page.locator(".matriz-uso");
+    await expect(matriz).toHaveAttribute("role", "img");
+    await expect(matriz).toHaveAttribute("aria-label", /React Native de 2019 a 2026/);
+    await expect(matriz.locator(".matriz-linha:not(.matriz-anos)")).toHaveCount(4);
+  });
+
+  test("traduz a descrição da matriz", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#lang-toggle").click();
+    await expect(page.locator(".matriz-uso")).toHaveAttribute("aria-label", /React Native from 2019 to 2026/);
   });
 });
