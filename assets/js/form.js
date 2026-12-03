@@ -26,8 +26,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Função para mostrar mensagem de feedback
   function showFeedback(message, type) {
-    // Remove feedback anterior
-    const existingFeedback = form.querySelector(".form-feedback");
+    // Remove o aviso anterior, que fica logo depois do formulário
+    const existingFeedback = form.parentNode.querySelector(":scope > .form-feedback");
     if (existingFeedback) {
       existingFeedback.remove();
     }
