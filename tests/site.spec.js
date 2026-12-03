@@ -640,6 +640,66 @@ test.describe("easter eggs", () => {
     expect(await figura(page)).toBe("caneca");
   });
 
+  // Um tranco do sensor de movimento, sem a gravidade.
+  const tranco = (page, forca) =>
+    page.evaluate((f) => {
+      window.dispatchEvent(
+        new DeviceMotionEvent("devicemotion", { acceleration: { x: f, y: f / 2, z: 0 }, interval: 16 })
+      );
+    }, forca);
+
+  async function chacoalhar(page, vezes) {
+    for (let i = 0; i < vezes; i++) {
+      await tranco(page, i % 2 ? -22 : 22);
+      await page.waitForTimeout(160);
+    }
+  }
+
+  test("deitar o celular derrama o café, e ficar em pé traz outro", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "só em tela de toque");
+    const { width, height } = page.viewportSize();
+    await expect.poll(() => figura(page)).toBe("caneca");
+    await page.setViewportSize({ width: height, height: width });
+    await expect.poll(() => figura(page)).toBe("derramada");
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => figura(page)).toBe("caneca");
+  });
+
+  test("chacoalhar o celular derrama o café; um tranco só, não", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "só em tela de toque");
+    await expect.poll(() => figura(page)).toBe("caneca");
+    await chacoalhar(page, 1);
+    expect(await figura(page)).toBe("caneca");
+    await page.waitForTimeout(1100);
+    await chacoalhar(page, 4);
+    expect(await figura(page)).toBe("derramada");
+  });
+
+  test("o site nunca pede permissão do sensor de movimento (no iPhone, vale só o deitar)", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "só em tela de toque");
+    await page.addInitScript(() => {
+      window.pedidos = 0;
+      DeviceMotionEvent.requestPermission = () => {
+        window.pedidos++;
+        return Promise.resolve("granted");
+      };
+    });
+    await page.reload();
+    await expect.poll(() => figura(page)).toBe("caneca");
+    await page.locator("#inicio").click({ position: { x: 5, y: 5 } });
+    await chacoalhar(page, 4);
+    expect(await page.evaluate(() => window.pedidos)).toBe(0);
+  });
+
+  test("no computador, mudar o formato da janela ou trancos não derramam", async ({ page, isMobile }) => {
+    test.skip(isMobile, "só no desktop");
+    await page.setViewportSize({ width: 700, height: 1000 });
+    await page.setViewportSize({ width: 1366, height: 800 });
+    await chacoalhar(page, 4);
+    await page.waitForTimeout(300);
+    expect(await figura(page)).toBe("caneca");
+  });
+
   test("o código Konami não faz mais nada", async ({ page }) => {
     for (const tecla of ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]) {
       await page.keyboard.press(tecla);
