@@ -26,10 +26,17 @@ async function ajuste(page, seletor) {
     await expect(page.locator(".header")).not.toHaveClass(/header-oculto/);
   }
   const botao = page.locator(seletor);
-  const abriu = !(await botao.isVisible());
+  // Decide pelo layout (ícone do menu à vista, menu fechado), não pelo botão:
+  // logo depois de mudar a largura da janela ele ainda pode estar sumindo.
+  const abriu =
+    (await page.locator("#menuToggleLabel").isVisible()) && !(await page.locator("#menuToggle").isChecked());
   if (abriu) await page.locator("#menuToggleLabel").click();
   await botao.click();
-  if (abriu) await page.locator("#menuToggleLabel").click();
+  if (abriu) {
+    await page.locator("#menuToggleLabel").click();
+    // Os ajustes saem com um fade curto: espera sumirem de vez.
+    await expect(botao).toBeHidden();
+  }
 }
 
 // Deixa os ajustes à vista: no celular, abre o menu.
@@ -933,6 +940,33 @@ test.describe("cabeçalho em vidro", () => {
     await expect(page.locator("html")).toHaveAttribute("data-tema", "escuro");
     // O menu continua aberto para trocar o idioma também.
     await expect(page.locator("#menuToggle")).toBeChecked();
+  });
+
+  test("no celular, os ajustes só aparecem depois que o menu cobre o pé da tela", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "no desktop eles ficam na barra");
+    const estado = () =>
+      page.evaluate(() => {
+        const a = document.querySelector(".ajustes");
+        const s = getComputedStyle(a);
+        return {
+          visivel: s.display !== "none" && s.visibility !== "hidden" && Number(s.opacity) > 0.05,
+          pe: a.getBoundingClientRect().bottom,
+          menu: document.querySelector(".menu-aberto").getBoundingClientRect().bottom,
+        };
+      });
+    await page.locator("#menuToggleLabel").click();
+    // Logo depois do toque, o painel ainda está descendo: os botões não podem
+    // aparecer soltos por cima da página.
+    for (let k = 0; k < 6; k++) {
+      const e = await estado();
+      if (e.visivel) expect(e.menu, `quadro ${k}`).toBeGreaterThanOrEqual(e.pe);
+      await page.waitForTimeout(40);
+    }
+    await expect(page.locator("#tema-toggle")).toBeVisible();
+    await expect.poll(async () => (await estado()).visivel).toBe(true);
+    // Fechando, eles saem junto com o menu.
+    await page.locator("#menuToggleLabel").click();
+    await expect(page.locator("#tema-toggle")).toBeHidden();
   });
 });
 
