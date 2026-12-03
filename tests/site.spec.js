@@ -741,6 +741,17 @@ test.describe("cabeçalho em vidro", () => {
   });
 });
 
+test("botões e campos usam as fontes do site, nunca a do navegador", async ({ page }) => {
+  // <button> e <input> não herdam a fonte por padrão e caem em Arial.
+  const fontes = await page.evaluate(() =>
+    [...document.querySelectorAll("button, input:not([type=checkbox]):not([type=hidden]), textarea, select")].map(
+      (e) => `${e.id || e.className || e.name || e.tagName}: ${getComputedStyle(e).fontFamily}`
+    )
+  );
+  const doSite = /Satoshi|ClashGrotesk|JetBrains Mono/;
+  expect(fontes.filter((f) => !doSite.test(f))).toEqual([]);
+});
+
 test("cada seção tem um título só, sem letreiro repetido", async ({ page }) => {
   await expect(page.locator("#headline-scroll, .headline-scroll")).toHaveCount(0);
   for (const id of ["sobre", "skills", "experiencia", "apps", "contato"]) {
