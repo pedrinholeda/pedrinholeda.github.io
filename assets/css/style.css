@@ -830,9 +830,15 @@ button:active {
   gap: 3rem;
 }
 
-.textos-sobre h2 {
-  font-size: clamp(2rem, 4vw + 1rem, 3.5rem);
+/* Abertura do texto do Sobre: o título da seção é o "Sobre", no mesmo estilo
+   das outras; a saudação vem logo abaixo, em negrito e menor. */
+.textos-sobre .sobre-saudacao {
+  font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem);
   font-family: var(--font-grande);
+  font-weight: 700;
+  color: var(--fg);
+  letter-spacing: 0;
+  max-width: none;
   margin-bottom: 1.5rem;
   line-height: 1.2;
 }

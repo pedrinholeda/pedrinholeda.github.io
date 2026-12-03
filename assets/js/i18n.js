@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // Seções principais
       welcome: "Pedro Léda",
+      about: "Sobre",
       skills: "Stack",
       experiences: "Experiência",
       contact: "Contato",
@@ -169,6 +170,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       // Seções principais
       welcome: "Pedro Léda",
+      about: "About",
       skills: "Stack",
       experiences: "Experience",
       contact: "Contact",
