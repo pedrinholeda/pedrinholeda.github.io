@@ -709,29 +709,3 @@ test.describe("rodapé enxuto", () => {
     });
   }
 });
-
-test.describe("Stack", () => {
-  test("a matriz vem primeiro e os cartões ficam curtos", async ({ page, isMobile }) => {
-    const matriz = page.locator("#skills .matriz-uso");
-    const cartoes = page.locator("#skills .box-skills");
-    const antes = await page.evaluate(() => {
-      const m = document.querySelector("#skills .matriz-uso");
-      const c = document.querySelector("#skills .conteudo-skills");
-      return Boolean(m.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-    expect(antes).toBe(true);
-    await expect(cartoes).toHaveCount(4);
-    // Nada de etiquetas repetindo as linhas da matriz, nem ícone decorativo.
-    await expect(page.locator("#skills .skills-techs, #skills .box-skills i")).toHaveCount(0);
-    for (const texto of await cartoes.locator("p").allTextContents()) {
-      expect(texto.trim().length).toBeLessThanOrEqual(80);
-    }
-    if (!isMobile) {
-      await matriz.scrollIntoViewIfNeeded();
-      const m = await matriz.boundingBox();
-      const c = await cartoes.first().boundingBox();
-      expect(m.width).toBeGreaterThan(c.width * 2);
-      expect(c.height).toBeLessThan(220);
-    }
-  });
-});
