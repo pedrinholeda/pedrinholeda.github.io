@@ -263,7 +263,7 @@ body.no-scroll {
   translate: 0 0;
 }
 
-/* Voltar ao topo como estilingue (assets/js/actionButton.js) */
+/* Voltar ao topo como estilingue (assets/js/backToTop.js) */
 #backToTop {
   bottom: max(20px, env(safe-area-inset-bottom));
   right: max(20px, env(safe-area-inset-right));
@@ -871,7 +871,7 @@ button:active {
   justify-content: center;
 }
 
-/* Crachá pendurado (assets/js/cracha.js). O script move o cartão e
+/* Crachá pendurado (assets/js/badge.js). O script move o cartão e
    redesenha o cordão; sem script ele fica parado, pendurado reto. */
 .cracha-area {
   --cordao: 130px;
@@ -1226,7 +1226,7 @@ button:active {
   gap: 1.5rem;
 }
 
-/* Janela fixa; o trilho dentro dela anda com transform (appsCarrossel.js) */
+/* Janela fixa; o trilho dentro dela anda com transform (appsCarousel.js) */
 .apps-janela {
   overflow: hidden;
   padding: 0.5rem 0;
@@ -1471,7 +1471,7 @@ button:active {
   fill: var(--color-papel-tinta);
 }
 
-/*************** NEVE DE NATAL (sazonal, assets/js/neve.js) *****/
+/*************** NEVE DE NATAL (sazonal, assets/js/snow.js) *****/
 /* Botões redondos do cabeçalho (neve e tema) */
 .botao-redondo {
   width: 36px;
