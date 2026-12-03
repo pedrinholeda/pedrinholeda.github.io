@@ -700,6 +700,29 @@ button:active {
   color: var(--fg);
 }
 
+/* A palavra que troca (decifrar.js): a largura anima entre as palavras, e o
+   resto ainda não decifrado aparece com os caracteres da caneca, em salmão.
+   O ruído usa a fonte da frase; o que passar da largura é cortado (clip não
+   muda a linha de base nem cria rolagem). */
+.decifra {
+  display: inline-block;
+  white-space: nowrap;
+  text-align: left;
+  overflow: clip;
+  overflow-clip-margin: 0.1em;
+  transition: width 0.35s ease;
+}
+
+.decifra-ruido {
+  color: var(--color-destaque);
+}
+
+/* Quando alguma palavra não cabe na linha da frase (celular), todas descem
+   para a linha de baixo: a frase não alterna entre uma e duas linhas. */
+.destaque-inicio.quebra .decifra-grupo {
+  display: block;
+}
+
 .paragrafo-inicio p {
   font-size: clamp(1rem, 2vw + 0.8rem, 1.8rem);
   max-width: 800px;

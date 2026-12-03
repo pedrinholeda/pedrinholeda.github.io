@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Textos da seção início (Hero) - "Sou desenvolvedor [Frontend/Mobile/iOS]"
       hero_prefix: "Sou desenvolvedor ",
       hero_suffix: "",
+      hero_sr: "Sou desenvolvedor mobile: React Native, TypeScript, iOS e Flutter.",
       intro_text:
         "Crio aplicativos móveis com tecnologias nativas e multiplataforma, da arquitetura à publicação nas lojas.",
       cta_button: "Fale Comigo",
@@ -156,8 +157,8 @@ document.addEventListener("DOMContentLoaded", function () {
       validation_success: "Mensagem enviada com sucesso! Entrarei em contato em breve.",
       validation_error: "Erro ao enviar mensagem. Tente novamente ou entre em contato diretamente.",
 
-      // Typed (efeito de digitação)
-      typed_strings: ["mobile", "React Native", "TypeScript", "iOS", "Flutter"],
+      // Palavras que se decifram no topo (decifrar.js)
+      hero_palavras: ["mobile", "React Native", "TypeScript", "iOS", "Flutter"],
     },
     en: {
       // Menu
@@ -178,6 +179,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // Textos da seção início (Hero)
       hero_prefix: "I'm a ",
       hero_suffix: " developer",
+      hero_sr: "I'm a mobile developer: React Native, TypeScript, Swift and Flutter.",
       intro_text:
         "I build mobile apps with native and cross-platform technologies, from architecture to store release.",
       cta_button: "Get in Touch",
@@ -311,8 +313,8 @@ document.addEventListener("DOMContentLoaded", function () {
       validation_success: "Message sent successfully! I'll get in touch soon.",
       validation_error: "Error sending message. Try again or contact me directly.",
 
-      // Typed (typing effect). "Swift" no lugar de "iOS" evita "I'm a iOS developer".
-      typed_strings: ["mobile", "React Native", "TypeScript", "Swift", "Flutter"],
+      // Words decoded in the hero (decifrar.js). "Swift" instead of "iOS" avoids "I'm a iOS developer".
+      hero_palavras: ["mobile", "React Native", "TypeScript", "Swift", "Flutter"],
     },
   };
 
@@ -372,12 +374,12 @@ document.addEventListener("DOMContentLoaded", function () {
     updateTexts();
   }
 
-  // Expõe i18n para contactForm.js e typing.js
+  // Expõe i18n para contactForm.js e decifrar.js
   window.getI18n = function () {
     return {
       t: (key) => translations[currentLang]?.[key] ?? translations.pt?.[key] ?? key,
       lang: currentLang,
-      typedStrings: translations[currentLang]?.typed_strings ?? translations.pt?.typed_strings,
+      heroPalavras: translations[currentLang]?.hero_palavras ?? translations.pt?.hero_palavras,
     };
   };
 });
