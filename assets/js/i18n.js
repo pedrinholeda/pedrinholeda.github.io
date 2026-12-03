@@ -27,7 +27,8 @@ document.addEventListener("DOMContentLoaded", function () {
       cta_secondary: "Ver experiências",
 
       // Textos da seção sobre
-      about_title: "Olá, me chamo Pedro :)",
+      // Espaço não separável (\u00a0): o ":)" nunca fica sozinho numa linha.
+      about_title: "Olá, me chamo Pedro\u00a0:)",
       about_description:
         "Comecei a programar profissionalmente em 2019 e encontrei no mobile o que mais gosto de fazer: transformar ideias em apps que as pessoas usam todos os dias. Já trabalhei com iOS nativo, React Native e Flutter, de produtos internos a apps usados por milhões de pessoas. Hoje desenvolvo o SCond na Segware, direto de João Pessoa.",
       stat_years: "anos de experiência",
@@ -181,7 +182,7 @@ document.addEventListener("DOMContentLoaded", function () {
       cta_secondary: "View experience",
 
       // Textos da seção sobre
-      about_title: "Hello, I'm Pedro :)",
+      about_title: "Hello, I'm Pedro\u00a0:)",
       about_description:
         "I started coding professionally in 2019 and found in mobile what I enjoy most: turning ideas into apps people use every day. I've worked with native iOS, React Native and Flutter, from internal products to apps used by millions of people. Today I build SCond at Segware, from João Pessoa, Brazil.",
       stat_years: "years of experience",

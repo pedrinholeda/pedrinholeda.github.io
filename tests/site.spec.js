@@ -741,6 +741,31 @@ test.describe("cabeçalho em vidro", () => {
   });
 });
 
+test("topo, seções e rodapé começam no mesmo eixo à esquerda", async ({ page, isMobile }) => {
+  test.skip(isMobile, "no celular tudo já encosta na mesma margem");
+  for (const largura of [1366, 1920]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    const bordas = await page.evaluate(() => {
+      // offsetLeft ignora transform: as animações de entrada (AOS) deslocam
+      // o que ainda não apareceu.
+      const esquerda = (seletor) => {
+        let x = 0;
+        for (let e = document.querySelector(seletor); e; e = e.offsetParent) x += e.offsetLeft;
+        return Math.round(x);
+      };
+      const r = { topo: esquerda("#welcome"), rodape: esquerda(".footer > *") };
+      for (const id of ["sobre", "skills", "experiencia", "apps", "contato"]) {
+        r[`${id} (título)`] = esquerda(`section#${id} h2`);
+        r[`${id} (ficha)`] = esquerda(`section#${id} .ficha-secao`);
+      }
+      return r;
+    });
+    const base = bordas.topo;
+    const fora = Object.entries(bordas).filter(([, x]) => Math.abs(x - base) > 2);
+    expect(fora, `em ${largura}px, eixo em ${base}px`).toEqual([]);
+  }
+});
+
 test("cada seção tem um título só, sem letreiro repetido", async ({ page }) => {
   await expect(page.locator("#headline-scroll, .headline-scroll")).toHaveCount(0);
   for (const id of ["sobre", "skills", "experiencia", "apps", "contato"]) {
