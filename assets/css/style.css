@@ -658,6 +658,8 @@ button:active {
   overflow: hidden;
   z-index: 1;
   user-select: none;
+  /* Segurar a caneca é um easter egg: no iPhone, sem o balão de copiar. */
+  -webkit-touch-callout: none;
 }
 
 .container-inicio {
