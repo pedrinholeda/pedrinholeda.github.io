@@ -10,16 +10,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Função para mostrar loading
   function showLoading() {
-    btnText.style.display = "none";
-    btnLoading.style.display = "flex";
+    btnText.hidden = true;
+    btnLoading.hidden = false;
     submitBtn.disabled = true;
     form.classList.add("loading");
   }
 
   // Função para esconder loading
   function hideLoading() {
-    btnText.style.display = "inline";
-    btnLoading.style.display = "none";
+    btnText.hidden = false;
+    btnLoading.hidden = true;
     submitBtn.disabled = false;
     form.classList.remove("loading");
   }
