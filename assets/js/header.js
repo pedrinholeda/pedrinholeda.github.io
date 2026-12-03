@@ -113,9 +113,6 @@ document.addEventListener("DOMContentLoaded", function () {
       stat_years: "anos de experiência",
       stat_downloads: "downloads nos apps em que trabalhei",
       stat_downloads_key: "1 ponto = 1 milhão",
-      stack_matrix:
-        "Uso por ano, tirado da experiência: React Native de 2019 a 2026; Swift de 2021 a 2026; Flutter de 2023 a 2026; JavaScript e TypeScript em 2019, 2020, 2021 e 2026.",
-      stack_matrix_caption: "Uso por ano. Ponto maior: duas empresas no mesmo ano.",
 
       // Skills (stack / competências técnicas)
       skills_subtitle: "Tecnologias e ferramentas que uso no dia a dia",
@@ -270,9 +267,6 @@ document.addEventListener("DOMContentLoaded", function () {
       stat_years: "years of experience",
       stat_downloads: "downloads across the apps I worked on",
       stat_downloads_key: "1 dot = 1 million",
-      stack_matrix:
-        "Use by year, taken from my experience: React Native from 2019 to 2026; Swift from 2021 to 2026; Flutter from 2023 to 2026; JavaScript and TypeScript in 2019, 2020, 2021 and 2026.",
-      stack_matrix_caption: "Use by year. Bigger dot: two companies in the same year.",
 
       // Skills (tech stack)
       skills_subtitle: "Technologies and tools I use every day",

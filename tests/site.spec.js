@@ -585,7 +585,7 @@ test.describe("tema claro e escuro", () => {
 });
 
 test.describe("pontilhados", () => {
-  test("cartões do Sobre e matriz da Stack com dados por trás", async ({ page }) => {
+  test("cartões do Sobre com dados por trás", async ({ page }) => {
     await page.goto("/");
     const cartoes = page.locator(".sobre-destaques li");
     await expect(cartoes).toHaveCount(2);
@@ -593,17 +593,17 @@ test.describe("pontilhados", () => {
     await expect(cartoes.nth(1).locator(".pontos i")).toHaveCount(45);
     // Os pontos são decoração: o número e o texto continuam sendo o conteúdo.
     await expect(cartoes.locator(".pontos").first()).toHaveAttribute("aria-hidden", "true");
-    const matriz = page.locator(".matriz-uso");
-    await expect(matriz).toHaveAttribute("role", "img");
-    await expect(matriz).toHaveAttribute("aria-label", /React Native de 2019 a 2026/);
-    await expect(matriz.locator(".matriz-linha:not(.matriz-anos)")).toHaveCount(4);
   });
+});
 
-  test("traduz a descrição da matriz", async ({ page }) => {
-    await page.goto("/");
-    await ajuste(page, "#lang-toggle");
-    await expect(page.locator(".matriz-uso")).toHaveAttribute("aria-label", /React Native from 2019 to 2026/);
-  });
+test("Stack com os cartões completos e sem matriz para atualizar todo ano", async ({ page }) => {
+  await expect(page.locator(".matriz-uso")).toHaveCount(0);
+  const cartoes = page.locator("#skills .box-skills");
+  await expect(cartoes).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    await expect(cartoes.nth(i).locator("i.bi")).toHaveCount(1);
+    expect(await cartoes.nth(i).locator(".skills-techs span").count()).toBeGreaterThan(0);
+  }
 });
 
 test.describe("cabeçalho em vidro", () => {
