@@ -784,6 +784,34 @@ test.describe("tema claro e escuro", () => {
     expect(await tema(page)).toBe("claro");
   });
 
+  test("com o mouse em cima, o Fale Comigo continua salmão e legível nos dois temas", async ({ page, isMobile }) => {
+    test.skip(isMobile, "toque não tem hover");
+    const cta = page.locator(".cta-group .cta").first();
+    for (const nome of ["claro", "escuro"]) {
+      if ((await tema(page)) !== nome) await ajuste(page, "#tema-toggle");
+      await page.waitForTimeout(1500); // fim da entrada do topo
+      await cta.hover();
+      await page.waitForTimeout(400); // fim da transição
+      const cores = await cta.evaluate((el) => {
+        const rgb = (c) => c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+        const lum = ([r, g, b]) => {
+          const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+        };
+        const fundo = rgb(getComputedStyle(el).backgroundColor);
+        const texto = rgb(getComputedStyle(el.querySelector("span")).color);
+        const seta = rgb(getComputedStyle(el.querySelector("svg")).stroke);
+        const razao = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+        return { fundo, texto: razao(fundo, texto), seta: razao(fundo, seta) };
+      });
+      const [r, g, b] = cores.fundo;
+      expect(r - Math.max(g, b), `tema ${nome}: fundo ${cores.fundo}`).toBeGreaterThan(100);
+      expect(cores.texto, `tema ${nome}: contraste do texto`).toBeGreaterThan(4.5);
+      expect(cores.seta, `tema ${nome}: contraste da seta`).toBeGreaterThan(4.5);
+      await page.mouse.move(0, 0);
+    }
+  });
+
   test("sem violações de acessibilidade no tema escuro (axe)", async ({ page }) => {
     await ajuste(page, "#tema-toggle");
     const { violations } = await new AxeBuilder({ page }).analyze();

@@ -238,8 +238,9 @@ body.no-scroll {
   background: var(--color-destaque);
 }
 
+/* O Fale Comigo não inverte: o texto dele tem cor própria e sumiria no
+   fundo escuro do tema claro. Ele fica salmão e sobe um pouco (lá embaixo). */
 .btn:hover,
-.cta:hover,
 .lang-toggle:hover {
   background: var(--inverso);
   color: var(--inverso-tinta);
@@ -750,7 +751,8 @@ button:active {
 }
 
 .cta:hover {
-  box-shadow: 0 4px 24px rgba(255, 79, 94, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(255, 79, 94, 0.45);
 }
 
 .cta:hover svg {
@@ -758,7 +760,8 @@ button:active {
 }
 
 .cta:active {
-  transform: scale(0.95);
+  transform: translateY(0) scale(0.95);
+  box-shadow: 0 2px 12px rgba(255, 79, 94, 0.3);
 }
 
 .cta-secondary {
