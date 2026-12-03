@@ -6,8 +6,9 @@ module.exports = defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
-  // Sistema em modo escuro: prova que o site abre no claro mesmo assim.
-  use: { baseURL: "http://localhost:4173", colorScheme: "dark" },
+  // Sistema em modo claro: o site segue o sistema, então os testes partem do
+  // tema claro. Os testes de tema trocam o esquema quando precisam.
+  use: { baseURL: "http://localhost:4173", colorScheme: "light" },
   webServer: {
     command: "npm run serve",
     url: "http://localhost:4173",

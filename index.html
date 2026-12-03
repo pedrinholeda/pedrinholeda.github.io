@@ -21,13 +21,17 @@
     <meta name="theme-color" content="#f3ead7" />
     <script>
       // Tema antes da primeira pintura, para a página não piscar:
-      // a escolha salva ou, sem ela, o tema claro.
+      // a escolha salva ou, sem ela, o tema do sistema (claro se o sistema
+      // não disser nada).
       (function () {
         var tema = null;
         try {
           tema = localStorage.getItem("tema");
         } catch (e) {}
-        if (tema !== "claro" && tema !== "escuro") tema = "claro";
+        if (tema !== "claro" && tema !== "escuro") {
+          var escuro = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          tema = escuro ? "escuro" : "claro";
+        }
         document.documentElement.setAttribute("data-tema", tema);
       })();
     </script>
