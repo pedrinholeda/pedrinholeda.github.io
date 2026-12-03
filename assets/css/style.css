@@ -1926,6 +1926,10 @@ button:active {
   gap: 0.5rem;
 }
 
+.btn-loading[hidden] {
+  display: none;
+}
+
 .btn-loading i {
   animation: spin 1s linear infinite;
 }

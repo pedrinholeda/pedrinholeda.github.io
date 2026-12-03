@@ -754,3 +754,22 @@ test("no celular baixo, os ajustes do menu não encostam nos links", async ({ pa
   const ordenados = caixas.ajustes.sort((a, b) => a.left - b.left);
   for (let i = 1; i < ordenados.length; i++) expect(ordenados[i].left).toBeGreaterThanOrEqual(ordenados[i - 1].right + 6);
 });
+
+test("enquanto envia, o botão mostra só o carregando", async ({ page }) => {
+  const carregando = page.locator("#submitBtn .btn-loading");
+  await expect(carregando).toBeHidden();
+  let liberar;
+  await page.route("https://formspree.io/**", async (rota) => {
+    await new Promise((r) => (liberar = r));
+    await rota.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
+  await page.locator("#contactForm [name=nome]").fill("Pessoa");
+  await page.locator("#contactForm [type=email]").fill("pessoa@exemplo.com");
+  await page.locator("#contactForm textarea").fill("Oi");
+  await page.locator("#submitBtn").click();
+  await expect(carregando).toBeVisible();
+  await expect(page.locator("#submitBtn .btn-text")).toBeHidden();
+  liberar();
+  await expect(carregando).toBeHidden();
+  await expect(page.locator("#submitBtn .btn-text")).toBeVisible();
+});
