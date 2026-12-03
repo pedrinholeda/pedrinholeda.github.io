@@ -33,7 +33,7 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 index.html, 404.html   páginas
 assets/css/            style.css (site), 404.css, fonts.css, icons.css
 assets/js/             um script por recurso (badge.js, snow.js, i18n.js...)
-assets/vendor/         bibliotecas de terceiros (AOS, Typed.js), sem mexer
+assets/vendor/         bibliotecas de terceiros (AOS), sem mexer
 assets/fonts/          fontes servidas pelo próprio site
 assets/img/            logos/ das empresas, apps/ com os ícones dos apps
 tests/site.spec.js     testes de ponta a ponta

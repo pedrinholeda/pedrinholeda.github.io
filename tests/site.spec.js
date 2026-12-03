@@ -219,6 +219,92 @@ test.describe("neve de Natal", () => {
   });
 });
 
+test.describe("palavra que se decifra no topo", () => {
+  const palavra = (page) => page.locator(".destaque-inicio .decifra");
+  const assentada = (page) =>
+    page.evaluate(() => {
+      const el = document.querySelector(".destaque-inicio .decifra");
+      return el.querySelector(".decifra-ruido")?.textContent ? null : el.textContent;
+    });
+
+  test("começa em mobile e passa pela stack, decifrando letras ASCII", async ({ page }) => {
+    await page.goto("/");
+    await expect(palavra(page)).toHaveText("mobile");
+    // No meio da troca, o resto da palavra é ruído com os caracteres da caneca.
+    await expect
+      .poll(() => page.evaluate(() => document.querySelector(".decifra-ruido")?.textContent || ""), { timeout: 6000 })
+      .toMatch(/^[@#%$S8X=+:;.]+$/);
+    await expect.poll(() => assentada(page), { timeout: 6000 }).toBe("React Native");
+    await expect.poll(() => assentada(page), { timeout: 6000 }).toBe("TypeScript");
+  });
+
+  test("a linha e o que vem embaixo não pulam enquanto a palavra troca", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForTimeout(1500); // fim da entrada do topo
+    const alturas = new Set();
+    const topos = new Set();
+    const inicios = new Set();
+    let vazou = 0;
+    for (let k = 0; k < 40; k++) {
+      const m = await page.evaluate(() => {
+        const caixa = document.querySelector(".destaque-inicio .decifra");
+        const palavra = caixa.getBoundingClientRect();
+        // O ruído é cortado na caixa da palavra (clip), e a caixa não sai da
+        // tela nem cria rolagem para o lado.
+        return {
+          a: document.querySelector(".destaque-inicio").offsetHeight,
+          t: document.querySelector(".paragrafo-inicio").offsetTop,
+          // O começo da frase não anda para o lado (nem troca de linha).
+          i: Math.round(document.querySelector(".destaque-inicio [data-i18n=hero_prefix]").getBoundingClientRect().left),
+          w: Math.round(caixa.getBoundingClientRect().top),
+          v: getComputedStyle(caixa).overflowX === "clip" ? Math.max(0, palavra.right - innerWidth) : 999,
+          r: Math.max(0, document.documentElement.scrollWidth - innerWidth),
+        };
+      });
+      alturas.add(m.a);
+      topos.add(m.t);
+      inicios.add(m.i + "," + m.w);
+      vazou = Math.max(vazou, m.v, m.r);
+      await page.waitForTimeout(150);
+    }
+    expect([...alturas]).toHaveLength(1);
+    expect([...topos]).toHaveLength(1);
+    expect([...inicios]).toHaveLength(1);
+    expect(vazou).toBe(0);
+  });
+
+  test("leitor de tela ouve uma frase fixa com a stack, sem anúncio a cada troca", async ({ page }) => {
+    await page.goto("/");
+    const frase = page.locator(".destaque-inicio .sr-only");
+    await expect(frase).toHaveText("Sou desenvolvedor mobile: React Native, TypeScript, iOS e Flutter.");
+    await expect(page.locator('.destaque-inicio [aria-hidden="true"]')).toContainText("Sou desenvolvedor");
+    await expect(page.locator(".destaque-inicio [aria-live]")).toHaveCount(0);
+    await ajuste(page, "#lang-toggle");
+    await expect(frase).toHaveText("I'm a mobile developer: React Native, TypeScript, Swift and Flutter.");
+  });
+
+  test("em inglês, as palavras trocam e o developer vem depois", async ({ page }) => {
+    await page.goto("/");
+    await ajuste(page, "#lang-toggle");
+    await expect(page.locator('.destaque-inicio [aria-hidden="true"]')).toContainText("developer");
+    await expect.poll(() => assentada(page), { timeout: 12000 }).toBe("Swift");
+  });
+
+  test("com movimento reduzido, a palavra fica parada em mobile", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForTimeout(5000);
+    await expect(palavra(page)).toHaveText("mobile");
+    await expect(page.locator(".decifra-ruido")).toHaveCount(0);
+  });
+
+  test("não carrega mais o Typed.js", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("script[src*=typed]")).toHaveCount(0);
+    expect(await page.evaluate(() => typeof window.Typed)).toBe("undefined");
+  });
+});
+
 test.describe("caneca ASCII no topo", () => {
   const retrato = (page) => page.locator("#ascii-hero").evaluate((c) => c.toDataURL());
 
