@@ -32,6 +32,8 @@ textarea {
   --color-sinal: #ff4f5e;
   /* Único destaque do site: o salmão de sinal. */
   --color-destaque: var(--color-sinal);
+  /* Largura do conteúdo: topo, seções e rodapé começam no mesmo eixo. */
+  --largura-conteudo: 1200px;
 
   /* Tema (escuro por padrão; o claro está em :root[data-tema="claro"]) */
   --bg: var(--color-black);
@@ -799,6 +801,7 @@ button:active {
 
 .container-sobre {
   width: 100%;
+  max-width: var(--largura-conteudo);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1099,7 +1102,7 @@ button:active {
 
 .container-skills {
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--largura-conteudo);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1222,7 +1225,7 @@ button:active {
 
 .container-apps {
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--largura-conteudo);
   display: flex;
   flex-direction: column;
   gap: 2rem;
@@ -1580,7 +1583,7 @@ button:active {
 
 .container-experiencia {
   width: 100%;
-  max-width: 1100px;
+  max-width: var(--largura-conteudo);
   display: flex;
   flex-direction: column;
   gap: 2rem;
@@ -1764,7 +1767,7 @@ button:active {
 
 .container-contato {
   width: 100%;
-  max-width: 900px;
+  max-width: var(--largura-conteudo);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1782,6 +1785,8 @@ button:active {
 
 .formulario-contato {
   width: 100%;
+  /* O formulário fica com largura de leitura, alinhado ao eixo das seções. */
+  max-width: 900px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2016,7 +2021,8 @@ button:active {
   align-items: flex-end;
   justify-content: space-between;
   gap: 2rem;
-  max-width: 1400px;
+  /* Mesma largura das seções, contando o recuo de 1rem de cada lado. */
+  max-width: calc(var(--largura-conteudo) + 2rem);
   margin: 0 auto;
   background: var(--pontilhado);
   background-position: 0 0;
@@ -2109,7 +2115,7 @@ button:active {
     grid-template-columns: 1.15fr 0.85fr;
     align-items: center;
     gap: 2rem;
-    max-width: 1280px;
+    max-width: var(--largura-conteudo);
     margin: 0 auto;
   }
 
