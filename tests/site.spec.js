@@ -746,3 +746,27 @@ test.describe("Stack", () => {
     }
   });
 });
+
+test("no celular baixo, os ajustes do menu não encostam nos links", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "o menu sanduíche só aparece no celular");
+  // Tela baixa como a do iPhone com as barras do navegador à vista.
+  await page.setViewportSize({ width: 390, height: 560 });
+  await page.clock.setFixedTime(new Date("2026-12-10T12:00:00"));
+  await page.goto("/");
+  await page.locator("#menuToggleLabel").click();
+  await page.waitForTimeout(700);
+  const caixas = await page.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const ajustes = [...document.querySelectorAll(".ajustes > *:not([hidden])")].map(r);
+    const links = [...document.querySelectorAll(".nav-menu a")].map(r);
+    return { ajustes, links, altura: innerHeight };
+  });
+  const topoAjustes = Math.min(...caixas.ajustes.map((c) => c.top));
+  const fimLinks = Math.max(...caixas.links.map((c) => c.bottom));
+  expect(fimLinks).toBeLessThan(topoAjustes - 8);
+  expect(Math.min(...caixas.links.map((c) => c.top))).toBeGreaterThan(56);
+  expect(Math.max(...caixas.ajustes.map((c) => c.bottom))).toBeLessThanOrEqual(caixas.altura);
+  // Os botões não se encostam.
+  const ordenados = caixas.ajustes.sort((a, b) => a.left - b.left);
+  for (let i = 1; i < ordenados.length; i++) expect(ordenados[i].left).toBeGreaterThanOrEqual(ordenados[i - 1].right + 6);
+});
