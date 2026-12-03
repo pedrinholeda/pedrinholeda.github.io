@@ -741,6 +741,17 @@ test.describe("cabeçalho em vidro", () => {
   });
 });
 
+test("botões e campos usam as fontes do site, nunca a do navegador", async ({ page }) => {
+  // <button> e <input> não herdam a fonte por padrão e caem em Arial.
+  const fontes = await page.evaluate(() =>
+    [...document.querySelectorAll("button, input:not([type=checkbox]):not([type=hidden]), textarea, select")].map(
+      (e) => `${e.id || e.className || e.name || e.tagName}: ${getComputedStyle(e).fontFamily}`
+    )
+  );
+  const doSite = /Satoshi|ClashGrotesk|JetBrains Mono/;
+  expect(fontes.filter((f) => !doSite.test(f))).toEqual([]);
+});
+
 test("topo, seções e rodapé começam no mesmo eixo à esquerda", async ({ page, isMobile }) => {
   test.skip(isMobile, "no celular tudo já encosta na mesma margem");
   for (const largura of [1366, 1920]) {

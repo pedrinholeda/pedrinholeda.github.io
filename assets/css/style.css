@@ -7,6 +7,15 @@
   box-sizing: border-box;
 }
 
+/* Botões e campos não herdam a fonte por padrão e cairiam em Arial. Só a
+   família: tamanho e peso continuam com cada componente. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 :root {
   --font-grande: "ClashGrotesk", system-ui, sans-serif;
   --font-pequena: "Satoshi", system-ui, sans-serif;
