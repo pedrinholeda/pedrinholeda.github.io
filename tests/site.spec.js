@@ -596,7 +596,7 @@ test.describe("tema claro e escuro", () => {
 });
 
 test.describe("pontilhados", () => {
-  test("cartões do Sobre e matriz da Stack com dados por trás", async ({ page }) => {
+  test("cartões do Sobre com dados por trás", async ({ page }) => {
     await page.goto("/");
     const cartoes = page.locator(".sobre-destaques li");
     await expect(cartoes).toHaveCount(2);
@@ -604,17 +604,17 @@ test.describe("pontilhados", () => {
     await expect(cartoes.nth(1).locator(".pontos i")).toHaveCount(45);
     // Os pontos são decoração: o número e o texto continuam sendo o conteúdo.
     await expect(cartoes.locator(".pontos").first()).toHaveAttribute("aria-hidden", "true");
-    const matriz = page.locator(".matriz-uso");
-    await expect(matriz).toHaveAttribute("role", "img");
-    await expect(matriz).toHaveAttribute("aria-label", /React Native de 2019 a 2026/);
-    await expect(matriz.locator(".matriz-linha:not(.matriz-anos)")).toHaveCount(4);
   });
+});
 
-  test("traduz a descrição da matriz", async ({ page }) => {
-    await page.goto("/");
-    await ajuste(page, "#lang-toggle");
-    await expect(page.locator(".matriz-uso")).toHaveAttribute("aria-label", /React Native from 2019 to 2026/);
-  });
+test("Stack com os cartões completos e sem matriz para atualizar todo ano", async ({ page }) => {
+  await expect(page.locator(".matriz-uso")).toHaveCount(0);
+  const cartoes = page.locator("#skills .box-skills");
+  await expect(cartoes).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    await expect(cartoes.nth(i).locator("i.bi")).toHaveCount(1);
+    expect(await cartoes.nth(i).locator(".skills-techs span").count()).toBeGreaterThan(0);
+  }
 });
 
 test.describe("cabeçalho em vidro", () => {
@@ -719,32 +719,6 @@ test.describe("rodapé enxuto", () => {
       await expect(agora).toContainText(en);
     });
   }
-});
-
-test.describe("Stack", () => {
-  test("a matriz vem primeiro e os cartões ficam curtos", async ({ page, isMobile }) => {
-    const matriz = page.locator("#skills .matriz-uso");
-    const cartoes = page.locator("#skills .box-skills");
-    const antes = await page.evaluate(() => {
-      const m = document.querySelector("#skills .matriz-uso");
-      const c = document.querySelector("#skills .conteudo-skills");
-      return Boolean(m.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-    expect(antes).toBe(true);
-    await expect(cartoes).toHaveCount(4);
-    // Nada de etiquetas repetindo as linhas da matriz, nem ícone decorativo.
-    await expect(page.locator("#skills .skills-techs, #skills .box-skills i")).toHaveCount(0);
-    for (const texto of await cartoes.locator("p").allTextContents()) {
-      expect(texto.trim().length).toBeLessThanOrEqual(80);
-    }
-    if (!isMobile) {
-      await matriz.scrollIntoViewIfNeeded();
-      const m = await matriz.boundingBox();
-      const c = await cartoes.first().boundingBox();
-      expect(m.width).toBeGreaterThan(c.width * 2);
-      expect(c.height).toBeLessThan(220);
-    }
-  });
 });
 
 test("no celular baixo, os ajustes do menu não encostam nos links", async ({ page, isMobile }) => {
