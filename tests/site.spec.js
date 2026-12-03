@@ -274,7 +274,8 @@ test.describe("caneca ASCII no topo", () => {
   test("o café gira sozinho, sem precisar de clique", async ({ page }) => {
     await page.goto("/");
     await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
-    // Só os pixels de dentro do café: o vapor nunca é desenhado ali.
+    // Só os pixels de dentro do café: o vapor nunca é desenhado ali. O café
+    // tem fundo opaco, então a espuma aparece no brilho, não no alfa.
     const cafe = () =>
       page.evaluate(() => {
         const c = document.getElementById("ascii-hero");
@@ -284,7 +285,10 @@ test.describe("caneca ASCII no topo", () => {
         const h = Math.round(b.ry * 1.2 * k);
         const x = Math.round((b.x - b.rx * 0.6) * k);
         const y = Math.round((b.y - b.ry * 0.6) * k);
-        return Array.from(c.getContext("2d").getImageData(x, y, w, h).data.filter((_, i) => i % 4 === 3));
+        const d = c.getContext("2d").getImageData(x, y, w, h).data;
+        const brilho = [];
+        for (let i = 0; i < d.length; i += 4) brilho.push(((d[i] + d[i + 1] + d[i + 2]) / 3) * (d[i + 3] / 255));
+        return brilho;
       });
     const antes = await cafe();
     await page.waitForTimeout(1000);
@@ -293,6 +297,41 @@ test.describe("caneca ASCII no topo", () => {
     const limite = Math.max(...antes, ...depois) * 0.3;
     const mudou = antes.filter((v, i) => Math.abs(v - depois[i]) > limite).length / antes.length;
     expect(mudou).toBeGreaterThan(0.05);
+  });
+
+  // Quanto de tinta há numa região do canvas: média do alfa, de 0 a 1.
+  // A região é dada em unidades da boca da caneca (rx), a partir do centro dela.
+  const tinta = (page, [x0, y0, x1, y1]) =>
+    page.evaluate(
+      ([x0, y0, x1, y1]) => {
+        const c = document.getElementById("ascii-hero");
+        const b = window.asciiHero.boca;
+        const k = c.width / c.clientWidth;
+        const px = (v) => Math.round(v * k);
+        const x = px(b.x + x0 * b.rx);
+        const y = px(b.y + y0 * b.rx);
+        const dados = c.getContext("2d").getImageData(x, y, px((x1 - x0) * b.rx), px((y1 - y0) * b.rx)).data;
+        let soma = 0;
+        for (let i = 3; i < dados.length; i += 4) soma += dados[i];
+        return soma / (dados.length / 4) / 255;
+      },
+      [x0, y0, x1, y1]
+    );
+
+  test("no tema claro, a caneca é um volume e o vapor aparece", async ({ page, isMobile }) => {
+    test.skip(isMobile, "no celular a caneca é fundo e fica fraca de propósito");
+    await page.emulateMedia({ reducedMotion: "reduce" }); // quadro parado: medida estável
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-tema", "claro");
+    await expect.poll(() => page.evaluate(() => window.asciiHero.boca.rx)).toBeGreaterThan(1);
+    await page.waitForTimeout(300);
+    // Corpo: logo abaixo da boca, no meio da caneca.
+    const corpo = await tinta(page, [-0.7, 0.6, 0.7, 1.4]);
+    // Vapor: a coluna acima da boca.
+    const vapor = await tinta(page, [-1.2, -3.2, 1.2, -0.6]);
+    // Antes do fundo pintado e do vapor mais forte: corpo ~0,25 e vapor ~0,02.
+    expect(corpo).toBeGreaterThan(0.55);
+    expect(vapor).toBeGreaterThan(0.05);
   });
 
   test("desenha e se mexe", async ({ page }) => {

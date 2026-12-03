@@ -308,7 +308,8 @@
     largura = hero.clientWidth;
     altura = hero.clientHeight;
     estreito = largura < 1024;
-    fonte = largura < 700 ? 9 : 11;
+    // Letras maiores leem melhor: a célula cresce com a tela (ascii-sharks).
+    fonte = largura < 700 ? 9 : Math.max(11, Math.min(14, Math.round(largura / 110)));
     celW = fonte * 0.62;
     celH = fonte * 1.12;
     colunas = Math.ceil(largura / celW);
@@ -361,13 +362,52 @@
   }
 
   // ---------- Cores do tema ----------
+  // Qualquer cor do CSS vira [r, g, b]: o canvas normaliza o fillStyle.
+  const conversor = document.createElement("canvas").getContext("2d");
+  function rgb(cor) {
+    conversor.fillStyle = "#000";
+    conversor.fillStyle = cor;
+    const h = conversor.fillStyle;
+    if (h[0] === "#") return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    return (h.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+  }
+
+  // Tons da louça, da sombra à luz, como no ascii-sharks: cada célula da
+  // caneca ganha um fundo pintado e a letra vem por cima, como textura. No
+  // claro vai da tinta ao papel (grafite); no escuro, do preto ao branco.
+  const NIVEIS = 48;
+  let paleta = { chave: "", tons: [], letra: "#000" };
   function cores() {
     const css = getComputedStyle(document.documentElement);
+    const tinta = css.getPropertyValue("--fg").trim() || "#f6f6f6";
+    const fundo = css.getPropertyValue("--bg").trim() || "#000";
+    const claro = document.documentElement.dataset.tema === "claro";
+    const chave = `${tinta}|${fundo}|${claro}`;
+    if (paleta.chave !== chave) {
+      const escura = rgb(claro ? tinta : fundo);
+      const clara = rgb(claro ? fundo : tinta);
+      const tons = [];
+      for (let i = 0; i < NIVEIS; i++) {
+        const k = i / (NIVEIS - 1);
+        tons.push(`rgb(${escura.map((v, j) => Math.round(v + (clara[j] - v) * k)).join(",")})`);
+      }
+      // Letra escura por cima do tom: some na sombra e marca a luz.
+      paleta = { chave, tons, letra: claro ? "#161616" : "#0e0f13", letraClara: tons[NIVEIS - 1] };
+    }
     return {
-      tinta: css.getPropertyValue("--fg").trim() || "#f6f6f6",
+      tinta,
       destaque: css.getPropertyValue("--destaque-texto").trim() || "#ff4f5e",
-      claro: document.documentElement.dataset.tema === "claro",
+      claro,
+      tons: paleta.tons,
+      letra: paleta.letra,
+      letraClara: paleta.letraClara,
     };
+  }
+  // Tom da louça para um brilho b (0 a 1). Nem a luz chega ao papel, nem a
+  // sombra à tinta: a caneca sempre se destaca do fundo.
+  function tom(tons, b) {
+    const k = 0.3 + Math.max(-0.5, Math.min(1, b)) * 0.58;
+    return tons[Math.round(k * (NIVEIS - 1))];
   }
 
   // ---------- Vapor ----------
@@ -431,11 +471,11 @@
         escala *
         idade *
         dt;
-      // Campo de correntes: redemoinhos lentos pela tela toda, e no desktop
-      // um vento leve que leva o vapor para cima do texto.
+      // Campo de correntes: redemoinhos lentos pela tela toda. Sem vento para
+      // o lado: o vapor sobe por cima da caneca, longe da "piscina calma"
+      // atrás do texto, onde seria apagado.
       p.vx += (Math.sin(p.y * 0.011 + t * 0.5 + p.semente * 0.1) * 34 + Math.sin(p.x * 0.008 - t * 0.3) * 18) * idade * dt;
       p.vy += Math.cos(p.x * 0.01 + t * 0.4 + p.semente) * 14 * idade * dt;
-      if (!estreito) p.vx -= escala * 0.3 * idade * dt;
       // Cliques: o anel que passa empurra o vapor para fora
       for (const o of ondas) {
         const raioOnda = (t - o.t) * escala * 1.4;
@@ -508,7 +548,7 @@
     ctx.fillStyle = tinta;
     particulasNaTela = 0;
     for (let faixa = 0; faixa < TAMANHOS.length; faixa++) {
-      ctx.font = `400 ${fonte * TAMANHOS[faixa]}px "JetBrains Mono", ui-monospace, monospace`;
+      ctx.font = `600 ${fonte * TAMANHOS[faixa]}px "JetBrains Mono", ui-monospace, monospace`;
       for (const p of particulas) {
         const idade = 1 - p.vida;
         if (Math.min(TAMANHOS.length - 1, Math.floor(idade * TAMANHOS.length)) !== faixa) continue;
@@ -533,13 +573,14 @@
   }
 
   function desenhar() {
-    const { tinta, destaque, claro } = cores();
+    const { tinta, destaque, claro, tons, letra, letraClara } = cores();
     ctx.clearRect(0, 0, largura, altura);
     ctx.font = `600 ${fonte}px "JetBrains Mono", ui-monospace, monospace`;
 
     // Vapor (atrás da caneca), rastro do cursor e anéis dos cliques
     vaporDensidade(relogio);
-    const alfaVapor = (claro ? 0.5 : 0.55) * (estreito ? 0.85 : 1);
+    // No creme a mesma tinta rende menos que no preto: o claro leva mais.
+    const alfaVapor = (claro ? 0.85 : 0.7) * (estreito ? 0.85 : 1);
     const aneis = ondas.map((o) => ({ x: o.x, y: o.y, r: (relogio - o.t) * escala * 1.4, a: 1 - (relogio - o.t) / 1.4 }));
     for (let l = 0; l < linhas; l++) {
       const base = l * colunas;
@@ -571,7 +612,7 @@
         const d = densidade[i] * calma[i];
         if (d < 0.09 + 0.1 * RUIDO[i % RUIDO.length]) continue;
         const forca = Math.min(1, (d - 0.04) / 0.6);
-        ctx.globalAlpha = alfaVapor * (0.14 + 0.4 * forca); // névoa fraca: o desenho vem das partículas
+        ctx.globalAlpha = alfaVapor * (0.22 + 0.5 * forca); // névoa leve: o desenho vem das partículas
         ctx.fillStyle = tinta;
         ctx.fillText(caractere(RAMPA_VAPOR, forca * 0.999), c * celW, l * celH);
       }
@@ -640,7 +681,8 @@
           ch = r > 0.75 ? "." : " ";
           alfa = 0.3;
         }
-        if (ch === " ") continue;
+        // Sem espuma: só o café escuro, sem letra.
+        if (ch === " ") alfa = 0;
       } else if (k.mat === 4) {
         // Tela do celular: grade de ícones
         const fx = (k.x + 0.4) * 5.2;
@@ -654,6 +696,18 @@
         b = 0.22 + 0.12 * Math.sin(k.x * 14 + tc * 3);
       }
 
+      // Fundo pintado com o tom da luz. No contorno, o fundo acompanha quanto
+      // da célula é caneca. O café é o tom mais escuro, com a espuma clara por
+      // cima; a faixa impressa fica sobre um tom claro, para o salmão ler.
+      let alfaFundo = k.cob < 1 ? k.cob * 0.7 : 1;
+      let bFundo = b;
+      if (k.mat === 2) {
+        bFundo = -0.2;
+        if (cor === tinta) cor = letraClara;
+      } else if (cor === destaque) {
+        bFundo = 0.85;
+      }
+      let solido = false;
       if (!ch && k.cob < 1) {
         // Contorno: glifo leve ou cheio conforme quanto da célula é caneca.
         const jogo = k.cob < 0.5 ? CONTORNO : CONTORNO_CHEIO;
@@ -661,15 +715,31 @@
         alfa = 0.45 + k.cob * 0.5;
       }
       if (!ch) {
-        // No tema claro, luz é papel: superfície clara usa menos tinta.
-        const nivel = claro ? 0.1 + (1 - Math.min(1, b)) * 0.85 : Math.min(1, b);
-        ch = caractere(k.mat === 3 ? RAMPA_PIRES : RAMPA, nivel);
+        // Letra mais densa na sombra, mais rala na luz, nos dois temas: o
+        // volume já vem do fundo pintado.
+        ch = caractere(k.mat === 3 ? RAMPA_PIRES : RAMPA, 1 - Math.min(1, b));
+        solido = true;
+        alfa = 0.6; // textura discreta: quem desenha o volume é o fundo
       }
       // No celular a caneca é fundo: fraca, e mais ainda atrás do texto.
-      if (estreito) alfa *= 0.4 * calma[k.l * colunas + k.c];
+      if (estreito) {
+        const fraco = calma[k.l * colunas + k.c];
+        alfa *= 0.4 * fraco;
+        alfaFundo *= 0.22 * fraco;
+      }
+      const x = k.c * celW;
+      const y = k.l * celH;
+      if (alfaFundo > 0.01) {
+        ctx.globalAlpha = alfaFundo;
+        ctx.fillStyle = tom(tons, bFundo);
+        // Meio pixel a mais de cada lado: sem frestas entre as células.
+        ctx.fillRect(x - 0.25, y - 0.25, celW + 0.5, celH + 0.5);
+      }
       ctx.globalAlpha = alfa;
-      ctx.fillStyle = cor;
-      ctx.fillText(ch, k.c * celW, k.l * celH);
+      // Sobre o fundo pintado, letra escura; o resto (faixa, espuma,
+      // contorno) mantém a própria cor.
+      ctx.fillStyle = solido && cor === tinta ? letra : cor;
+      ctx.fillText(ch, x, y);
     }
     ctx.globalAlpha = 1;
   }
