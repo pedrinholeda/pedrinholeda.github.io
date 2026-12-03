@@ -523,6 +523,8 @@ body.no-scroll {
 
 .menu-aberto.active {
   height: 100vh;
+  /* No iPhone, 100vh conta a área sem as barras do navegador; dvh é a visível. */
+  height: 100dvh;
   opacity: 1;
 }
 
@@ -533,7 +535,7 @@ body.no-scroll {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(1.25rem, 5vh, 3rem);
+  gap: clamp(0.75rem, 4dvh, 3rem);
   transition: opacity 0.5s ease-in-out;
 }
 
@@ -542,7 +544,7 @@ body.no-scroll {
   text-decoration: none;
   color: var(--fg);
   font-family: var(--font-pequena);
-  font-size: 3rem;
+  font-size: clamp(1.6rem, 6dvh, 3rem);
   font-weight: bold;
   opacity: 0;
   transform: translateY(-20px);
@@ -584,6 +586,15 @@ body.no-scroll {
 
   .header.menu-ligado .ajustes > * {
     margin-right: 0;
+  }
+
+  /* Os links ficam na área acima da fila de ajustes, sem encostar nela. */
+  .header.menu-ligado .nav-menu {
+    padding: 4.5rem 0 calc(max(2.5rem, env(safe-area-inset-bottom)) + 3.5rem);
+  }
+
+  .header.menu-ligado .ajustes .botao-redondo:not([aria-pressed="true"]) {
+    background: var(--bg);
   }
 }
 
@@ -866,7 +877,9 @@ button:active {
   --cordao: 130px;
   position: relative;
   width: 100%;
-  height: calc(var(--cordao) + 400px);
+  /* A altura vem do próprio cartão: o cordão em cima e uma folga embaixo
+     para o balanço. Altura fixa deixava o cartão vazar sobre o título. */
+  padding: var(--cordao) 0 2.5rem;
 }
 
 .cracha-cordao {
@@ -886,9 +899,9 @@ button:active {
 }
 
 .cracha {
-  position: absolute;
-  top: var(--cordao);
-  left: calc(50% - 130px);
+  position: relative;
+  display: block;
+  margin: 0 auto;
   width: 260px;
   padding: 0;
   border: 0;
@@ -1048,11 +1061,9 @@ button:active {
 @media (max-width: 768px) {
   .cracha-area {
     --cordao: 80px;
-    height: calc(var(--cordao) + 350px);
   }
 
   .cracha {
-    left: calc(50% - 110px);
     width: 220px;
   }
 
@@ -2315,7 +2326,7 @@ button:active {
 
   /* Menu mobile */
   .nav-menu a {
-    font-size: 2rem;
+    font-size: clamp(1.5rem, 5.5dvh, 2rem);
   }
 
 }
