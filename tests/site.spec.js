@@ -256,12 +256,30 @@ test.describe("caneca ASCII no topo", () => {
       await page.setViewportSize({ width: 412, height: altura });
       await page.goto("/");
       await expect.poll(() => page.evaluate(() => window.asciiHero.boca.rx)).toBeGreaterThan(1);
-      await page.waitForTimeout(300); // o canvas remede depois do resize
+      // Os botões entram deslizando: mede depois do fim da animação de entrada.
+      await page.waitForTimeout(1500);
       const botoes = await page.locator(".conteudo-inicio .cta-group").boundingBox();
       const boca = await page.evaluate(() => window.asciiHero.boca);
       // A borda de trás da boca é o ponto mais alto da caneca.
       expect(boca.y - boca.ry * 1.3, `altura ${altura}`).toBeGreaterThan(botoes.y + botoes.height);
     }
+  });
+
+  test("no celular, com animações, a caneca fica colada embaixo dos botões e no tamanho certo", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "no desktop a caneca tem a coluna dela");
+    // Sem "reduzir movimento": os botões entram deslizando (AOS) enquanto a
+    // caneca mede onde eles estão.
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(() => window.asciiHero.boca.rx)).toBeGreaterThan(1);
+    await page.waitForTimeout(2000); // fim das animações de entrada
+    const botoes = await page.locator(".conteudo-inicio .cta-group").boundingBox();
+    const boca = await page.evaluate(() => window.asciiHero.boca);
+    const topoDaCaneca = boca.y - boca.ry * 1.3;
+    expect(topoDaCaneca).toBeGreaterThan(botoes.y + botoes.height);
+    // Colada nos botões, não largada no fim da tela...
+    expect(topoDaCaneca - (botoes.y + botoes.height)).toBeLessThan(80);
+    // ...e no tamanho que o espaço permite, não no mínimo.
+    expect(boca.rx).toBeGreaterThan(35);
   });
 
   test("o cursor deixa rastro e o clique abre uma onda no vapor", async ({ page }) => {

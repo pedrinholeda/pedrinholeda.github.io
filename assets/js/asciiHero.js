@@ -303,6 +303,18 @@
   }
 
   // ---------- Medidas ----------
+  // Onde um elemento do topo termina, em px a partir do topo do hero, sem
+  // contar transform: os botões entram deslizando (AOS) e, medidos no meio da
+  // animação, pareceriam ~200px mais baixos. null se não estiver no hero.
+  function baseNoTopo(el) {
+    let y = el.offsetHeight;
+    for (let e = el; e; e = e.offsetParent) {
+      if (e === hero) return y;
+      y += e.offsetTop;
+    }
+    return null;
+  }
+
   function medir() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     largura = hero.clientWidth;
@@ -338,7 +350,8 @@
       const ABAIXO = 1.0;
       const folga = 16;
       const botoes = hero.querySelector(".conteudo-inicio .cta-group");
-      const topoLivre = botoes ? botoes.getBoundingClientRect().bottom - caixaHero.top + folga : altura * 0.6;
+      const fimBotoes = botoes ? baseNoTopo(botoes) : null;
+      const topoLivre = fimBotoes !== null ? fimBotoes + folga : altura * 0.6;
       const cabe = (altura - topoLivre - folga) / (ACIMA + ABAIXO);
       escala = Math.max(40, Math.min(largura / 2.6, altura * 0.19, cabe));
       alvo = { x: largura / 2, y: topoLivre + escala * ACIMA };
