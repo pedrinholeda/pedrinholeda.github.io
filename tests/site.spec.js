@@ -316,6 +316,17 @@ test.describe("crachá no Sobre", () => {
     await expect(page.locator(".cracha-verso .cracha-assinatura path")).toHaveCount(1);
   });
 
+  test("cabe na própria área e não cobre o título do Sobre", async ({ page, isMobile }) => {
+    await page.locator("#sobre").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const [cartao, area, titulo] = await Promise.all(
+      [".cracha", ".cracha-area", "#sobre-titulo"].map((s) => page.locator(s).boundingBox())
+    );
+    expect(cartao.y + cartao.height).toBeLessThanOrEqual(area.y + area.height);
+    // No celular o crachá vem antes do texto: tem que terminar antes do título.
+    if (isMobile) expect(cartao.y + cartao.height).toBeLessThanOrEqual(titulo.y);
+  });
+
   test("inclina em 3D enquanto é puxado", async ({ page }) => {
     await page.goto("/");
     const cracha = page.locator(".cracha");
