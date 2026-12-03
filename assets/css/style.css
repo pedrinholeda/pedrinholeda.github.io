@@ -1449,12 +1449,6 @@ button:active {
   letter-spacing: -0.02em;
 }
 
-.ficha-serie {
-  font-size: 1.6rem;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
 .ficha-selo {
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
