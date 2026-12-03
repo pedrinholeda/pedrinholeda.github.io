@@ -563,16 +563,40 @@ test("o salmão é o único destaque, sem o verde-limão antigo", async ({ page 
 test.describe("tema claro e escuro", () => {
   const tema = (page) => page.evaluate(() => document.documentElement.dataset.tema);
 
-  test("o claro é o padrão na primeira visita, mesmo com o sistema escuro", async ({ browser }) => {
-    for (const esquema of ["light", "dark"]) {
+  test("na primeira visita segue o sistema, e o claro é a reserva", async ({ browser }) => {
+    const casos = [
+      ["dark", "escuro", "false", "#000000"],
+      ["light", "claro", "true", "#f3ead7"],
+      ["no-preference", "claro", "true", "#f3ead7"],
+    ];
+    for (const [esquema, esperado, pressionado, cor] of casos) {
       const contexto = await browser.newContext({ colorScheme: esquema });
       const pagina = await contexto.newPage();
       await pagina.goto("/");
-      expect(await tema(pagina)).toBe("claro");
-      await expect(pagina.locator("#tema-toggle")).toHaveAttribute("aria-pressed", "true");
-      await expect(pagina.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f3ead7");
+      expect(await tema(pagina), `sistema ${esquema}`).toBe(esperado);
+      await expect(pagina.locator("#tema-toggle")).toHaveAttribute("aria-pressed", pressionado);
+      await expect(pagina.locator('meta[name="theme-color"]')).toHaveAttribute("content", cor);
       await contexto.close();
     }
+  });
+
+  test("acompanha o sistema ao vivo enquanto não há escolha salva", async ({ page }) => {
+    expect(await tema(page)).toBe("claro");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("html")).toHaveAttribute("data-tema", "escuro");
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(page.locator("html")).toHaveAttribute("data-tema", "claro");
+  });
+
+  test("a escolha salva vale mais que o sistema", async ({ page }) => {
+    await ajuste(page, "#tema-toggle");
+    expect(await tema(page)).toBe("escuro");
+    // O sistema muda para claro: a escolha da pessoa fica.
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.waitForTimeout(100);
+    expect(await tema(page)).toBe("escuro");
+    await page.reload();
+    expect(await tema(page)).toBe("escuro");
   });
 
   test("o botão troca, salva a escolha e ajusta as cores", async ({ page }) => {
