@@ -29,7 +29,12 @@
   const CONTORNO_CHEIO = ":;"; // contorno quase todo coberto
   const RAMPA_PIRES = ".:;t%S"; // o pires fica mais leve que a caneca
   const RAMPA_RASTRO = ".:+*";
-  const RAMPA_VAPOR = " .·:-~=+*";
+  const RAMPA_VAPOR = "·:;~="; // névoa: do fiapo ralo ao miolo da nuvem
+  // Ruído fixo por célula (primo, para não repetir em colunas).
+  const RUIDO = Float32Array.from({ length: 1021 }, (_, i) => {
+    const v = Math.sin(i * 12.9898) * 43758.5453;
+    return v - Math.floor(v);
+  });
   const FAIXA = "CAFÉ E CÓDIGO · PL-01 · ";
   const FPS = 30;
 
@@ -324,8 +329,9 @@
       alvo = { x: r.left - caixaHero.left + r.width / 2, y: altura - escala * 1.5 };
     } else {
       // Celular: a caneca vira fundo do texto, no meio da tela.
-      escala = Math.max(50, Math.min(largura / 2.3, altura * 0.22));
-      alvo = { x: largura / 2, y: altura * 0.58 };
+      // Fica abaixo do parágrafo, atrás dos botões, e o vapor sobe por trás do texto.
+      escala = Math.max(50, Math.min(largura / 2.6, altura * 0.19));
+      alvo = { x: largura / 2, y: altura * 0.8 };
     }
     densidade = new Float32Array(colunas * linhas);
     rastro = new Float32Array(colunas * linhas);
@@ -366,7 +372,7 @@
 
   // ---------- Vapor ----------
   function maxParticulas() {
-    return estreito ? 150 : 260;
+    return estreito ? 340 : 620;
   }
 
   // Sorteio do vapor. Com "reduzir movimento" usa uma semente fixa, para o
@@ -472,8 +478,8 @@
     densidade.fill(0);
     for (const p of particulas) {
       const idade = 1 - p.vida;
-      const peso = Math.min(1, idade * 5) * p.vida * 0.8; // entra e sai suave
-      const espalha = 1 + idade * 4; // em células: nuvens cada vez mais soltas
+      const peso = Math.min(1, idade * 5) * p.vida * 0.6; // entra e sai suave
+      const espalha = 1 + idade * 2.6; // em células: fiapos que se abrem devagar
       // Cada fio ondula em S, mais solto quanto mais alto.
       const fase = p.fio * 2.1;
       const onda = Math.sin(p.y * 0.016 + t * 1.2 + fase) * escala * 0.22 * idade;
@@ -496,6 +502,31 @@
   }
 
   // ---------- Desenho ----------
+  const TAMANHOS = [1.05, 1.45, 1.9, 2.4]; // em fontes: a gota cresce ao subir
+  let particulasNaTela = 0;
+  function desenharParticulas(tinta, alfaVapor) {
+    ctx.fillStyle = tinta;
+    particulasNaTela = 0;
+    for (let faixa = 0; faixa < TAMANHOS.length; faixa++) {
+      ctx.font = `400 ${fonte * TAMANHOS[faixa]}px "JetBrains Mono", ui-monospace, monospace`;
+      for (const p of particulas) {
+        const idade = 1 - p.vida;
+        if (Math.min(TAMANHOS.length - 1, Math.floor(idade * TAMANHOS.length)) !== faixa) continue;
+        const onda = Math.sin(p.y * 0.016 + relogio * 1.2 + p.fio * 2.1) * escala * 0.22 * idade;
+        const x = p.x + onda;
+        const c = Math.floor(x / celW);
+        const l = Math.floor(p.y / celH);
+        if (c < 0 || c >= colunas || l < 0 || l >= linhas || ocupado[l * colunas + c]) continue;
+        const peso = Math.min(1, idade * 5) * p.vida;
+        const a = alfaVapor * 2.1 * peso * calma[l * colunas + c];
+        if (a < 0.03) continue;
+        ctx.globalAlpha = Math.min(1, a);
+        particulasNaTela++;
+        ctx.fillText(idade < 0.2 ? "°" : p.semente % 7 < 1 ? "°" : "·", x, p.y);
+      }
+    }
+  }
+
   function caractere(rampa, b) {
     const i = Math.max(0, Math.min(rampa.length - 1, Math.floor(b * rampa.length)));
     return rampa[i];
@@ -535,13 +566,21 @@
           ctx.fillText(anel > 0.55 ? "+" : anel > 0.3 ? ":" : "·", c * celW, l * celH);
           continue;
         }
+        // Borda da nuvem com limiar sorteado por célula (sem fileiras retas
+        // de pontos) e transparência pela densidade (sem degrau na borda).
         const d = densidade[i] * calma[i];
-        if (d < 0.09) continue;
-        ctx.globalAlpha = alfaVapor;
+        if (d < 0.09 + 0.1 * RUIDO[i % RUIDO.length]) continue;
+        const forca = Math.min(1, (d - 0.04) / 0.6);
+        ctx.globalAlpha = alfaVapor * (0.14 + 0.4 * forca); // névoa fraca: o desenho vem das partículas
         ctx.fillStyle = tinta;
-        ctx.fillText(caractere(RAMPA_VAPOR, Math.min(1, d * 0.6)), c * celW, l * celH);
+        ctx.fillText(caractere(RAMPA_VAPOR, forca * 0.999), c * celW, l * celH);
       }
     }
+
+    // Partículas soltas por cima da névoa, fora da grade: cada gota de vapor
+    // é um ponto que deriva, cresce e some, como fumaça de verdade.
+    desenharParticulas(tinta, alfaVapor);
+    ctx.font = `600 ${fonte}px "JetBrains Mono", ui-monospace, monospace`;
 
     // Luz: puxada de leve na direção do cursor
     // Sem cursor, a luz passeia devagar: a caneca nunca fica parada.
@@ -820,6 +859,9 @@
     },
     get ondas() {
       return ondas.length;
+    },
+    get particulas() {
+      return particulasNaTela;
     },
     // Onde está o café na tela (para os testes).
     get boca() {
