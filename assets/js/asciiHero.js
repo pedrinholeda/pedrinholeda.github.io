@@ -329,10 +329,19 @@
       escala = Math.max(60, Math.min(altura * 0.3, r.width / 1.9));
       alvo = { x: r.left - caixaHero.left + r.width / 2, y: altura - escala * 1.5 };
     } else {
-      // Celular: a caneca vira fundo do texto, no meio da tela.
-      // Fica abaixo do parágrafo, atrás dos botões, e o vapor sobe por trás do texto.
-      escala = Math.max(50, Math.min(largura / 2.6, altura * 0.19));
-      alvo = { x: largura / 2, y: altura * 0.8 };
+      // Celular: a caneca fica no meio, abaixo dos botões (nunca por trás
+      // deles), e o vapor sobe por trás do texto. Encolhe para caber no
+      // espaço que sobra embaixo do topo.
+      // Em unidades de escala: a borda de trás da boca fica ~0,86 acima do
+      // alvo e a frente do pires ~1,0 abaixo.
+      const ACIMA = 0.9;
+      const ABAIXO = 1.0;
+      const folga = 16;
+      const botoes = hero.querySelector(".conteudo-inicio .cta-group");
+      const topoLivre = botoes ? botoes.getBoundingClientRect().bottom - caixaHero.top + folga : altura * 0.6;
+      const cabe = (altura - topoLivre - folga) / (ACIMA + ABAIXO);
+      escala = Math.max(40, Math.min(largura / 2.6, altura * 0.19, cabe));
+      alvo = { x: largura / 2, y: topoLivre + escala * ACIMA };
     }
     densidade = new Float32Array(colunas * linhas);
     rastro = new Float32Array(colunas * linhas);
@@ -721,11 +730,12 @@
         solido = true;
         alfa = 0.6; // textura discreta: quem desenha o volume é o fundo
       }
-      // No celular a caneca é fundo: fraca, e mais ainda atrás do texto.
+      // No celular a caneca fica abaixo dos botões, longe do texto: um pouco
+      // mais suave que no desktop, e some de leve se encostar no texto.
       if (estreito) {
         const fraco = calma[k.l * colunas + k.c];
-        alfa *= 0.4 * fraco;
-        alfaFundo *= 0.22 * fraco;
+        alfa *= 0.75 * fraco;
+        alfaFundo *= 0.6 * fraco;
       }
       const x = k.c * celW;
       const y = k.l * celH;
