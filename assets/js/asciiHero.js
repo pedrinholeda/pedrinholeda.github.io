@@ -303,17 +303,29 @@
   }
 
   // ---------- Medidas ----------
-  // Onde um elemento do topo termina, em px a partir do topo do hero, sem
-  // contar transform: os botões entram deslizando (AOS) e, medidos no meio da
-  // animação, pareceriam ~200px mais baixos. null se não estiver no hero.
-  function baseNoTopo(el) {
-    let y = el.offsetHeight;
+  // Onde um elemento do topo começa, em px a partir do topo do hero, sem
+  // contar transform: o texto e os botões entram deslizando (AOS) e, medidos no
+  // meio da animação, pareceriam ~200px mais baixos. null se não estiver no hero.
+  function topoNoTopo(el) {
+    let y = 0;
     for (let e = el; e; e = e.offsetParent) {
       if (e === hero) return y;
       y += e.offsetTop;
     }
     return null;
   }
+
+  function baseNoTopo(el) {
+    const topo = topoNoTopo(el);
+    return topo === null ? null : topo + el.offsetHeight;
+  }
+
+  // Tamanho da caneca em unidades de escala, medido nas células que ela cobre:
+  // a borda de trás da boca fica ~0,97 acima do alvo, a frente do pires ~1,0
+  // abaixo, o pires ~0,95 à esquerda e a asa ~1,0 à direita.
+  const ACIMA = 1.0;
+  const ABAIXO = 1.0;
+  const DIREITA = 1.0;
 
   function medir() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -335,23 +347,29 @@
 
     const caixaHero = hero.getBoundingClientRect();
     if (!estreito && lugar && lugar.offsetWidth) {
-      // Desktop: caneca grande na coluna da direita, com o pires cortado
-      // pela borda de baixo, como algo apoiado fora do quadro.
+      // Desktop: caneca na coluna da direita, com o meio na altura do meio do
+      // texto, a asa na borda direita do conteúdo e o pires inteiro na
+      // primeira tela.
       const r = lugar.getBoundingClientRect();
-      escala = Math.max(60, Math.min(altura * 0.3, r.width / 1.9));
-      alvo = { x: r.left - caixaHero.left + r.width / 2, y: altura - escala * 1.5 };
+      const texto = hero.querySelector(".conteudo-inicio");
+      const topoTexto = texto ? topoNoTopo(texto) : null;
+      const meio = topoTexto !== null ? topoTexto + texto.offsetHeight / 2 : altura / 2;
+      const tela = Math.min(altura, window.innerHeight - (caixaHero.top + window.scrollY));
+      const cabe = (tela - 12 - meio) / ((ABAIXO + ACIMA) / 2);
+      escala = Math.max(60, Math.min(altura * 0.3, r.width / 1.95, cabe));
+      alvo = {
+        x: r.right - caixaHero.left - escala * DIREITA - celW, // uma célula de margem: a grade arredonda
+        y: meio + (escala * (ACIMA - ABAIXO)) / 2,
+      };
     } else {
       // Celular: a caneca fica no meio, abaixo dos botões (nunca por trás
       // deles), e o vapor sobe por trás do texto. Encolhe para caber no
       // espaço que sobra embaixo do topo.
-      // Em unidades de escala: a borda de trás da boca fica ~0,86 acima do
-      // alvo e a frente do pires ~1,0 abaixo.
-      const ACIMA = 0.9;
-      const ABAIXO = 1.0;
       const folga = 16;
+      const respiro = 28; // entre os botões e a boca da caneca
       const botoes = hero.querySelector(".conteudo-inicio .cta-group");
       const fimBotoes = botoes ? baseNoTopo(botoes) : null;
-      const topoLivre = fimBotoes !== null ? fimBotoes + folga : altura * 0.6;
+      const topoLivre = fimBotoes !== null ? fimBotoes + respiro : altura * 0.6;
       const cabe = (altura - topoLivre - folga) / (ACIMA + ABAIXO);
       escala = Math.max(40, Math.min(largura / 2.6, altura * 0.19, cabe));
       alvo = { x: largura / 2, y: topoLivre + escala * ACIMA };
@@ -1025,6 +1043,21 @@
     // Onde está o café na tela (para os testes).
     get boca() {
       return { x: boca.centro.x, y: boca.centro.y, rx: boca.rx, ry: boca.ry };
+    },
+    // Caixa das células que a figura cobre, em px do topo (para os testes).
+    get caixa() {
+      let c0 = Infinity, c1 = -1, l0 = Infinity, l1 = -1;
+      for (let l = 0; l < linhas; l++) {
+        for (let c = 0; c < colunas; c++) {
+          if (!ocupado[l * colunas + c]) continue;
+          if (c < c0) c0 = c;
+          if (c > c1) c1 = c;
+          if (l < l0) l0 = l;
+          if (l > l1) l1 = l;
+        }
+      }
+      if (c1 < 0) return null;
+      return { esquerda: c0 * celW, direita: (c1 + 1) * celW, topo: l0 * celH, base: (l1 + 1) * celH, escala, alvo: { ...alvo } };
     },
   };
 })();
