@@ -261,6 +261,16 @@ test.describe("caneca ASCII no topo", () => {
     expect(await page.evaluate(() => window.asciiHero.ondas)).toBe(1);
   });
 
+  test("o vapor sai em partículas soltas e, no celular, a caneca fica abaixo do texto", async ({ page, isMobile }) => {
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(() => window.asciiHero.particulas), { timeout: 8000 }).toBeGreaterThan(25);
+    if (isMobile) {
+      const boca = await page.evaluate(() => window.asciiHero.boca);
+      const paragrafo = await page.locator(".conteudo-inicio [data-i18n=intro_text]").boundingBox();
+      expect(boca.y).toBeGreaterThan(paragrafo.y + paragrafo.height);
+    }
+  });
+
   test("o café gira sozinho, sem precisar de clique", async ({ page }) => {
     await page.goto("/");
     await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
