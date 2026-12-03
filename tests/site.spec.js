@@ -369,10 +369,10 @@ test.describe("crachá no Sobre", () => {
     await page.locator("#sobre").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     const [cartao, area, titulo] = await Promise.all(
-      [".cracha", ".cracha-area", "#sobre-titulo"].map((s) => page.locator(s).boundingBox())
+      [".cracha", ".cracha-area", ".sobre-saudacao"].map((s) => page.locator(s).boundingBox())
     );
     expect(cartao.y + cartao.height).toBeLessThanOrEqual(area.y + area.height);
-    // No celular o crachá vem antes do texto: tem que terminar antes do título.
+    // No celular o crachá vem antes do texto: tem que terminar antes da saudação.
     if (isMobile) expect(cartao.y + cartao.height).toBeLessThanOrEqual(titulo.y);
   });
 
@@ -739,6 +739,18 @@ test.describe("cabeçalho em vidro", () => {
     // O menu continua aberto para trocar o idioma também.
     await expect(page.locator("#menuToggle")).toBeChecked();
   });
+});
+
+test("todos os títulos de seção seguem o mesmo estilo", async ({ page }) => {
+  const estilos = await page.evaluate(() =>
+    ["sobre", "skills", "experiencia", "apps", "contato"].map((id) => {
+      const s = getComputedStyle(document.querySelector(`section#${id} h2`));
+      return `${s.fontFamily.split(",")[0]} ${s.fontWeight} ${s.fontSize}`;
+    })
+  );
+  expect(new Set(estilos).size, estilos.join(" | ")).toBe(1);
+  // A saudação continua no Sobre, como abertura do texto.
+  await expect(page.locator("#sobre .sobre-saudacao")).toHaveText(/Olá, me chamo Pedro/);
 });
 
 test("cada seção tem um título só, sem letreiro repetido", async ({ page }) => {
