@@ -27,6 +27,20 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 3. **Cores** — Variáveis CSS em `assets/css/style.css`: `:root` para o tema escuro e `:root[data-tema="claro"]` para o claro
 4. **Ícones** — Só os ícones usados ficam em `assets/css/icons.css`, como SVG do [Bootstrap Icons](https://icons.getbootstrap.com). Para usar um novo, copie o SVG dele para uma classe `.bi-nome` no mesmo formato
 
+## Estrutura
+
+```
+index.html, 404.html   páginas
+assets/css/            style.css (site), 404.css, fonts.css, icons.css
+assets/js/             um script por recurso (badge.js, snow.js, i18n.js...)
+assets/vendor/         bibliotecas de terceiros (AOS, Typed.js), sem mexer
+assets/fonts/          fontes servidas pelo próprio site
+assets/img/            logos/ das empresas, apps/ com os ícones dos apps
+tests/site.spec.js     testes de ponta a ponta
+```
+
+Nomes de arquivo em inglês: scripts em camelCase (`backToTop.js`) e imagens em kebab-case (`logo-white.png`). Textos, comentários e classes do CSS seguem em português.
+
 ## Desenvolvimento
 
 O site não tem build. O Node só serve para as verificações:
