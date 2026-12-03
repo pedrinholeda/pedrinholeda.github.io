@@ -20,6 +20,7 @@ playwright-report/
 
 # IDE / editor
 .idea/
+.vscode/
 *.swp
 *.swo
 *~

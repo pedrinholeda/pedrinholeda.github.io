@@ -4,15 +4,15 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 
 ## Funcionalidades
 
-- Identidade "ficha técnica": etiquetas de seção e cantos de registro; o rodapé tem só a assinatura com código de barras e um bloco "agora" com a hora de João Pessoa e um palpite do que o Pedro está fazendo (`assets/js/ficha.js`)
+- Identidade "ficha técnica": etiquetas de seção e cantos de registro; o rodapé tem só a assinatura com código de barras e um bloco "agora" com a hora de João Pessoa e um palpite do que o Pedro está fazendo (`assets/js/footer.js`)
 - Topo vivo (`assets/js/asciiHero.js`): uma caneca de café em 3D desenhada em caracteres e o vapor dela, em partículas soltas sobre uma névoa fraca, espalhado pela tela inteira, com uma "piscina calma" atrás do texto. O cursor arrasta o vapor e deixa um rastro de glifos, clicar abre uma onda e clicar no café mexe a espuma. No celular a caneca fica abaixo do texto, atrás dos botões, e o vapor sobe por trás dele; com "reduzir movimento", fica parada. As técnicas de desenho vêm do [ascii-sharks](https://github.com/stackedlol/ascii-sharks) (MIT)
 - Micrográficos de pontos: anos e downloads nos cartões do Sobre; fundo pontilhado no topo
-- Crachá pendurado no Sobre (`assets/js/cracha.js`): fita impressa com mosquetão; dá para puxar e soltar (o cartão inclina em 3D e o plástico reflete), e clicar ou apertar Enter para virar e ver a assinatura no verso
-- Voltar ao topo em forma de estilingue (`assets/js/actionButton.js`): aparece ao subir a página ou perto do fim; clique e teclado funcionam como sempre, e puxar e soltar lança a página para o topo
-- Página 404 com um buraco negro em caracteres (`404.html`, `assets/js/buracoNegro.js`) que engole o endereço que não existe, e um botão de volta ao início
+- Crachá pendurado no Sobre (`assets/js/badge.js`): fita impressa com mosquetão; dá para puxar e soltar (o cartão inclina em 3D e o plástico reflete), e clicar ou apertar Enter para virar e ver a assinatura no verso
+- Voltar ao topo em forma de estilingue (`assets/js/backToTop.js`): aparece ao subir a página ou perto do fim; clique e teclado funcionam como sempre, e puxar e soltar lança a página para o topo
+- Página 404 com um buraco negro em caracteres (`404.html`, `assets/js/blackHole.js`) que engole o endereço que não existe, e um botão de volta ao início
 - Alguns segredos espalhados pelo site (`assets/js/easterEggs.js`); a primeira dica está no console do navegador
-- Neve de Natal opcional, com botão que só aparece de 1 a 26 de dezembro (período em `assets/js/neve.js`)
-- Tema claro por padrão, com escuro opcional: o botão do cabeçalho troca e guarda a escolha (`assets/js/tema.js`); as cores ficam em tokens no `:root` de `assets/css/style.css`
+- Neve de Natal opcional, com botão que só aparece de 1 a 26 de dezembro (período em `assets/js/snow.js`)
+- Tema claro por padrão, com escuro opcional: o botão do cabeçalho troca e guarda a escolha (`assets/js/theme.js`); as cores ficam em tokens no `:root` de `assets/css/style.css`
 - Cabeçalho em pílula de vidro que some ao descer e volta ao subir (`assets/js/header.js`); no celular mostra só o logo e o menu, e tema, idioma e neve ficam dentro do menu
 - Design responsivo (mobile e desktop)
 - Carrossel dos apps em produção, com ícones, números e links para App Store e Google Play
@@ -23,9 +23,23 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 ## Configuração
 
 1. **Formspree** — Crie um formulário em [formspree.io](https://formspree.io) e substitua o `action` no `index.html`
-2. **Personalização** — Atualize imagens, textos e links em `index.html` e `assets/js/header.js`
+2. **Personalização** — Atualize imagens, textos e links em `index.html`; as traduções PT/EN ficam em `assets/js/i18n.js`
 3. **Cores** — Variáveis CSS em `assets/css/style.css`: `:root` para o tema escuro e `:root[data-tema="claro"]` para o claro
 4. **Ícones** — Só os ícones usados ficam em `assets/css/icons.css`, como SVG do [Bootstrap Icons](https://icons.getbootstrap.com). Para usar um novo, copie o SVG dele para uma classe `.bi-nome` no mesmo formato
+
+## Estrutura
+
+```
+index.html, 404.html   páginas
+assets/css/            style.css (site), 404.css, fonts.css, icons.css
+assets/js/             um script por recurso (badge.js, snow.js, i18n.js...)
+assets/vendor/         bibliotecas de terceiros (AOS, Typed.js), sem mexer
+assets/fonts/          fontes servidas pelo próprio site
+assets/img/            logos/ das empresas, apps/ com os ícones dos apps
+tests/site.spec.js     testes de ponta a ponta
+```
+
+Nomes de arquivo em inglês: scripts em camelCase (`backToTop.js`) e imagens em kebab-case (`logo-white.png`). Textos, comentários e classes do CSS seguem em português.
 
 ## Desenvolvimento
 

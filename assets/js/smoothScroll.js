@@ -63,8 +63,4 @@
   });
 
   window.smoothScrollTo = smoothScrollTo;
-  window.scrollToSection = function (id) {
-    const target = document.getElementById(id);
-    if (target) scrollToElement(target);
-  };
 })();

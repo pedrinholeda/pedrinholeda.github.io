@@ -1,4 +1,4 @@
-/* Página 404: o buraco negro ocupa a tela (assets/js/buracoNegro.js) e o
+/* Página 404: o buraco negro ocupa a tela (assets/js/blackHole.js) e o
    texto fica embaixo, com o caminho de volta sempre à vista. */
 .pagina-404 {
   display: block; /* o body do site é flex; aqui o fluxo é simples */

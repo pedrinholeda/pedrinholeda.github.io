@@ -10,24 +10,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Função para mostrar loading
   function showLoading() {
-    btnText.style.display = "none";
-    btnLoading.style.display = "flex";
+    btnText.hidden = true;
+    btnLoading.hidden = false;
     submitBtn.disabled = true;
     form.classList.add("loading");
   }
 
   // Função para esconder loading
   function hideLoading() {
-    btnText.style.display = "inline";
-    btnLoading.style.display = "none";
+    btnText.hidden = false;
+    btnLoading.hidden = true;
     submitBtn.disabled = false;
     form.classList.remove("loading");
   }
 
   // Função para mostrar mensagem de feedback
   function showFeedback(message, type) {
-    // Remove feedback anterior
-    const existingFeedback = form.querySelector(".form-feedback");
+    // Remove o aviso anterior, que fica logo depois do formulário
+    const existingFeedback = form.parentNode.querySelector(":scope > .form-feedback");
     if (existingFeedback) {
       existingFeedback.remove();
     }
