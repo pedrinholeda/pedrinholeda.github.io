@@ -282,6 +282,44 @@ test.describe("caneca ASCII no topo", () => {
     expect(boca.rx).toBeGreaterThan(35);
   });
 
+  test("no celular, a caneca respira um pouco abaixo dos botões", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "no desktop a caneca tem a coluna dela");
+    for (const altura of [915, 740]) {
+      await page.setViewportSize({ width: 412, height: altura });
+      await page.goto("/");
+      await page.waitForTimeout(2000); // fim das animações de entrada
+      const botoes = await page.locator(".conteudo-inicio .cta-group").boundingBox();
+      const hero = await page.locator("#inicio").boundingBox();
+      const caixa = await page.evaluate(() => window.asciiHero.caixa);
+      const folga = hero.y + caixa.topo - (botoes.y + botoes.height);
+      expect(folga, `altura ${altura}`).toBeGreaterThanOrEqual(24);
+      expect(folga, `altura ${altura}`).toBeLessThan(80);
+    }
+  });
+
+  test("no desktop, a caneca fica alinhada com o texto e dentro da coluna", async ({ page, isMobile }) => {
+    test.skip(isMobile, "no celular a caneca fica embaixo dos botões");
+    for (const [w, h] of [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto("/");
+      await page.waitForTimeout(2000); // fim das animações de entrada
+      const hero = await page.locator("#inicio").boundingBox();
+      const texto = await page.locator(".conteudo-inicio").boundingBox();
+      const lugar = await page.locator(".caneca-lugar").boundingBox();
+      const caixa = await page.evaluate(() => window.asciiHero.caixa);
+      const meioCaneca = hero.y + (caixa.topo + caixa.base) / 2;
+      const meioTexto = texto.y + texto.height / 2;
+      // O meio da caneca (sem o vapor) bate com o meio do bloco de texto...
+      expect(Math.abs(meioCaneca - meioTexto), `${w}x${h}`).toBeLessThan(24);
+      // ...o pires aparece inteiro na primeira tela...
+      expect(hero.y + caixa.base, `${w}x${h}`).toBeLessThanOrEqual(h);
+      // ...e a asa termina na borda direita do conteúdo, sem passar dela.
+      const direita = hero.x + caixa.direita;
+      expect(direita, `${w}x${h}`).toBeLessThanOrEqual(lugar.x + lugar.width + 2);
+      expect(direita, `${w}x${h}`).toBeGreaterThan(lugar.x + lugar.width - 30);
+    }
+  });
+
   test("o cursor deixa rastro e o clique abre uma onda no vapor", async ({ page }) => {
     await page.goto("/");
     await expect.poll(() => page.evaluate(() => window.asciiHero.boca.rx)).toBeGreaterThan(1);
