@@ -372,7 +372,7 @@
 
   // ---------- Vapor ----------
   function maxParticulas() {
-    return estreito ? 210 : 380;
+    return estreito ? 340 : 620;
   }
 
   // Sorteio do vapor. Com "reduzir movimento" usa uma semente fixa, para o
@@ -502,7 +502,7 @@
   }
 
   // ---------- Desenho ----------
-  const TAMANHOS = [1, 1.35, 1.75, 2.2]; // em fontes: a gota cresce ao subir
+  const TAMANHOS = [1.05, 1.45, 1.9, 2.4]; // em fontes: a gota cresce ao subir
   let particulasNaTela = 0;
   function desenharParticulas(tinta, alfaVapor) {
     ctx.fillStyle = tinta;
@@ -518,7 +518,7 @@
         const l = Math.floor(p.y / celH);
         if (c < 0 || c >= colunas || l < 0 || l >= linhas || ocupado[l * colunas + c]) continue;
         const peso = Math.min(1, idade * 5) * p.vida;
-        const a = alfaVapor * 1.7 * peso * calma[l * colunas + c];
+        const a = alfaVapor * 2.1 * peso * calma[l * colunas + c];
         if (a < 0.03) continue;
         ctx.globalAlpha = Math.min(1, a);
         particulasNaTela++;
@@ -569,9 +569,9 @@
         // Borda da nuvem com limiar sorteado por célula (sem fileiras retas
         // de pontos) e transparência pela densidade (sem degrau na borda).
         const d = densidade[i] * calma[i];
-        if (d < 0.12 + 0.12 * RUIDO[i % RUIDO.length]) continue;
+        if (d < 0.09 + 0.1 * RUIDO[i % RUIDO.length]) continue;
         const forca = Math.min(1, (d - 0.04) / 0.6);
-        ctx.globalAlpha = alfaVapor * (0.1 + 0.3 * forca); // névoa fraca: o desenho vem das partículas
+        ctx.globalAlpha = alfaVapor * (0.14 + 0.4 * forca); // névoa fraca: o desenho vem das partículas
         ctx.fillStyle = tinta;
         ctx.fillText(caractere(RAMPA_VAPOR, forca * 0.999), c * celW, l * celH);
       }
