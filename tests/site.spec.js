@@ -587,26 +587,63 @@ test.describe("página 404", () => {
 
 test.describe("easter eggs", () => {
   const figura = (page) => page.evaluate(() => window.asciiHero.figura);
-  const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+
+  // Um ponto no corpo da caneca (abaixo da boca), em coordenadas da janela.
+  async function pontoNaCaneca(page) {
+    await expect.poll(() => page.evaluate(() => window.asciiHero.boca.rx)).toBeGreaterThan(1);
+    // No celular os botões entram deslizando por cima da caneca: espera o fim.
+    await page.waitForTimeout(1500);
+    return page.evaluate(() => {
+      const r = document.getElementById("inicio").getBoundingClientRect();
+      const b = window.asciiHero.boca;
+      return { x: r.left + b.x, y: r.top + b.y + b.rx * 0.8 };
+    });
+  }
+
+  async function segurar(page, { x, y }, ms) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.waitForTimeout(ms);
+    await page.mouse.up();
+  }
 
   test("recado no console com a dica", async ({ page }) => {
     const mensagens = [];
     page.on("console", (m) => mensagens.push(m.text()));
     await page.reload();
-    await expect.poll(() => mensagens.join(" ")).toContain("↑ ↑ ↓ ↓ ← → ← → B A");
+    await expect.poll(() => mensagens.join(" ")).toContain("segure a caneca");
   });
 
-  test("código Konami troca a caneca pelo celular e volta", async ({ page }) => {
+  test("segurar a caneca troca pelo celular, e segurar o celular volta", async ({ page }) => {
     await expect.poll(() => figura(page)).toBe("caneca");
-    for (const tecla of KONAMI) await page.keyboard.press(tecla);
+    const ponto = await pontoNaCaneca(page);
+    await segurar(page, ponto, 1000);
     expect(await figura(page)).toBe("celular");
-    for (const tecla of KONAMI) await page.keyboard.press(tecla);
+    await segurar(page, ponto, 1000);
     expect(await figura(page)).toBe("caneca");
   });
 
-  test("Konami digitado no formulário não conta", async ({ page }) => {
-    await page.locator("#contato textarea").focus();
-    for (const tecla of KONAMI) await page.keyboard.press(tecla);
+  test("também vale com reduzir movimento", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await segurar(page, await pontoNaCaneca(page), 1000);
+    expect(await figura(page)).toBe("celular");
+  });
+
+  test("clique rápido ou segurar fora da caneca não trocam", async ({ page }) => {
+    const ponto = await pontoNaCaneca(page);
+    await segurar(page, ponto, 120);
+    expect(await figura(page)).toBe("caneca");
+    // Canto de baixo à esquerda do topo: longe do texto e da caneca.
+    const caixa = await page.locator("#inicio").boundingBox();
+    await segurar(page, { x: caixa.x + 4, y: caixa.y + Math.min(caixa.height, 700) - 4 }, 1000);
+    expect(await figura(page)).toBe("caneca");
+  });
+
+  test("o código Konami não faz mais nada", async ({ page }) => {
+    for (const tecla of ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]) {
+      await page.keyboard.press(tecla);
+    }
     expect(await figura(page)).toBe("caneca");
   });
 

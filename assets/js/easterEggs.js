@@ -1,6 +1,7 @@
 // Segredos do site. Nenhum atrapalha quem só quer ler:
 // - um recado em ASCII no console, com uma dica;
-// - código Konami (↑ ↑ ↓ ↓ ← → ← → B A): a caneca do topo vira um celular;
+// - segurar a caneca do topo (dedo ou mouse): ela vira um celular, e segurar
+//   o celular a traz de volta;
 // - cinco cliques seguidos no logo: a caneca tomba e derrama o café;
 // - o verso do crachá do Sobre (clique nele);
 // - o código de barras do rodapé, que se lê com qualquer leitor.
@@ -16,30 +17,20 @@
   ].join("\n");
   const pt = (document.documentElement.lang || "pt").startsWith("pt");
   const recado = pt
-    ? "Oi! Já que você abriu o console: o código está no GitHub e eu adoraria conversar.\nDica: ↑ ↑ ↓ ↓ ← → ← → B A"
-    : "Hi! Since you opened the console: the code is on GitHub and I'd love to chat.\nHint: ↑ ↑ ↓ ↓ ← → ← → B A";
+    ? "Oi! Já que você abriu o console: o código está no GitHub e eu adoraria conversar.\nDica: segure a caneca lá no topo."
+    : "Hi! Since you opened the console: the code is on GitHub and I'd love to chat.\nHint: press and hold the mug up top.";
   console.log(`%c${caneca}`, "color:#ff4f5e;font-family:monospace;line-height:1.1");
   console.log(`%c${recado}`, "color:#e4e4df;font-family:monospace");
   console.log("%chttps://github.com/pedrinholeda", "color:#ff4f5e;font-family:monospace");
 
   const hero = () => window.asciiHero;
 
-  // ---------- Código Konami ----------
-  const KONAMI = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"];
-  let progresso = 0;
-  document.addEventListener("keydown", (e) => {
-    // Não interfere em quem está digitando no formulário.
-    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
-    const tecla = (e.key || "").toLowerCase();
-    if (tecla === KONAMI[progresso]) {
-      progresso += 1;
-    } else {
-      progresso = tecla === KONAMI[0] ? 1 : 0;
-    }
-    if (progresso < KONAMI.length) return;
-    progresso = 0;
+  // ---------- Segurar a caneca ----------
+  // O topo avisa quando a figura é segurada (asciiHero.js). Caneca vira
+  // celular e vice-versa; a caneca derramada volta a ser uma caneca cheia.
+  document.addEventListener("caneca-segurada", () => {
     if (!hero()) return;
-    hero().usar(hero().figura === "celular" ? "caneca" : "celular");
+    hero().usar(hero().figura === "caneca" ? "celular" : "caneca");
   });
 
   // ---------- Cinco cliques no logo ----------

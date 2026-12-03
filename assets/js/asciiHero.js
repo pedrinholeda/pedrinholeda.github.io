@@ -891,6 +891,72 @@
     },
     { passive: true }
   );
+  // ---------- Segurar a figura ----------
+  // Tocar ou clicar e segurar a caneca (ou o celular) por um instante avisa os
+  // easter eggs com o evento "caneca-segurada" no topo. Vale com dedo e mouse,
+  // e também com "reduzir movimento": trocar de figura não é animação.
+  const SEGURAR_MS = 650;
+  let segurando = null; // { x, y, id, timer }
+
+  function naFigura(x, y) {
+    const c = Math.floor(x / celW);
+    const l = Math.floor(y / celH);
+    // Uma célula de folga em volta: o dedo é maior que a letra.
+    for (let dl = -1; dl <= 1; dl++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        const cc = c + dc;
+        const ll = l + dl;
+        if (cc >= 0 && ll >= 0 && cc < colunas && ll < linhas && ocupado[ll * colunas + cc]) return true;
+      }
+    }
+    return false;
+  }
+
+  function largarFigura() {
+    if (!segurando) return;
+    clearTimeout(segurando.timer);
+    segurando = null;
+  }
+
+  function figuraSegurada() {
+    largarFigura();
+    ponteiro.soprando = false;
+    hero.dispatchEvent(new CustomEvent("caneca-segurada", { bubbles: true }));
+    navigator.vibrate?.(30);
+  }
+
+  window.addEventListener(
+    "pointerdown",
+    (e) => {
+      largarFigura();
+      if (e.button > 0 || !interativo(e.target)) return;
+      const p = posicao(e);
+      if (!p.dentro || !naFigura(p.x, p.y)) return;
+      segurando = { x: p.x, y: p.y, id: e.pointerId, timer: setTimeout(figuraSegurada, SEGURAR_MS) };
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!segurando || e.pointerId !== segurando.id) return;
+      const p = posicao(e);
+      // Arrastou: é rolagem ou rastro, não um "segurar".
+      if (Math.hypot(p.x - segurando.x, p.y - segurando.y) > 12) largarFigura();
+    },
+    { passive: true }
+  );
+  window.addEventListener("pointerup", largarFigura, { passive: true });
+  window.addEventListener("pointercancel", largarFigura, { passive: true });
+  // No celular, segurar abriria o menu de contexto: em cima da figura, o
+  // próprio menu vira o sinal de que a pessoa segurou.
+  hero.addEventListener("contextmenu", (e) => {
+    const p = posicao(e);
+    if (!naFigura(p.x, p.y)) return;
+    e.preventDefault();
+    if (segurando) figuraSegurada();
+  });
+
   const pararSopro = () => (ponteiro.soprando = false);
   window.addEventListener("pointerup", pararSopro, { passive: true });
   window.addEventListener("pointercancel", pararSopro, { passive: true });
