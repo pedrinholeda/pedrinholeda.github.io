@@ -875,7 +875,9 @@ button:active {
   --cordao: 130px;
   position: relative;
   width: 100%;
-  height: calc(var(--cordao) + 400px);
+  /* A altura vem do próprio cartão: o cordão em cima e uma folga embaixo
+     para o balanço. Altura fixa deixava o cartão vazar sobre o título. */
+  padding: var(--cordao) 0 2.5rem;
 }
 
 .cracha-cordao {
@@ -895,9 +897,9 @@ button:active {
 }
 
 .cracha {
-  position: absolute;
-  top: var(--cordao);
-  left: calc(50% - 130px);
+  position: relative;
+  display: block;
+  margin: 0 auto;
   width: 260px;
   padding: 0;
   border: 0;
@@ -1057,11 +1059,9 @@ button:active {
 @media (max-width: 768px) {
   .cracha-area {
     --cordao: 80px;
-    height: calc(var(--cordao) + 350px);
   }
 
   .cracha {
-    left: calc(50% - 110px);
     width: 220px;
   }
 
