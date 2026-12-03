@@ -753,6 +753,42 @@ test("todos os títulos de seção seguem o mesmo estilo", async ({ page }) => {
   await expect(page.locator("#sobre .sobre-saudacao")).toHaveText(/Olá, me chamo Pedro/);
 });
 
+test("botões e campos usam as fontes do site, nunca a do navegador", async ({ page }) => {
+  // <button> e <input> não herdam a fonte por padrão e caem em Arial.
+  const fontes = await page.evaluate(() =>
+    [...document.querySelectorAll("button, input:not([type=checkbox]):not([type=hidden]), textarea, select")].map(
+      (e) => `${e.id || e.className || e.name || e.tagName}: ${getComputedStyle(e).fontFamily}`
+    )
+  );
+  const doSite = /Satoshi|ClashGrotesk|JetBrains Mono/;
+  expect(fontes.filter((f) => !doSite.test(f))).toEqual([]);
+});
+
+test("topo, seções e rodapé começam no mesmo eixo à esquerda", async ({ page, isMobile }) => {
+  test.skip(isMobile, "no celular tudo já encosta na mesma margem");
+  for (const largura of [1366, 1920]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    const bordas = await page.evaluate(() => {
+      // offsetLeft ignora transform: as animações de entrada (AOS) deslocam
+      // o que ainda não apareceu.
+      const esquerda = (seletor) => {
+        let x = 0;
+        for (let e = document.querySelector(seletor); e; e = e.offsetParent) x += e.offsetLeft;
+        return Math.round(x);
+      };
+      const r = { topo: esquerda("#welcome"), rodape: esquerda(".footer > *") };
+      for (const id of ["sobre", "skills", "experiencia", "apps", "contato"]) {
+        r[`${id} (título)`] = esquerda(`section#${id} h2`);
+        r[`${id} (ficha)`] = esquerda(`section#${id} .ficha-secao`);
+      }
+      return r;
+    });
+    const base = bordas.topo;
+    const fora = Object.entries(bordas).filter(([, x]) => Math.abs(x - base) > 2);
+    expect(fora, `em ${largura}px, eixo em ${base}px`).toEqual([]);
+  }
+});
+
 test("cada seção tem um título só, sem letreiro repetido", async ({ page }) => {
   await expect(page.locator("#headline-scroll, .headline-scroll")).toHaveCount(0);
   for (const id of ["sobre", "skills", "experiencia", "apps", "contato"]) {
