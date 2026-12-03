@@ -369,7 +369,7 @@ document.addEventListener("DOMContentLoaded", function () {
     updateTexts();
   }
 
-  // Expõe i18n para form.js e typed.js
+  // Expõe i18n para contactForm.js e typing.js
   window.getI18n = function () {
     return {
       t: (key) => translations[currentLang]?.[key] ?? translations.pt?.[key] ?? key,
