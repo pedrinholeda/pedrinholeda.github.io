@@ -326,6 +326,17 @@ test.describe("crachá no Sobre", () => {
     await expect(page.locator(".cracha-verso .cracha-assinatura path")).toHaveCount(1);
   });
 
+  test("cabe na própria área e não cobre o título do Sobre", async ({ page, isMobile }) => {
+    await page.locator("#sobre").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const [cartao, area, titulo] = await Promise.all(
+      [".cracha", ".cracha-area", "#sobre-titulo"].map((s) => page.locator(s).boundingBox())
+    );
+    expect(cartao.y + cartao.height).toBeLessThanOrEqual(area.y + area.height);
+    // No celular o crachá vem antes do texto: tem que terminar antes do título.
+    if (isMobile) expect(cartao.y + cartao.height).toBeLessThanOrEqual(titulo.y);
+  });
+
   test("inclina em 3D enquanto é puxado", async ({ page }) => {
     await page.goto("/");
     const cracha = page.locator(".cracha");
@@ -595,7 +606,7 @@ test.describe("tema claro e escuro", () => {
 });
 
 test.describe("pontilhados", () => {
-  test("cartões do Sobre e matriz da Stack com dados por trás", async ({ page }) => {
+  test("cartões do Sobre com dados por trás", async ({ page }) => {
     await page.goto("/");
     const cartoes = page.locator(".sobre-destaques li");
     await expect(cartoes).toHaveCount(2);
@@ -603,17 +614,17 @@ test.describe("pontilhados", () => {
     await expect(cartoes.nth(1).locator(".pontos i")).toHaveCount(45);
     // Os pontos são decoração: o número e o texto continuam sendo o conteúdo.
     await expect(cartoes.locator(".pontos").first()).toHaveAttribute("aria-hidden", "true");
-    const matriz = page.locator(".matriz-uso");
-    await expect(matriz).toHaveAttribute("role", "img");
-    await expect(matriz).toHaveAttribute("aria-label", /React Native de 2019 a 2026/);
-    await expect(matriz.locator(".matriz-linha:not(.matriz-anos)")).toHaveCount(4);
   });
+});
 
-  test("traduz a descrição da matriz", async ({ page }) => {
-    await page.goto("/");
-    await ajuste(page, "#lang-toggle");
-    await expect(page.locator(".matriz-uso")).toHaveAttribute("aria-label", /React Native from 2019 to 2026/);
-  });
+test("Stack com os cartões completos e sem matriz para atualizar todo ano", async ({ page }) => {
+  await expect(page.locator(".matriz-uso")).toHaveCount(0);
+  const cartoes = page.locator("#skills .box-skills");
+  await expect(cartoes).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    await expect(cartoes.nth(i).locator("i.bi")).toHaveCount(1);
+    expect(await cartoes.nth(i).locator(".skills-techs span").count()).toBeGreaterThan(0);
+  }
 });
 
 test.describe("cabeçalho em vidro", () => {
@@ -720,28 +731,26 @@ test.describe("rodapé enxuto", () => {
   }
 });
 
-test.describe("Stack", () => {
-  test("a matriz vem primeiro e os cartões ficam curtos", async ({ page, isMobile }) => {
-    const matriz = page.locator("#skills .matriz-uso");
-    const cartoes = page.locator("#skills .box-skills");
-    const antes = await page.evaluate(() => {
-      const m = document.querySelector("#skills .matriz-uso");
-      const c = document.querySelector("#skills .conteudo-skills");
-      return Boolean(m.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-    expect(antes).toBe(true);
-    await expect(cartoes).toHaveCount(4);
-    // Nada de etiquetas repetindo as linhas da matriz, nem ícone decorativo.
-    await expect(page.locator("#skills .skills-techs, #skills .box-skills i")).toHaveCount(0);
-    for (const texto of await cartoes.locator("p").allTextContents()) {
-      expect(texto.trim().length).toBeLessThanOrEqual(80);
-    }
-    if (!isMobile) {
-      await matriz.scrollIntoViewIfNeeded();
-      const m = await matriz.boundingBox();
-      const c = await cartoes.first().boundingBox();
-      expect(m.width).toBeGreaterThan(c.width * 2);
-      expect(c.height).toBeLessThan(220);
-    }
+test("no celular baixo, os ajustes do menu não encostam nos links", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "o menu sanduíche só aparece no celular");
+  // Tela baixa como a do iPhone com as barras do navegador à vista.
+  await page.setViewportSize({ width: 390, height: 560 });
+  await page.clock.setFixedTime(new Date("2026-12-10T12:00:00"));
+  await page.goto("/");
+  await page.locator("#menuToggleLabel").click();
+  await page.waitForTimeout(700);
+  const caixas = await page.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const ajustes = [...document.querySelectorAll(".ajustes > *:not([hidden])")].map(r);
+    const links = [...document.querySelectorAll(".nav-menu a")].map(r);
+    return { ajustes, links, altura: innerHeight };
   });
+  const topoAjustes = Math.min(...caixas.ajustes.map((c) => c.top));
+  const fimLinks = Math.max(...caixas.links.map((c) => c.bottom));
+  expect(fimLinks).toBeLessThan(topoAjustes - 8);
+  expect(Math.min(...caixas.links.map((c) => c.top))).toBeGreaterThan(56);
+  expect(Math.max(...caixas.ajustes.map((c) => c.bottom))).toBeLessThanOrEqual(caixas.altura);
+  // Os botões não se encostam.
+  const ordenados = caixas.ajustes.sort((a, b) => a.left - b.left);
+  for (let i = 1; i < ordenados.length; i++) expect(ordenados[i].left).toBeGreaterThanOrEqual(ordenados[i - 1].right + 6);
 });

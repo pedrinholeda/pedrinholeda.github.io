@@ -113,24 +113,21 @@ document.addEventListener("DOMContentLoaded", function () {
       stat_years: "anos de experiência",
       stat_downloads: "downloads nos apps em que trabalhei",
       stat_downloads_key: "1 ponto = 1 milhão",
-      stack_matrix:
-        "Uso por ano, tirado da experiência: React Native de 2019 a 2026; Swift de 2021 a 2026; Flutter de 2023 a 2026; JavaScript e TypeScript em 2019, 2020, 2021 e 2026.",
-      stack_matrix_caption: "Uso por ano. Ponto maior: duas empresas no mesmo ano.",
 
       // Skills (stack / competências técnicas)
       skills_subtitle: "Tecnologias e ferramentas que uso no dia a dia",
       hybrid_dev_title: "Multiplataforma",
       hybrid_dev_desc:
-        "React Native e Flutter: uma base de código para iOS e Android.",
+        "React Native e Flutter para apps em iOS e Android com uma base de código, tipagem forte e UI consistente.",
       native_ios_title: "iOS nativo",
       native_ios_desc:
-        "Swift e SwiftUI, perto do ecossistema Apple.",
+        "Swift e SwiftUI com foco em APIs da Apple, padrões de arquitetura e qualidade de código.",
       architecture_title: "Arquitetura",
       architecture_desc:
-        "MVVM, Clean Architecture e SOLID, para produtos que crescem.",
+        "Código organizado e escalável com padrões consolidados, pensado para times e produtos que crescem.",
       quality_title: "Qualidade",
       quality_desc:
-        "Jest, Testing Library, SonarQube e code review antes de cada entrega.",
+        "Testes automatizados, análise estática e code review para entregar com segurança e manter o app saudável.",
 
 
       // Apps em produção
@@ -270,24 +267,21 @@ document.addEventListener("DOMContentLoaded", function () {
       stat_years: "years of experience",
       stat_downloads: "downloads across the apps I worked on",
       stat_downloads_key: "1 dot = 1 million",
-      stack_matrix:
-        "Use by year, taken from my experience: React Native from 2019 to 2026; Swift from 2021 to 2026; Flutter from 2023 to 2026; JavaScript and TypeScript in 2019, 2020, 2021 and 2026.",
-      stack_matrix_caption: "Use by year. Bigger dot: two companies in the same year.",
 
       // Skills (tech stack)
       skills_subtitle: "Technologies and tools I use every day",
       hybrid_dev_title: "Cross-platform",
       hybrid_dev_desc:
-        "React Native and Flutter: one codebase for iOS and Android.",
+        "React Native and Flutter for iOS and Android apps from a single codebase, with strong typing and consistent UI.",
       native_ios_title: "Native iOS",
       native_ios_desc:
-        "Swift and SwiftUI, close to the Apple ecosystem.",
+        "Swift and SwiftUI focused on Apple APIs, architecture patterns and code quality.",
       architecture_title: "Architecture",
       architecture_desc:
-        "MVVM, Clean Architecture and SOLID, for products that grow.",
+        "Organized, scalable code built on proven patterns, designed for growing teams and products.",
       quality_title: "Quality",
       quality_desc:
-        "Jest, Testing Library, SonarQube and code review before each release.",
+        "Automated tests, static analysis and code review to ship safely and keep the app healthy.",
 
 
       // Production apps

@@ -523,6 +523,8 @@ body.no-scroll {
 
 .menu-aberto.active {
   height: 100vh;
+  /* No iPhone, 100vh conta a área sem as barras do navegador; dvh é a visível. */
+  height: 100dvh;
   opacity: 1;
 }
 
@@ -533,7 +535,7 @@ body.no-scroll {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(1.25rem, 5vh, 3rem);
+  gap: clamp(0.75rem, 4dvh, 3rem);
   transition: opacity 0.5s ease-in-out;
 }
 
@@ -542,7 +544,7 @@ body.no-scroll {
   text-decoration: none;
   color: var(--fg);
   font-family: var(--font-pequena);
-  font-size: 3rem;
+  font-size: clamp(1.6rem, 6dvh, 3rem);
   font-weight: bold;
   opacity: 0;
   transform: translateY(-20px);
@@ -585,6 +587,15 @@ body.no-scroll {
   .header.menu-ligado .ajustes > * {
     margin-right: 0;
   }
+
+  /* Os links ficam na área acima da fila de ajustes, sem encostar nela. */
+  .header.menu-ligado .nav-menu {
+    padding: 4.5rem 0 calc(max(2.5rem, env(safe-area-inset-bottom)) + 3.5rem);
+  }
+
+  .header.menu-ligado .ajustes .botao-redondo:not([aria-pressed="true"]) {
+    background: var(--bg);
+  }
 }
 
 /* Botão de troca de idioma */
@@ -603,6 +614,7 @@ body.no-scroll {
 
 /* Glassmorphism para cards e menus */
 .menu-aberto,
+.box-skills,
 .formulario-contato {
   background: var(--superficie);
   backdrop-filter: blur(8px);
@@ -613,7 +625,8 @@ body.no-scroll {
 
 /* Transições suaves */
 button,
-a {
+a,
+.box-skills {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -864,7 +877,9 @@ button:active {
   --cordao: 130px;
   position: relative;
   width: 100%;
-  height: calc(var(--cordao) + 400px);
+  /* A altura vem do próprio cartão: o cordão em cima e uma folga embaixo
+     para o balanço. Altura fixa deixava o cartão vazar sobre o título. */
+  padding: var(--cordao) 0 2.5rem;
 }
 
 .cracha-cordao {
@@ -884,9 +899,9 @@ button:active {
 }
 
 .cracha {
-  position: absolute;
-  top: var(--cordao);
-  left: calc(50% - 130px);
+  position: relative;
+  display: block;
+  margin: 0 auto;
   width: 260px;
   padding: 0;
   border: 0;
@@ -1046,11 +1061,9 @@ button:active {
 @media (max-width: 768px) {
   .cracha-area {
     --cordao: 80px;
-    height: calc(var(--cordao) + 350px);
   }
 
   .cracha {
-    left: calc(50% - 110px);
     width: 220px;
   }
 
@@ -1087,38 +1100,94 @@ button:active {
 
 .conteudo-skills {
   display: grid;
-  gap: 1rem;
+  gap: 1.5rem;
   width: 100%;
-  max-width: 1000px;
-  list-style: none;
+  max-width: 1200px;
 }
 
-/* Cartões curtos: o nome da frente e uma linha. O detalhe está na matriz. */
 .box-skills {
   background: var(--superficie);
   border: 1px solid var(--linha);
-  border-radius: 14px;
+  border-radius: 20px;
   color: var(--fg);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 1.25rem 1.25rem 1.4rem;
+  justify-content: flex-start;
+  min-height: 350px;
+  padding: 2rem;
+  gap: 1.5rem;
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.1);
   position: relative;
+  overflow: hidden;
+}
+
+.box-skills::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--linha-suave),
+    transparent
+  );
+  transition: left 0.5s ease;
+}
+
+.box-skills:hover::before {
+  left: 100%;
+}
+
+.box-skills i {
+  font-size: clamp(3rem, 5vw + 1rem, 4rem);
+  color: var(--fg);
+  position: relative;
+  z-index: 1;
+}
+
+.box-skills {
   container-type: inline-size;
 }
 
 /* O tamanho segue a largura do card (cqi), para que palavras longas como
    "Multiplataforma" caibam inteiras numa linha. */
 .box-skills h3 {
-  font-size: clamp(1.1rem, 10cqi, 1.4rem);
+  font-size: clamp(1.25rem, 12cqi, 2rem);
   overflow-wrap: normal;
   color: var(--fg);
+  position: relative;
+  z-index: 1;
 }
 
 .box-skills p {
+  flex: 1;
   color: var(--color-gray2);
-  font-size: 0.95rem;
-  line-height: 1.5;
+  font-size: clamp(1rem, 1.2vw + 0.8rem, 1.2rem);
+  font-weight: 500;
+  line-height: 1.6;
+  position: relative;
+  z-index: 1;
+}
+
+.skills-techs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.skills-techs span {
+  font-size: 0.75rem;
+  padding: 0.35rem 0.7rem;
+  background: rgba(255, 79, 94, 0.15);
+  color: var(--destaque-texto);
+  border-radius: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 @media (min-width: 600px) {
@@ -2144,6 +2213,12 @@ button:active {
     gap: 1rem;
   }
 
+  .box-skills {
+    min-height: 300px;
+    padding: 1.5rem;
+    gap: 1rem;
+  }
+
   /* Contato */
   .contato {
     padding: 3rem 1rem 2rem 1rem;
@@ -2203,6 +2278,19 @@ button:active {
     padding: 2rem 0.8rem;
   }
 
+  .box-skills {
+    padding: 1.5rem;
+    min-height: 280px;
+  }
+
+  .box-skills h3 {
+    font-size: 1.3rem;
+  }
+
+  .box-skills p {
+    font-size: 1rem;
+  }
+
   /* Contato */
   .contato {
     padding: 2rem 0.8rem 2rem 0.8rem;
@@ -2238,7 +2326,7 @@ button:active {
 
   /* Menu mobile */
   .nav-menu a {
-    font-size: 2rem;
+    font-size: clamp(1.5rem, 5.5dvh, 2rem);
   }
 
 }
@@ -2355,8 +2443,7 @@ button:active {
   min-width: 0;
 }
 
-.pontos i,
-.matriz-grade i {
+.pontos i {
   display: block;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -2384,91 +2471,7 @@ button:active {
   max-width: none;
 }
 
-/* Matriz de uso por ano na Stack */
-.matriz-uso {
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: clamp(1rem, 3vw, 2.25rem);
-  border: 1px solid var(--linha);
-  border-radius: 16px;
-  font-family: var(--font-mono);
-  color: var(--color-gray2);
-}
-
-.matriz-grade {
-  display: grid;
-  gap: 0.55rem;
-  overflow-x: auto;
-}
-
-.matriz-linha {
-  display: grid;
-  grid-template-columns: 11rem repeat(8, minmax(18px, 1fr));
-  align-items: center;
-  justify-items: center;
-  min-height: 2.25rem;
-  font-size: 1rem;
-}
-
-.matriz-linha span {
-  justify-self: start;
-  color: var(--fg);
-  white-space: nowrap;
-}
-
-.matriz-anos b {
-  font-weight: 400;
-  font-size: 0.8rem;
-}
-
-.matriz-anos b:last-child {
-  color: var(--destaque-texto);
-}
-
-.matriz-grade i {
-  width: 6px;
-  background: var(--linha-forte);
-}
-
-.matriz-grade .uso-1 {
-  width: 13px;
-  background: var(--fg);
-}
-
-.matriz-grade .uso-2 {
-  width: 22px;
-  background: var(--fg);
-}
-
-.matriz-grade .matriz-linha i:last-child:not(.uso-0) {
-  background: var(--color-destaque);
-}
-
-.matriz-uso .matriz-legenda {
-  margin-top: 1.25rem;
-  font-size: 0.75rem;
-}
-
 @media (max-width: 480px) {
-  .matriz-uso {
-    padding: 1rem;
-  }
-
-  .matriz-linha {
-    grid-template-columns: 6.5rem repeat(8, minmax(14px, 1fr));
-    min-height: 1.5rem;
-    font-size: 0.75rem;
-  }
-
-  .matriz-grade .uso-1 {
-    width: 9px;
-  }
-
-  .matriz-grade .uso-2 {
-    width: 14px;
-  }
-
   .pontos-milhoes {
     grid-template-columns: repeat(15, minmax(0, 4px));
     gap: 1px !important;
