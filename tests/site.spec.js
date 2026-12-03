@@ -773,3 +773,18 @@ test("enquanto envia, o botão mostra só o carregando", async ({ page }) => {
   await expect(carregando).toBeHidden();
   await expect(page.locator("#submitBtn .btn-text")).toBeVisible();
 });
+
+test("enviar o formulário de novo troca o aviso em vez de empilhar outro", async ({ page }) => {
+  // Nome de uma letra passa pelo "required" do navegador, mas não pela
+  // validação do site, que mostra um aviso; o segundo envio, antes de o
+  // primeiro sumir, deve trocar o aviso, não somar.
+  await page.locator("#contactForm [name=nome]").fill("A");
+  await page.locator("#contactForm [type=email]").fill("pessoa@exemplo.com");
+  await page.locator("#contactForm textarea").fill("Oi");
+  const enviar = page.locator("#submitBtn");
+  await enviar.click();
+  await expect(page.locator(".form-feedback")).toHaveCount(1);
+  await enviar.click();
+  // Conta na hora: o aviso some sozinho em 5 s e esconderia o empilhamento.
+  expect(await page.locator(".form-feedback").count()).toBe(1);
+});
