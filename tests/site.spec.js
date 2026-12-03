@@ -250,6 +250,20 @@ test.describe("caneca ASCII no topo", () => {
     }
   });
 
+  test("no celular, a caneca fica abaixo dos botões, sem passar por trás deles", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "no desktop a caneca tem a coluna dela");
+    for (const altura of [915, 740, 640]) {
+      await page.setViewportSize({ width: 412, height: altura });
+      await page.goto("/");
+      await expect.poll(() => page.evaluate(() => window.asciiHero.boca.rx)).toBeGreaterThan(1);
+      await page.waitForTimeout(300); // o canvas remede depois do resize
+      const botoes = await page.locator(".conteudo-inicio .cta-group").boundingBox();
+      const boca = await page.evaluate(() => window.asciiHero.boca);
+      // A borda de trás da boca é o ponto mais alto da caneca.
+      expect(boca.y - boca.ry * 1.3, `altura ${altura}`).toBeGreaterThan(botoes.y + botoes.height);
+    }
+  });
+
   test("o cursor deixa rastro e o clique abre uma onda no vapor", async ({ page }) => {
     await page.goto("/");
     await expect.poll(() => page.evaluate(() => window.asciiHero.boca.rx)).toBeGreaterThan(1);
