@@ -276,9 +276,12 @@ body.no-scroll {
 }
 
 /* Voltar ao topo como estilingue (assets/js/backToTop.js) */
+/* Longe da borda de baixo: puxar para baixo é o gesto do estilingue, e o
+   puxão não sai da tela. Com 20px sobravam ~14px de elástico, abaixo do
+   mínimo para lançar. */
 #backToTop {
-  bottom: max(20px, env(safe-area-inset-bottom));
-  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  right: max(32px, env(safe-area-inset-right));
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
   touch-action: none;
 }
@@ -2056,8 +2059,9 @@ button:active {
 /* Enxuto: o "agora" (hora e palpite) e a assinatura com o código de barras. */
 .footer {
   width: 100%;
-  /* Embaixo, espaço para o botão de voltar ao topo não cobrir a assinatura. */
-  padding: 3rem 1rem 6rem;
+  /* Embaixo, espaço para o botão de voltar ao topo (96px acima da borda, ver
+     #backToTop) não cobrir a assinatura, que fica à direita. */
+  padding: 3rem 1rem 10.5rem;
   color: var(--fg);
   display: flex;
   flex-wrap: wrap;
@@ -2123,6 +2127,8 @@ button:active {
   .footer {
     flex-direction: column;
     align-items: flex-start;
+    /* A assinatura vai para a esquerda: o botão fica ao lado, sem cobrir. */
+    padding-bottom: 6rem;
   }
 
   .rodape-assinatura {

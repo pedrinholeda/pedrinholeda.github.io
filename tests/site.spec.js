@@ -690,6 +690,33 @@ test.describe("voltar ao topo (estilingue)", () => {
     expect(y0).toBeGreaterThan(1000);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
+
+  test("tem espaço embaixo para puxar o elástico para baixo", async ({ page }) => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(botao(page)).toHaveClass(/visivel/);
+    await botao(page).evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished))); // fim da entrada
+    const c = await botao(page).boundingBox();
+    const meio = { x: c.x + c.width / 2, y: c.y + c.height / 2 };
+    const tela = page.viewportSize();
+    // O puxão para quando o botão encosta na borda (raio + 6px de folga).
+    const sobra = tela.height - (c.width / 2 + 6) - meio.y;
+    expect(sobra, "px de elástico puxando para baixo").toBeGreaterThanOrEqual(85);
+    expect(tela.width - (c.x + c.width), "px até a borda direita").toBeGreaterThanOrEqual(30);
+    // No fim da página, mais alto, ele não cobre o rodapé.
+    for (const sel of [".rodape-assinatura", ".rodape-agora"]) {
+      const r = await page.locator(sel).boundingBox();
+      const cruza = r.x < c.x + c.width && c.x < r.x + r.width && r.y < c.y + c.height && c.y < r.y + r.height;
+      expect(cruza, `botão em cima de ${sel}`).toBe(false);
+    }
+
+    // Puxar reto para baixo, como num estilingue, lança a página para o topo.
+    await page.mouse.move(meio.x, meio.y);
+    await page.mouse.down();
+    await page.mouse.move(meio.x, meio.y + 90, { steps: 8 });
+    await expect(page.locator("svg.estilingue")).toHaveClass(/ativo/);
+    await page.mouse.up();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  });
 });
 
 test.describe("página 404", () => {
