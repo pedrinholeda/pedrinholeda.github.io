@@ -103,7 +103,7 @@
   }
 
   // Cada cena devolve [distância, material]. Materiais: 1 louça, 2 café,
-  // 3 pires, 4 tela do celular, 5 poça.
+  // 3 pires, 4 tela do celular, 5 poça, 6 corpo do celular.
   const R_CORPO = 0.62;
   const R_DENTRO = 0.55;
   const Y_CAFE = 1.17;
@@ -140,6 +140,23 @@
     return Math.min(prato, aba);
   }
 
+  // Celular em pé, sem pires, deitado um pouco para trás e virado de leve:
+  // a tela fica quase de frente para a câmera e a lateral mostra a espessura.
+  const CEL_GIRO = -0.24;
+  const CEL_DEITA = 0.34;
+  const CEL_LARG = 0.42;
+  const CEL_ALT = 0.86;
+  const CEL_MEIO = CEL_ALT + 0.02;
+  const TELA_LARG = CEL_LARG - 0.045;
+  const TELA_ALT = CEL_ALT - 0.045;
+  function noCelular(x, y, z) {
+    const gx = Math.cos(CEL_GIRO) * x - Math.sin(CEL_GIRO) * z;
+    const gz = Math.sin(CEL_GIRO) * x + Math.cos(CEL_GIRO) * z;
+    const ly = y * Math.cos(CEL_DEITA) + gz * Math.sin(CEL_DEITA);
+    const lz = -y * Math.sin(CEL_DEITA) + gz * Math.cos(CEL_DEITA);
+    return [gx, ly, lz];
+  }
+
   const cenas = {
     caneca(x, y, z) {
       const [d, mat] = canecaEm(x, y, z);
@@ -147,15 +164,11 @@
       return p < d ? [p, 3] : [d, mat];
     },
     celular(x, y, z) {
-      const a = -0.38;
-      const lx = Math.cos(a) * x - Math.sin(a) * z;
-      const lz = Math.sin(a) * x + Math.cos(a) * z;
-      const corpo = caixa(lx, y - 0.86, lz, 0.44, 0.84, 0.05, 0.1);
-      const p = piresEm(x, y, z);
-      if (p < corpo) return [p, 3];
-      // A frente (z negativo, virada para a câmera) é tela
-      const tela = lz < -0.035 && Math.abs(lx) < 0.38 && Math.abs(y - 0.86) < 0.77;
-      return [corpo, tela ? 4 : 1];
+      const [lx, ly, lz] = noCelular(x, y, z);
+      const corpo = caixa(lx, ly - CEL_MEIO, lz, CEL_LARG, CEL_ALT, 0.045, 0.11);
+      // A frente (virada para a câmera) é tela; o resto, alumínio escuro.
+      const tela = lz < -0.03 && Math.abs(lx) < TELA_LARG && Math.abs(ly - CEL_MEIO) < TELA_ALT;
+      return [corpo, tela ? 4 : 6];
     },
     derramada(x, y, z, t) {
       // Caneca deitada, boca para a esquerda e um pouco para a frente
@@ -612,6 +625,52 @@
     return rampa[i];
   }
 
+  // ---------- Tela do celular ----------
+  // u vai de -1 (esquerda) a 1 (direita); v de 0 (topo) a 1 (base). Ilha no
+  // topo, hora, grade de apps (dois na cor de destaque), dock e barra de início.
+  const HORA = "9:41";
+  function pixelDaTela(k, destaque) {
+    const [lx, ly] = noCelular(k.x, k.y, k.z);
+    const u = lx / TELA_LARG;
+    const v = (CEL_MEIO + TELA_ALT - ly) / (2 * TELA_ALT);
+    const vazio = { b: -0.1 + 0.2 * (1 - v), ch: " ", alfa: 0, corFundo: null };
+    // Barra de status: ilha preta no meio, hora à esquerda
+    if (v < 0.075) {
+      if (Math.abs(u) < 0.3 && v > 0.018 && v < 0.062) return { b: -0.5, ch: " ", alfa: 0, corFundo: null };
+      // Hora e sinal numa linha só de células, uma letra por célula.
+      const linhaV = celH / (2 * TELA_ALT * escala * Math.cos(INCLINACAO - CEL_DEITA));
+      if (Math.abs(v - 0.04) > linhaV / 2) return vazio;
+      const porU = (TELA_LARG * escala * Math.cos(CEL_GIRO)) / celW; // células por unidade de u
+      const i = Math.round((u + 0.78) * porU - 0.5);
+      if (i >= 0 && i < HORA.length) return { b: vazio.b, ch: HORA[i], alfa: 0.95, corFundo: null, clara: true };
+      const j = Math.round((u - 0.5) * porU - 0.5);
+      if (j >= 0 && j < 3) return { b: vazio.b, ch: ".:|"[j], alfa: 0.85, corFundo: null, clara: true };
+      return vazio;
+    }
+    // Barra de início
+    if (v > 0.955 && v < 0.985) return Math.abs(u) < 0.34 ? { b: 0.9, ch: "-", alfa: 0.5, corFundo: null } : vazio;
+    const coluna = ((u + 1) / 2) * 4;
+    const gx = Math.floor(coluna);
+    const fx = coluna - gx;
+    const dentroX = fx > 0.16 && fx < 0.84;
+    // Dock: faixa clara com quatro apps
+    if (v > 0.8 && v < 0.94 && Math.abs(u) < 0.92) {
+      if (dentroX && v > 0.82 && v < 0.92) return { b: 0.8 + (gx % 2) * 0.1, ch: " ", alfa: 0, corFundo: null };
+      return { b: 0.3, ch: " ", alfa: 0, corFundo: null };
+    }
+    // Grade de apps: 4 colunas, 5 linhas
+    if (v > 0.12 && v < 0.7) {
+      const linha = ((v - 0.12) / 0.58) * 5;
+      const gy = Math.floor(linha);
+      const fy = linha - gy;
+      if (dentroX && fy > 0.14 && fy < 0.8) {
+        if ((gx === 0 && gy === 0) || (gx === 2 && gy === 3)) return { b: 0.85, ch: " ", alfa: 0, corFundo: destaque };
+        return { b: 0.5 + ((gx * 3 + gy * 5) % 4) * 0.13, ch: " ", alfa: 0, corFundo: null };
+      }
+    }
+    return vazio;
+  }
+
   function desenhar() {
     const { tinta, destaque, claro, tons, letra, letraClara } = cores();
     ctx.clearRect(0, 0, largura, altura);
@@ -684,6 +743,7 @@
       let ch = null;
       let cor = tinta;
       let alfa = 1;
+      let corFundo = null;
 
       const dentro = k.mat === 1 && k.y > Y_CAFE - 0.02 && k.n[0] * k.x + k.n[2] * k.z < 0;
       if (k.mat === 1 && k.n[1] > 0.6 && k.y > 1.22) {
@@ -724,14 +784,12 @@
         // Sem espuma: só o café escuro, sem letra.
         if (ch === " ") alfa = 0;
       } else if (k.mat === 4) {
-        // Tela do celular: grade de ícones
-        const fx = (k.x + 0.4) * 5.2;
-        const fy = (1.55 - k.y) * 4.6;
-        const gx = Math.floor(fx);
-        const gy = Math.floor(fy);
-        const icone = gy >= 1 && gy <= 5 && fx % 1 > 0.25 && fy % 1 > 0.25;
-        b = icone ? 0.45 + ((gx + gy) % 3) * 0.12 : 0.06;
-        if (gy === 0 && Math.abs(k.x) < 0.12) b = 0.75; // ilha
+        const p = pixelDaTela(k, destaque);
+        ({ b, ch, alfa, corFundo } = p);
+        if (p.clara) cor = letraClara; // hora e sinal, claros sobre a tela escura
+      } else if (k.mat === 6) {
+        // Alumínio escuro: só o brilho das bordas acende.
+        b = -0.35 + difusa * 0.45 + brilho * 1.2;
       } else if (k.mat === 5) {
         b = 0.22 + 0.12 * Math.sin(k.x * 14 + tc * 3);
       }
@@ -772,7 +830,7 @@
       const y = k.l * celH;
       if (alfaFundo > 0.01) {
         ctx.globalAlpha = alfaFundo;
-        ctx.fillStyle = tom(tons, bFundo);
+        ctx.fillStyle = corFundo || tom(tons, bFundo);
         // Meio pixel a mais de cada lado: sem frestas entre as células.
         ctx.fillRect(x - 0.25, y - 0.25, celW + 0.5, celH + 0.5);
       }
@@ -1058,6 +1116,17 @@
       }
       if (c1 < 0) return null;
       return { esquerda: c0 * celW, direita: (c1 + 1) * celW, topo: l0 * celH, base: (l1 + 1) * celH, escala, alvo: { ...alvo } };
+    },
+    // Do que a figura é feita: células por material e quantas são apps na
+    // cor de destaque (para os testes).
+    get materiais() {
+      const nomes = { 1: "louca", 2: "cafe", 3: "pires", 4: "tela", 5: "poca", 6: "corpo" };
+      const conta = { apps: 0 };
+      for (const k of celulas) {
+        conta[nomes[k.mat]] = (conta[nomes[k.mat]] || 0) + 1;
+        if (k.mat === 4 && pixelDaTela(k, "x").corFundo) conta.apps++;
+      }
+      return conta;
     },
   };
 })();
