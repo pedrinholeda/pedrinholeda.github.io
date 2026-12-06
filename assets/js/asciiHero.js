@@ -983,11 +983,18 @@
     ponteiro.soprando = false;
   });
 
+  // Nada é desenhado antes da fonte ASCII chegar (ou falhar): com a fonte
+  // reserva a caneca sairia diferente e seria redesenhada logo depois, um
+  // pulo à toa. Os avisos de tamanho e de visibilidade que chegam antes
+  // esperam por ela.
+  let pronto = false;
+
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entrada]) => {
       visivel = entrada.isIntersecting;
-      if (visivel) iniciar();
-      else {
+      if (visivel) {
+        if (pronto) iniciar();
+      } else {
         cancelAnimationFrame(quadro);
         quadro = 0;
       }
@@ -996,6 +1003,7 @@
 
   let espera = 0;
   const remedir = () => {
+    if (!pronto) return;
     clearTimeout(espera);
     espera = setTimeout(() => {
       medir();
@@ -1010,6 +1018,7 @@
   (document.fonts ? document.fonts.load(`11px "JetBrains Mono"`) : Promise.resolve())
     .catch(() => {})
     .then(() => {
+      pronto = true;
       medir();
       iniciar();
     });

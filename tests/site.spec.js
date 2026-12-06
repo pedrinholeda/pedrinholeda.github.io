@@ -307,6 +307,11 @@ test.describe("palavra que se decifra no topo", () => {
 
 test.describe("caneca ASCII no topo", () => {
   const retrato = (page) => page.locator("#ascii-hero").evaluate((c) => c.toDataURL());
+  // A caneca está montada (não basta o canvas ter algo: o fundo vem antes).
+  const canecaPronta = async (page) => {
+    await expect.poll(() => page.evaluate(() => !!window.asciiHero.caixa), { timeout: 10000 }).toBe(true);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  };
 
   test("é decoração: escondida do leitor de tela e sem cliques", async ({ page }) => {
     await page.goto("/");
@@ -436,7 +441,7 @@ test.describe("caneca ASCII no topo", () => {
 
   test("o café gira sozinho, sem precisar de clique", async ({ page }) => {
     await page.goto("/");
-    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    await canecaPronta(page);
     // Só os pixels de dentro do café: o vapor nunca é desenhado ali. O café
     // tem fundo opaco, então a espuma aparece no brilho, não no alfa.
     const cafe = () =>
@@ -499,7 +504,7 @@ test.describe("caneca ASCII no topo", () => {
 
   test("desenha e se mexe", async ({ page }) => {
     await page.goto("/");
-    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    await canecaPronta(page);
     const antes = await retrato(page);
     await page.waitForTimeout(400);
     expect(await retrato(page)).not.toBe(antes);
@@ -508,10 +513,32 @@ test.describe("caneca ASCII no topo", () => {
   test("fica parada com reduzir movimento", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    await canecaPronta(page);
     const antes = await retrato(page);
     await page.mouse.move(200, 300);
     await page.waitForTimeout(400);
+    expect(await retrato(page)).toBe(antes);
+  });
+
+  test("só desenha depois da fonte ASCII e não redesenha quando ela chega", async ({ page }) => {
+    // No CI a fonte da caneca chega devagar. Antes, um aviso de tamanho do
+    // topo desenhava a caneca com a fonte reserva e, quando a fonte chegava,
+    // ela era desenhada de novo (com outro vapor): um pulo, e o teste de
+    // "reduzir movimento" acima falhava.
+    let soltar;
+    const liberada = new Promise((r) => (soltar = r));
+    await page.route(/JetBrainsMono.*\.woff2$/, async (rota) => {
+      await liberada;
+      await rota.continue();
+    });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => window.asciiHero.caixa), "desenhou com a fonte reserva").toBeNull();
+    soltar();
+    await canecaPronta(page);
+    const antes = await retrato(page);
+    await page.waitForTimeout(500);
     expect(await retrato(page)).toBe(antes);
   });
 });
