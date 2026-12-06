@@ -307,6 +307,11 @@ test.describe("palavra que se decifra no topo", () => {
 
 test.describe("caneca ASCII no topo", () => {
   const retrato = (page) => page.locator("#ascii-hero").evaluate((c) => c.toDataURL());
+  // A caneca está montada (não basta o canvas ter algo: o fundo vem antes).
+  const canecaPronta = async (page) => {
+    await expect.poll(() => page.evaluate(() => !!window.asciiHero.caixa), { timeout: 10000 }).toBe(true);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  };
 
   test("é decoração: escondida do leitor de tela e sem cliques", async ({ page }) => {
     await page.goto("/");
@@ -436,7 +441,7 @@ test.describe("caneca ASCII no topo", () => {
 
   test("o café gira sozinho, sem precisar de clique", async ({ page }) => {
     await page.goto("/");
-    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    await canecaPronta(page);
     // Só os pixels de dentro do café: o vapor nunca é desenhado ali. O café
     // tem fundo opaco, então a espuma aparece no brilho, não no alfa.
     const cafe = () =>
@@ -499,7 +504,7 @@ test.describe("caneca ASCII no topo", () => {
 
   test("desenha e se mexe", async ({ page }) => {
     await page.goto("/");
-    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    await canecaPronta(page);
     const antes = await retrato(page);
     await page.waitForTimeout(400);
     expect(await retrato(page)).not.toBe(antes);
@@ -508,10 +513,32 @@ test.describe("caneca ASCII no topo", () => {
   test("fica parada com reduzir movimento", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await expect.poll(async () => (await retrato(page)).length).toBeGreaterThan(2000);
+    await canecaPronta(page);
     const antes = await retrato(page);
     await page.mouse.move(200, 300);
     await page.waitForTimeout(400);
+    expect(await retrato(page)).toBe(antes);
+  });
+
+  test("só desenha depois da fonte ASCII e não redesenha quando ela chega", async ({ page }) => {
+    // No CI a fonte da caneca chega devagar. Antes, um aviso de tamanho do
+    // topo desenhava a caneca com a fonte reserva e, quando a fonte chegava,
+    // ela era desenhada de novo (com outro vapor): um pulo, e o teste de
+    // "reduzir movimento" acima falhava.
+    let soltar;
+    const liberada = new Promise((r) => (soltar = r));
+    await page.route(/JetBrainsMono.*\.woff2$/, async (rota) => {
+      await liberada;
+      await rota.continue();
+    });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => window.asciiHero.caixa), "desenhou com a fonte reserva").toBeNull();
+    soltar();
+    await canecaPronta(page);
+    const antes = await retrato(page);
+    await page.waitForTimeout(500);
     expect(await retrato(page)).toBe(antes);
   });
 });
@@ -661,6 +688,33 @@ test.describe("voltar ao topo (estilingue)", () => {
     await page.mouse.up();
     await expect(page.locator("svg.estilingue")).not.toHaveClass(/ativo/);
     expect(y0).toBeGreaterThan(1000);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test("tem espaço embaixo para puxar o elástico para baixo", async ({ page }) => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(botao(page)).toHaveClass(/visivel/);
+    await botao(page).evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished))); // fim da entrada
+    const c = await botao(page).boundingBox();
+    const meio = { x: c.x + c.width / 2, y: c.y + c.height / 2 };
+    const tela = page.viewportSize();
+    // O puxão para quando o botão encosta na borda (raio + 6px de folga).
+    const sobra = tela.height - (c.width / 2 + 6) - meio.y;
+    expect(sobra, "px de elástico puxando para baixo").toBeGreaterThanOrEqual(85);
+    expect(tela.width - (c.x + c.width), "px até a borda direita").toBeGreaterThanOrEqual(30);
+    // No fim da página, mais alto, ele não cobre o rodapé.
+    for (const sel of [".rodape-assinatura", ".rodape-agora"]) {
+      const r = await page.locator(sel).boundingBox();
+      const cruza = r.x < c.x + c.width && c.x < r.x + r.width && r.y < c.y + c.height && c.y < r.y + r.height;
+      expect(cruza, `botão em cima de ${sel}`).toBe(false);
+    }
+
+    // Puxar reto para baixo, como num estilingue, lança a página para o topo.
+    await page.mouse.move(meio.x, meio.y);
+    await page.mouse.down();
+    await page.mouse.move(meio.x, meio.y + 90, { steps: 8 });
+    await expect(page.locator("svg.estilingue")).toHaveClass(/ativo/);
+    await page.mouse.up();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
 });
