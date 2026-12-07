@@ -2,7 +2,8 @@
 // - um recado em ASCII no console, com uma dica;
 // - segurar a caneca do topo (dedo ou mouse): ela vira um celular, e segurar
 //   o celular a traz de volta;
-// - cinco cliques seguidos no logo: a caneca tomba e derrama o café;
+// - cinco cliques seguidos no logo: a caneca tomba e derrama o café, que
+//   escorre para fora do topo e deixa marcas de caneca pelas seções;
 // - no celular, deitar o aparelho (ou chacoalhar, no Android) também derrama;
 // - o verso do crachá do Sobre (clique nele);
 // - o código de barras do rodapé, que se lê com qualquer leitor.
@@ -47,6 +48,131 @@
       if (hero().figura === "derramada") hero().usar("caneca");
     }, voltarEm);
   }
+
+  // ---------- Café espalhado pelo site ----------
+  // Quando os filetes da caneca derramada chegam à base do topo (asciiHero.js
+  // avisa com "cafe-derramado"), eles continuam descendo pela página, e cada
+  // seção ganha uma marca de caneca num canto, que aparece quando entra na
+  // tela. Fica até recarregar ou até segurar a caneca de novo, mesmo que
+  // alguém traga outro café.
+  const calmo = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let espalhado = null;
+  let vigia = null;
+
+  // Uma marca de caneca em caracteres: anel falhado, mais grosso de um lado,
+  // e uns respingos em volta. Células são mais altas que largas: o anel
+  // leva mais colunas que linhas para sair redondo.
+  function marcaDeCaneca(raio) {
+    const linhas = raio * 2 + 3;
+    const colunas = Math.round(raio * 3.7) + 4;
+    const meioL = (linhas - 1) / 2;
+    const meioC = (colunas - 1) / 2;
+    const falha = Math.random() * Math.PI * 2;
+    const saida = [];
+    for (let l = 0; l < linhas; l++) {
+      let linha = "";
+      for (let c = 0; c < colunas; c++) {
+        const dx = (c - meioC) / 1.85;
+        const dy = l - meioL;
+        const d = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx);
+        const grosso = 0.5 + 0.35 * Math.cos(ang - falha - Math.PI);
+        const noAnel = Math.abs(d - raio) < grosso;
+        const falhado = Math.cos(ang - falha) > 0.86;
+        if (noAnel && !falhado) linha += Math.abs(d - raio) < grosso * 0.45 ? "@" : grosso > 0.6 ? "%" : ":";
+        else if (d > raio + 1 && Math.random() < 0.025) linha += Math.random() < 0.5 ? "." : "°";
+        else linha += " ";
+      }
+      saida.push(linha.replace(/\s+$/, ""));
+    }
+    return saida.join("\n");
+  }
+
+  // Filete de dois caracteres de largura, denso como café, que afina e
+  // termina numa gota.
+  const FILETE = "#8%#S8"; // o mesmo do asciiHero.js, para emendar sem degrau
+  function filete(comprimento) {
+    const n = Math.max(4, Math.round(comprimento / 13));
+    const corpo = Array.from({ length: n - 3 }, (_, i) => {
+      const a = FILETE[(i * 3) % FILETE.length];
+      const b = FILETE[(i * 3 + 1) % FILETE.length];
+      return i > n - 7 ? ` ${a}` : a + b; // afina perto do fim
+    });
+    return [...corpo, " :", "(@)", " '"].join("\n");
+  }
+
+  function espalharCafe(pontos) {
+    if (espalhado) return; // já tem café pela página: não empilha outro
+    espalhado = document.createElement("div");
+    espalhado.className = "cafe-espalhado";
+    espalhado.setAttribute("aria-hidden", "true");
+    espalhado.style.height = `${document.documentElement.scrollHeight}px`;
+    // Filetes: descem da base do topo, cada um com o seu comprimento.
+    for (const [i, p] of pontos.entries()) {
+      const comprimento = 90 + ((i * 97) % 3) * 70 + Math.random() * 60;
+      const el = document.createElement("pre");
+      el.className = "cafe-escorrido";
+      el.textContent = filete(comprimento);
+      el.style.left = `${p.x}px`;
+      el.style.top = `${p.y}px`;
+      el.style.setProperty("--duracao", `${(comprimento / 110).toFixed(2)}s`);
+      espalhado.append(el);
+    }
+    // Uma marca por seção, alternando os cantos, longe do meio do texto.
+    const secoes = [...document.querySelectorAll("main ~ section[id], #footer")];
+    const largura = document.documentElement.clientWidth;
+    const manchas = [];
+    for (const [i, secao] of secoes.entries()) {
+      const r = secao.getBoundingClientRect();
+      const mancha = document.createElement("pre");
+      mancha.className = "cafe-mancha";
+      const raio = largura < 600 ? 4 : 5 + (i % 2);
+      mancha.textContent = marcaDeCaneca(raio);
+      // Largura da marca em px (7px por coluna, como no topo): encosta no
+      // canto, com um pedaço para fora da tela.
+      const larguraMarca = (Math.round(raio * 3.7) + 4) * 7;
+      const esquerda = i % 2 === 0;
+      const x = esquerda
+        ? -larguraMarca * (0.15 + Math.random() * 0.15)
+        : largura - larguraMarca * (0.7 + Math.random() * 0.15);
+      mancha.style.left = `${Math.round(x)}px`;
+      mancha.style.top = `${Math.round(r.top + window.scrollY + r.height * (0.2 + Math.random() * 0.5))}px`;
+      mancha.style.setProperty("--giro", `${Math.round(Math.random() * 60 - 30)}deg`);
+      espalhado.append(mancha);
+      manchas.push(mancha);
+    }
+    document.body.append(espalhado);
+    // Os filetes correm no quadro seguinte, para a transição pegar.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      espalhado?.querySelectorAll(".cafe-escorrido").forEach((el) => el.classList.add("correndo"));
+    }));
+    // Marcas aparecem quando entram na tela; com "reduzir movimento", todas já.
+    if (calmo.matches || !("IntersectionObserver" in window)) {
+      manchas.forEach((m) => m.classList.add("visivel"));
+      return;
+    }
+    vigia = new IntersectionObserver((entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("visivel");
+        vigia.unobserve(e.target);
+      }
+    });
+    manchas.forEach((m) => vigia.observe(m));
+  }
+
+  function limparCafe() {
+    if (!espalhado) return;
+    const indo = espalhado;
+    espalhado = null;
+    vigia?.disconnect();
+    vigia = null;
+    indo.classList.add("limpando");
+    setTimeout(() => indo.remove(), calmo.matches ? 0 : 600);
+  }
+
+  document.addEventListener("cafe-derramado", (e) => espalharCafe(e.detail?.pontos || []));
+  document.addEventListener("caneca-segurada", limparCafe);
 
   // ---------- Cinco cliques no logo ----------
   const logo = document.querySelector(".header .logo a");

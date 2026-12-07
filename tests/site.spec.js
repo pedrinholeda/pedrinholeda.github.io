@@ -872,6 +872,74 @@ test.describe("easter eggs", () => {
     expect(linhasDoAviso).toBe(1);
   });
 
+  // Ponto no meio da figura, em coordenadas da janela.
+  async function meioDaFigura(page) {
+    const k = await page.evaluate(() => window.asciiHero.caixa);
+    const r = await page.locator("#inicio").boundingBox();
+    return { x: r.x + (k.esquerda + k.direita) / 2, y: r.y + (k.topo + k.base) / 2 };
+  }
+
+  async function derramarPeloLogo(page) {
+    const logo = page.locator(".header .logo a");
+    for (let i = 0; i < 5; i++) await logo.click();
+    expect(await figura(page)).toBe("derramada");
+  }
+
+  test("o café derramado escorre para fora do topo e deixa marcas pelas seções", async ({ page }) => {
+    await derramarPeloLogo(page);
+    const cafe = page.locator(".cafe-espalhado");
+    // Os filetes saem do topo e a página os continua dali para baixo.
+    await expect(cafe).toHaveCount(1, { timeout: 10000 });
+    await expect(cafe).toHaveAttribute("aria-hidden", "true");
+    await expect(cafe).toHaveCSS("pointer-events", "none");
+    const escorridos = cafe.locator(".cafe-escorrido");
+    await expect(escorridos).toHaveCount(3);
+    const filetes = await page.evaluate(() => window.asciiHero.filetes);
+    expect(filetes.every((f) => f.chegou)).toBe(true);
+    for (const [i, f] of filetes.entries()) {
+      const caixa = await escorridos.nth(i).boundingBox();
+      expect(Math.abs(caixa.x - f.x), "filete emenda na mesma coluna").toBeLessThan(2);
+      expect(Math.abs(caixa.y - f.y), "filete começa onde o do topo termina").toBeLessThan(2);
+    }
+    // Uma marca de caneca por seção e no rodapé, sem alargar a página.
+    const secoes = await page.locator("main ~ section[id], #footer").count();
+    await expect(cafe.locator(".cafe-mancha")).toHaveCount(secoes);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test("as marcas de café aparecem conforme a página rola", async ({ page }) => {
+    await derramarPeloLogo(page);
+    const doRodape = page.locator(".cafe-mancha").last();
+    await expect(doRodape).toHaveCount(1, { timeout: 10000 });
+    await expect(doRodape).not.toHaveClass(/visivel/);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(doRodape).toHaveClass(/visivel/);
+  });
+
+  test("o café fica quando alguém traz outra caneca e some ao segurar a caneca", async ({ page }) => {
+    await derramarPeloLogo(page);
+    await expect(page.locator(".cafe-mancha").first()).toHaveCount(1, { timeout: 10000 });
+    // Outra caneca chega sozinha (como depois de 9 s): as marcas ficam.
+    await page.evaluate(() => window.asciiHero.usar("caneca"));
+    await page.waitForTimeout(300);
+    await expect(page.locator(".cafe-espalhado")).toHaveCount(1);
+    // Segurar a caneca limpa a mesa.
+    await page.waitForTimeout(1500); // fim da entrada do topo
+    await segurar(page, await meioDaFigura(page), 1000);
+    expect(await figura(page)).toBe("celular");
+    await expect(page.locator(".cafe-espalhado")).toHaveCount(0);
+  });
+
+  test("com reduzir movimento, o café já aparece todo espalhado", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!window.asciiHero.caixa)).toBe(true);
+    await derramarPeloLogo(page);
+    const secoes = await page.locator("main ~ section[id], #footer").count();
+    await expect(page.locator(".cafe-mancha.visivel")).toHaveCount(secoes);
+    await expect(page.locator(".cafe-escorrido.correndo")).toHaveCount(3);
+  });
+
   test("também vale com reduzir movimento", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();

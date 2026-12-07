@@ -55,6 +55,7 @@ textarea {
   --neve: #e4e4df;
   --sombra-cabecalho: 0 8px 32px rgba(0, 0, 0, 0.45);
   --destaque-texto: var(--color-sinal);
+  --cafe: #a0673f; /* café derramado: claro o bastante para ler no preto */
   --sombra-artefato: 0 18px 40px rgba(0, 0, 0, 0.5);
   --ok: #4caf50;
   --erro: #ff4444;
@@ -83,6 +84,7 @@ textarea {
   --inverso: #161616;
   --inverso-tinta: #f3ead7;
   --destaque-texto: #b42030;
+  --cafe: #6f4024;
   --color-papel: #faf5ea; /* crachá e cartão do rodapé: papel mais claro que o fundo */
   --color-papel-apagado: #5a5244;
   --neve: #8f8470;
@@ -2664,5 +2666,68 @@ button:active {
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Café derramado ----------
+   Quando a caneca do topo tomba, o café escorre para fora do topo e deixa
+   marcas de caneca pelas seções, que aparecem conforme a página rola.
+   É decoração: não recebe cliques e fica fora do leitor de tela. */
+.cafe-espalhado {
+  position: absolute;
+  inset: 0 0 auto 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+  color: var(--cafe);
+  font: 600 11px/13px "JetBrains Mono", ui-monospace, monospace;
+  transition: opacity 0.6s ease;
+}
+
+.cafe-espalhado.limpando {
+  opacity: 0;
+}
+
+.cafe-escorrido,
+.cafe-mancha {
+  position: absolute;
+  margin: 0;
+  font: inherit;
+  white-space: pre;
+}
+
+.cafe-escorrido {
+  opacity: 0.85;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path var(--duracao, 2.4s) cubic-bezier(0.3, 0.6, 0.4, 1);
+}
+
+.cafe-escorrido.correndo {
+  clip-path: inset(0 0 0 0);
+}
+
+.cafe-mancha {
+  opacity: 0;
+  transform: rotate(var(--giro, 0deg)) scale(0.7);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.cafe-mancha.visivel {
+  opacity: 0.55;
+  transform: rotate(var(--giro, 0deg)) scale(1);
+}
+
+:root[data-tema="claro"] .cafe-mancha.visivel {
+  opacity: 0.45;
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cafe-espalhado,
+  .cafe-escorrido,
+  .cafe-mancha {
+    transition: none;
   }
 }
