@@ -830,6 +830,19 @@ test.describe("easter eggs", () => {
     expect(await figura(page)).toBe("caneca");
   });
 
+  test("o celular tem cara de celular: em pé, sem pires, com apps na tela", async ({ page }) => {
+    await page.evaluate(() => window.asciiHero.usar("celular"));
+    await page.waitForTimeout(300);
+    const k = await page.evaluate(() => window.asciiHero.caixa);
+    // Antes ele ficava num pires e a figura saía quase quadrada.
+    expect((k.base - k.topo) / (k.direita - k.esquerda)).toBeGreaterThan(1.5);
+    const m = await page.evaluate(() => window.asciiHero.materiais);
+    expect(m.pires || 0, "sem pires embaixo").toBe(0);
+    // A tela é a maior parte da frente, com apps na cor de destaque.
+    expect(m.tela).toBeGreaterThan((m.corpo || 0) * 1.5);
+    expect(m.apps).toBeGreaterThan(2);
+  });
+
   test("também vale com reduzir movimento", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
