@@ -1033,9 +1033,10 @@ test.describe("tema claro e escuro", () => {
         ),
       );
       await cta.hover();
-      // Se o mouse foi buscar o botão lá embaixo, a página rolou e a barra sumiu.
-      expect(await page.evaluate(() => scrollY), "o hover não rola a página").toBe(0);
       await page.waitForTimeout(400); // fim da transição
+      // Se o mouse foi buscar o botão escondido lá embaixo, a página rolou e a
+      // barra sumiu. Uma rolagem curta até o botão já parado não a esconde.
+      expect(await page.locator(".header").getAttribute("class"), "a barra continua à vista").not.toContain("header-oculto");
       const cores = await cta.evaluate((el) => {
         const rgb = (c) => c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
         const lum = ([r, g, b]) => {
