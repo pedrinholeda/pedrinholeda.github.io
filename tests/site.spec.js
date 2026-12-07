@@ -51,6 +51,18 @@ test("carrega com título e seções principais", async ({ page }) => {
   }
 });
 
+test("em tela baixa, o Fale Comigo aparece sem precisar rolar", async ({ page }) => {
+  // Notebook 1366x768 com as barras do navegador deixa uns 650px de janela, e
+  // o botão para abaixo da linha em que o AOS dispara a entrada pela rolagem.
+  const { width } = page.viewportSize();
+  await page.setViewportSize({ width, height: 560 });
+  await page.reload();
+  const grupo = page.locator(".cta-group");
+  await expect(grupo).toHaveClass(/aos-animate/);
+  await expect.poll(() => grupo.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
 test("troca o idioma para inglês e volta", async ({ page }) => {
   await ajuste(page, "#lang-toggle");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -1009,9 +1021,22 @@ test.describe("tema claro e escuro", () => {
     const cta = page.locator(".cta-group .cta").first();
     for (const nome of ["claro", "escuro"]) {
       if ((await tema(page)) !== nome) await ajuste(page, "#tema-toggle");
-      await page.waitForTimeout(1500); // fim da entrada do topo
+      // Os botões entram de baixo da dobra. Um tempo fixo não basta num runner
+      // lento: o hover pegaria o botão ainda parado lá embaixo e rolaria a página.
+      await expect(page.locator(".cta-group")).toHaveClass(/aos-animate/);
+      await page.locator(".conteudo-inicio").evaluate((e) =>
+        Promise.all(
+          e
+            .getAnimations({ subtree: true })
+            .filter((a) => a.effect.getComputedTiming().endTime !== Infinity)
+            .map((a) => a.finished),
+        ),
+      );
       await cta.hover();
       await page.waitForTimeout(400); // fim da transição
+      // Se o mouse foi buscar o botão escondido lá embaixo, a página rolou e a
+      // barra sumiu. Uma rolagem curta até o botão já parado não a esconde.
+      expect(await page.locator(".header").getAttribute("class"), "a barra continua à vista").not.toContain("header-oculto");
       const cores = await cta.evaluate((el) => {
         const rgb = (c) => c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
         const lum = ([r, g, b]) => {
