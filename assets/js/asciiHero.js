@@ -140,9 +140,10 @@
     return Math.min(prato, aba);
   }
 
-  // Celular em pé, sem pires, deitado um pouco para trás e virado de leve:
-  // a tela fica quase de frente para a câmera e a lateral mostra a espessura.
-  const CEL_GIRO = -0.24;
+  // Celular em pé, sem pires, deitado um pouco para trás e de frente: virado,
+  // as linhas da tela cortariam as linhas de caracteres na diagonal e o
+  // contorno ficaria serrilhado. A borda de cima mostra a espessura.
+  const CEL_GIRO = 0;
   const CEL_DEITA = 0.34;
   const CEL_LARG = 0.42;
   const CEL_ALT = 0.86;
@@ -156,6 +157,10 @@
     const lz = -y * Math.sin(CEL_DEITA) + gz * Math.cos(CEL_DEITA);
     return [gx, ly, lz];
   }
+
+  // Poça do café derramado: cresce da boca da caneca deitada até o raio cheio.
+  const POCA = { x: -0.55, z: -0.35, raio: 0.7 };
+  const raioPoca = (t) => Math.min(POCA.raio, 0.12 + Math.max(0, t) * 0.4);
 
   const cenas = {
     caneca(x, y, z) {
@@ -180,8 +185,7 @@
       const [d, mat] = canecaEm(py, -gx + 0.66, gz);
       let res = [d, mat === 2 ? 1 : mat];
       // Poça que cresce a partir da boca
-      const raio = Math.min(0.7, 0.12 + Math.max(0, t) * 0.4);
-      const poca = cilindro(x + 0.55, y + 0.005, z + 0.35, raio, 0.006);
+      const poca = cilindro(x - POCA.x, y + 0.005, z - POCA.z, raioPoca(t), 0.006);
       if (poca < res[0]) res = [poca, 5];
       const p = piresEm(x, y, z);
       if (p < res[0]) res = [p, 3];
@@ -449,6 +453,7 @@
     }
     return {
       tinta,
+      cafe: css.getPropertyValue("--cafe").trim() || "#a0673f",
       destaque: css.getPropertyValue("--destaque-texto").trim() || "#ff4f5e",
       claro,
       tons: paleta.tons,
@@ -626,53 +631,149 @@
   }
 
   // ---------- Tela do celular ----------
-  // u vai de -1 (esquerda) a 1 (direita); v de 0 (topo) a 1 (base). Ilha no
-  // topo, hora, grade de apps (dois na cor de destaque), dock e barra de início.
+  // A tela é uma grade de células quase de frente para a câmera. Mostra uma
+  // tela de bloqueio: ilha e bateria, data, relógio grande em blocos, uma
+  // notificação de café com o ícone na cor de destaque, lanterna e câmera,
+  // barra de início, e um papel de parede escuro com ondas e um reflexo.
+  const DIGITOS = {
+    9: ["###", "#.#", "###", "..#", "###"],
+    4: ["#.#", "#.#", "###", "..#", "..#"],
+    1: [".#.", "##.", ".#.", ".#.", "###"],
+    ":": [".", "#", ".", "#", "."],
+  };
   const HORA = "9:41";
-  function pixelDaTela(k, destaque) {
+  let telaCache = { chave: "", grade: [], nc: 0, nr: 0 };
+
+  function tamanhoDaTela() {
+    const nc = Math.max(8, Math.round((2 * TELA_LARG * escala * Math.cos(CEL_GIRO)) / celW));
+    const nr = Math.max(12, Math.round((2 * TELA_ALT * escala * Math.cos(INCLINACAO - CEL_DEITA)) / celH));
+    return { nc, nr };
+  }
+
+  function textosDaTela() {
+    const pt = (document.documentElement.lang || "pt").startsWith("pt");
+    const idioma = pt ? "pt-BR" : "en-US";
+    const limpa = (s) => s.replace(/[.,]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
+    const hoje = new Date();
+    return {
+      data: limpa(hoje.toLocaleDateString(idioma, { weekday: "short", day: "numeric", month: "short" })),
+      dataCurta: limpa(hoje.toLocaleDateString(idioma, { day: "numeric", month: "short" })),
+      aviso: pt ? "CAFÉ PRONTO" : "COFFEE READY",
+      detalhe: pt ? "há 2 min" : "2 min ago",
+    };
+  }
+
+  // Monta a tela de bloqueio numa grade nc x nr: cada célula diz o que é
+  // (tipo) e, quando tem, a letra.
+  function gradeDaTela(nc, nr) {
+    const t = textosDaTela();
+    const chave = `${nc}x${nr}|${t.data}|${t.aviso}`;
+    if (telaCache.chave === chave) return telaCache;
+    const grade = Array.from({ length: nc * nr }, () => ({ tipo: "fundo", ch: null }));
+    const por = (l, c, tipo, ch = null) => {
+      if (l < 0 || l >= nr || c < 0 || c >= nc) return;
+      grade[l * nc + c] = { tipo, ch };
+    };
+    const escreve = (l, texto, tipo, c0 = Math.floor((nc - texto.length) / 2)) => {
+      [...texto].forEach((ch, i) => ch !== " " && por(l, c0 + i, tipo, ch));
+    };
+    // Ilha com a câmera e a bateria
+    const ilha = Math.max(3, Math.round(nc * 0.3));
+    const i0 = Math.floor((nc - ilha) / 2);
+    for (let c = i0; c < i0 + ilha; c++) por(1, c, "ilha");
+    por(1, i0 + ilha - 2, "ilha", "o");
+    if (nc >= 14) escreve(1, "[=]", "status", nc - 5);
+    // Data e relógio grande
+    const lData = Math.max(3, Math.round(nr * 0.11));
+    escreve(lData, t.data.length <= nc - 2 ? t.data : t.dataCurta, "data");
+    const larguraHora = [...HORA].reduce((s, ch) => s + DIGITOS[ch][0].length + 1, -1);
+    const lHora = lData + 2;
+    if (larguraHora <= nc - 2) {
+      let c = Math.floor((nc - larguraHora) / 2);
+      for (const ch of HORA) {
+        const d = DIGITOS[ch];
+        d.forEach((linha, dl) => [...linha].forEach((on, dc) => on === "#" && por(lHora + dl, c + dc, "hora")));
+        c += d[0].length + 1;
+      }
+    } else {
+      escreve(lHora, HORA, "data");
+    }
+    // Notificação: cartão claro com ícone e duas linhas. Reto: canto
+    // arredondado de uma célula vira um dente.
+    const lCard = Math.max(lHora + 7, Math.round(nr * 0.46));
+    for (let l = lCard; l < lCard + 4; l++) for (let c = 2; c < nc - 2; c++) por(l, c, "cartao");
+    for (const [l, c] of [[1, 3], [1, 4], [2, 3], [2, 4]]) por(lCard + l, c, "icone");
+    por(lCard + 1, 3, "icone", "c");
+    const cTexto = 6;
+    escreve(lCard + 1, t.aviso.slice(0, nc - cTexto - 3), "aviso", cTexto);
+    escreve(lCard + 2, t.detalhe.slice(0, nc - cTexto - 3), "detalhe", cTexto);
+    // Lanterna e câmera nos cantos de baixo, barra de início no meio
+    const lBotao = nr - 5;
+    for (const c0 of [2, nc - 4]) {
+      for (const [l, c] of [[0, 0], [0, 1], [1, 0], [1, 1]]) por(lBotao + l, c0 + c, "botao");
+    }
+    por(lBotao, 2, "botao", "*");
+    por(lBotao, nc - 4, "botao", "o");
+    const barra = Math.max(4, Math.round(nc * 0.34));
+    for (let c = Math.floor((nc - barra) / 2); c < Math.floor((nc - barra) / 2) + barra; c++) por(nr - 2, c, "barra");
+    telaCache = { chave, grade, nc, nr };
+    return telaCache;
+  }
+
+  // Onde a célula k cai na tela: u de -1 a 1, v de 0 (topo) a 1 (base), e a
+  // célula da grade.
+  function naTela(k) {
     const [lx, ly] = noCelular(k.x, k.y, k.z);
     const u = lx / TELA_LARG;
     const v = (CEL_MEIO + TELA_ALT - ly) / (2 * TELA_ALT);
-    const vazio = { b: -0.1 + 0.2 * (1 - v), ch: " ", alfa: 0, corFundo: null };
-    // Barra de status: ilha preta no meio, hora à esquerda
-    if (v < 0.075) {
-      if (Math.abs(u) < 0.3 && v > 0.018 && v < 0.062) return { b: -0.5, ch: " ", alfa: 0, corFundo: null };
-      // Hora e sinal numa linha só de células, uma letra por célula.
-      const linhaV = celH / (2 * TELA_ALT * escala * Math.cos(INCLINACAO - CEL_DEITA));
-      if (Math.abs(v - 0.04) > linhaV / 2) return vazio;
-      const porU = (TELA_LARG * escala * Math.cos(CEL_GIRO)) / celW; // células por unidade de u
-      const i = Math.round((u + 0.78) * porU - 0.5);
-      if (i >= 0 && i < HORA.length) return { b: vazio.b, ch: HORA[i], alfa: 0.95, corFundo: null, clara: true };
-      const j = Math.round((u - 0.5) * porU - 0.5);
-      if (j >= 0 && j < 3) return { b: vazio.b, ch: ".:|"[j], alfa: 0.85, corFundo: null, clara: true };
-      return vazio;
-    }
-    // Barra de início
-    if (v > 0.955 && v < 0.985) return Math.abs(u) < 0.34 ? { b: 0.9, ch: "-", alfa: 0.5, corFundo: null } : vazio;
-    const coluna = ((u + 1) / 2) * 4;
-    const gx = Math.floor(coluna);
-    const fx = coluna - gx;
-    const dentroX = fx > 0.16 && fx < 0.84;
-    // Dock: faixa clara com quatro apps
-    if (v > 0.8 && v < 0.94 && Math.abs(u) < 0.92) {
-      if (dentroX && v > 0.82 && v < 0.92) return { b: 0.8 + (gx % 2) * 0.1, ch: " ", alfa: 0, corFundo: null };
-      return { b: 0.3, ch: " ", alfa: 0, corFundo: null };
-    }
-    // Grade de apps: 4 colunas, 5 linhas
-    if (v > 0.12 && v < 0.7) {
-      const linha = ((v - 0.12) / 0.58) * 5;
-      const gy = Math.floor(linha);
-      const fy = linha - gy;
-      if (dentroX && fy > 0.14 && fy < 0.8) {
-        if ((gx === 0 && gy === 0) || (gx === 2 && gy === 3)) return { b: 0.85, ch: " ", alfa: 0, corFundo: destaque };
-        return { b: 0.5 + ((gx * 3 + gy * 5) % 4) * 0.13, ch: " ", alfa: 0, corFundo: null };
+    const { nc, nr } = tamanhoDaTela();
+    const c = Math.max(0, Math.min(nc - 1, Math.floor(((u + 1) / 2) * nc)));
+    const l = Math.max(0, Math.min(nr - 1, Math.floor(v * nr)));
+    return { u, v, c, l, nc, nr };
+  }
+
+  function pixelDaTela(k, destaque) {
+    const { u, v, c, l, nc, nr } = naTela(k);
+    const { tipo, ch } = gradeDaTela(nc, nr).grade[l * nc + c];
+    // Vidro escuro, um pouco mais claro em cima, com uma faixa de reflexo.
+    const reflexo = 0.06 * Math.max(0, 1 - Math.abs(u * 0.7 + v * 1.4 - 0.6) / 0.16);
+    const vidro = -0.34 + 0.12 * (1 - v) + reflexo;
+    switch (tipo) {
+      case "ilha":
+        return { b: -0.6, ch: ch || " ", alfa: ch ? 0.5 : 0, corFundo: null, cor: "clara" };
+      case "status":
+      case "data":
+        return { b: vidro, ch, alfa: 0.85, corFundo: null, cor: "clara" };
+      case "hora":
+        // Bloco claro com textura, como a louça da caneca na luz.
+        return { b: 0.95 - v * 0.15, ch: (c + l) % 3 ? ":" : ";", alfa: 0.35, corFundo: null, cor: "letra" };
+      case "cartao":
+        return { b: 0.12 + reflexo, ch: " ", alfa: 0, corFundo: null };
+      case "icone":
+        return { b: 0.85, ch: ch || " ", alfa: ch ? 0.9 : 0, corFundo: destaque, cor: "clara" };
+      case "aviso":
+        return { b: 0.12 + reflexo, ch, alfa: 0.95, corFundo: null, cor: "clara" };
+      case "detalhe":
+        return { b: 0.12 + reflexo, ch, alfa: 0.6, corFundo: null, cor: "clara" };
+      case "botao":
+        return { b: 0.05, ch: ch || " ", alfa: ch ? 0.85 : 0, corFundo: null, cor: "clara" };
+      case "barra":
+        return { b: 0.9, ch: " ", alfa: 0, corFundo: null };
+      default: {
+        // Papel de parede: um brilho salmão que sobe da base, com os glifos
+        // do vapor da caneca, mais denso no miolo.
+        const brilho = 1 - Math.hypot(u * 0.75, (v - 1.08) * 1.9);
+        if (brilho > 0.12) {
+          const g = Math.min(0.999, (brilho - 0.12) / 0.7);
+          return { b: vidro + g * 0.08, ch: caractere(RAMPA_VAPOR, g), alfa: 0.3 + g * 0.55, corFundo: null, cor: "destaque" };
+        }
+        return { b: vidro, ch: " ", alfa: 0, corFundo: null };
       }
     }
-    return vazio;
   }
 
   function desenhar() {
-    const { tinta, destaque, claro, tons, letra, letraClara } = cores();
+    const { tinta, cafe, destaque, claro, tons, letra, letraClara } = cores();
     ctx.clearRect(0, 0, largura, altura);
     ctx.font = `600 ${fonte}px "JetBrains Mono", ui-monospace, monospace`;
 
@@ -786,12 +887,22 @@
       } else if (k.mat === 4) {
         const p = pixelDaTela(k, destaque);
         ({ b, ch, alfa, corFundo } = p);
-        if (p.clara) cor = letraClara; // hora e sinal, claros sobre a tela escura
+        // Letras claras sobre o vidro escuro; salmão nas ondas; escuras nos
+        // blocos claros do relógio.
+        if (p.cor === "clara") cor = letraClara;
+        else if (p.cor === "destaque") cor = destaque;
+        else if (p.cor === "letra") cor = letra;
       } else if (k.mat === 6) {
-        // Alumínio escuro: só o brilho das bordas acende.
-        b = -0.35 + difusa * 0.45 + brilho * 1.2;
+        // Moldura de alumínio: a mesma luz da louça, um tom abaixo, e o brilho
+        // correndo pelas bordas arredondadas.
+        b = 0.02 + difusa * 0.62 + brilho * 0.9;
       } else if (k.mat === 5) {
-        b = 0.22 + 0.12 * Math.sin(k.x * 14 + tc * 3);
+        // Café na mesa: marrom, com ondinhas claras correndo devagar.
+        const onda = Math.sin(k.x * 14 + k.z * 9 - tc * 3);
+        corFundo = cafe;
+        ch = onda > 0.7 ? "~" : onda > 0.35 ? "-" : " ";
+        alfa = ch === " " ? 0 : 0.3 + difusa * 0.35;
+        cor = letraClara;
       }
 
       // Fundo pintado com o tom da luz. No contorno, o fundo acompanha quanto
@@ -802,8 +913,8 @@
       if (k.mat === 2) {
         bFundo = -0.2;
         if (cor === tinta) cor = letraClara;
-      } else if (cor === destaque) {
-        bFundo = 0.85;
+      } else if (cor === destaque && k.mat !== 4) {
+        bFundo = 0.85; // na tela do celular, as ondas salmão ficam no vidro escuro
       }
       let solido = false;
       if (!ch && k.cob < 1) {
@@ -840,7 +951,51 @@
       ctx.fillStyle = solido && cor === tinta ? letra : cor;
       ctx.fillText(ch, x, y);
     }
+    if (figuraNome === "derramada") desenharFiletes(cafe, tc);
     ctx.globalAlpha = 1;
+  }
+
+  // ---------- Café que escorre ----------
+  // Três filetes nascem na beira da frente da poça, um depois do outro, e
+  // descem até a base do topo. Lá o resto da página (easterEggs.js) os
+  // continua e espalha manchas de café.
+  const FILETES = [-0.45, -0.05, 0.3];
+  const FILETE = "#8%#S8"; // corpo do filete, o mesmo do easterEggs.js
+  let cafeAvisado = false;
+  function filetes(t) {
+    return FILETES.map((f, i) => {
+      const dx = f * POCA.raio;
+      const inicio = paraTela(POCA.x + dx, 0, POCA.z - Math.sqrt(POCA.raio * POCA.raio - dx * dx));
+      const comprimento = Math.max(0, t - 1.5 - i * 0.3) * escala * 1.6;
+      const y1 = Math.min(altura, inicio.y + comprimento);
+      return { x: Math.floor(inicio.x / celW) * celW, y0: inicio.y, y1, chegou: y1 >= altura - 1 };
+    });
+  }
+
+  function desenharFiletes(cafe, t) {
+    ctx.fillStyle = cafe;
+    ctx.globalAlpha = estreito ? 0.55 : 0.9;
+    for (const f of filetes(t)) {
+      const c0 = Math.round(f.x / celW);
+      if (c0 < 0 || c0 >= colunas - 1 || f.y1 <= f.y0) continue;
+      const l1 = Math.min(linhas - 1, Math.floor(f.y1 / celH));
+      for (let l = Math.floor(f.y0 / celH); l <= l1; l++) {
+        // Dois caracteres de largura, densos como café; gota na ponta.
+        const ponta = l === l1 && !f.chegou;
+        for (let c = c0; c < c0 + 2; c++) {
+          if (ocupado[l * colunas + c]) continue; // por baixo da poça e do pires
+          ctx.fillText(ponta ? "@" : FILETE[(l * 3 + c) % FILETE.length], c * celW, l * celH);
+        }
+      }
+    }
+  }
+
+  // Avisa a página onde os filetes saem do topo, em px do documento.
+  function avisarCafe() {
+    cafeAvisado = true;
+    const r = canvas.getBoundingClientRect();
+    const pontos = filetes(tempoFigura()).map((f) => ({ x: r.left + window.scrollX + f.x, y: r.top + window.scrollY + altura }));
+    document.dispatchEvent(new CustomEvent("cafe-derramado", { detail: { pontos } }));
   }
 
   function passo(agora) {
@@ -867,6 +1022,7 @@
     ondas = ondas.filter((o) => relogio - o.t < 1.4);
     vaporPasso(dt, relogio);
     desenhar();
+    if (figuraNome === "derramada" && !cafeAvisado && filetes(tempoFigura()).every((f) => f.chegou)) avisarCafe();
   }
 
   function iniciar() {
@@ -1103,9 +1259,14 @@
       if (!cenas[nome]) return;
       figuraNome = nome;
       trocaEm = performance.now();
+      cafeAvisado = false;
+      // Com "reduzir movimento" não há animação: o café já aparece todo
+      // derramado, e a página recebe o aviso na hora.
+      if (nome === "derramada" && calmo.matches) trocaEm -= 10000;
       if (largura) {
         construir();
         iniciar();
+        if (nome === "derramada" && calmo.matches) avisarCafe();
       }
     },
     get figura() {
@@ -1142,16 +1303,38 @@
       if (c1 < 0) return null;
       return { esquerda: c0 * celW, direita: (c1 + 1) * celW, topo: l0 * celH, base: (l1 + 1) * celH, escala, alvo: { ...alvo } };
     },
-    // Do que a figura é feita: células por material e quantas são apps na
-    // cor de destaque (para os testes).
+    // Do que a figura é feita: células por material, quantas são apps na cor
+    // de destaque e, na tela do celular, quantas são de cada parte (hora,
+    // aviso, data...), para os testes.
     get materiais() {
       const nomes = { 1: "louca", 2: "cafe", 3: "pires", 4: "tela", 5: "poca", 6: "corpo" };
       const conta = { apps: 0 };
       for (const k of celulas) {
         conta[nomes[k.mat]] = (conta[nomes[k.mat]] || 0) + 1;
-        if (k.mat === 4 && pixelDaTela(k, "x").corFundo) conta.apps++;
+        if (k.mat !== 4) continue;
+        if (pixelDaTela(k, "x").corFundo) conta.apps++;
+        const { c, l, nc, nr } = naTela(k);
+        const { tipo } = gradeDaTela(nc, nr).grade[l * nc + c];
+        conta[tipo] = (conta[tipo] || 0) + 1;
       }
       return conta;
+    },
+    // Em quantas linhas de caracteres o aviso da tela do celular cai: com o
+    // celular de frente, uma só (para os testes).
+    get linhasDoAviso() {
+      const linhasUsadas = new Set();
+      for (const k of celulas) {
+        if (k.mat !== 4) continue;
+        const { c, l, nc, nr } = naTela(k);
+        if (gradeDaTela(nc, nr).grade[l * nc + c].tipo === "aviso") linhasUsadas.add(k.l);
+      }
+      return linhasUsadas.size;
+    },
+    // De onde os filetes de café saem do topo, em px da janela (para os testes).
+    get filetes() {
+      if (figuraNome !== "derramada") return [];
+      const r = canvas.getBoundingClientRect();
+      return filetes(tempoFigura()).map((f) => ({ x: r.left + f.x, y: r.top + f.y1, chegou: f.chegou }));
     },
   };
 })();
