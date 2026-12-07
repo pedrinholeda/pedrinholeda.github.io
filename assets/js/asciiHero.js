@@ -1068,13 +1068,29 @@
       iniciar();
     }, 120);
   };
-  if ("ResizeObserver" in window) new ResizeObserver(remedir).observe(hero);
-  else window.addEventListener("resize", remedir);
+  if ("ResizeObserver" in window) {
+    // O topo e também o texto: a caneca se posiciona pelo texto e pelos
+    // botões, que mudam de altura sem o topo mudar (a palavra do Decifrar
+    // indo para a linha de baixo, a fonte do site chegando).
+    const observador = new ResizeObserver(remedir);
+    observador.observe(hero);
+    const texto = hero.querySelector(".conteudo-inicio");
+    if (texto) observador.observe(texto);
+  } else window.addEventListener("resize", remedir);
   calmo.addEventListener?.("change", iniciar);
   document.addEventListener("tema", () => largura && iniciar());
 
-  (document.fonts ? document.fonts.load(`11px "JetBrains Mono"`) : Promise.resolve())
-    .catch(() => {})
+  // E nem antes de os outros scripts do topo rodarem: o Decifrar, no
+  // DOMContentLoaded, pode jogar a palavra para a linha de baixo e descer os
+  // botões. O setTimeout passa depois de todos os ouvintes desse evento.
+  const domPronto = new Promise((resolver) => {
+    const depois = () => setTimeout(resolver, 0);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", depois, { once: true });
+    else depois();
+  });
+  const fonteAscii = (document.fonts ? document.fonts.load(`11px "JetBrains Mono"`) : Promise.resolve()).catch(() => {});
+
+  Promise.all([fonteAscii, domPronto])
     .then(() => {
       pronto = true;
       medir();

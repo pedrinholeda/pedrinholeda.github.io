@@ -395,6 +395,28 @@ test.describe("caneca ASCII no topo", () => {
     }
   });
 
+  test("a caneca só aparece com o texto do topo pronto e não pula depois", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "a quebra da palavra só acontece na tela estreita");
+    // No CI a fonte da caneca chegava antes de o Decifrar rodar: a caneca
+    // aparecia, a palavra ia para a linha de baixo, texto e botões desciam e
+    // a caneca pulava atrás deles. O teste de "reduzir movimento" falhava.
+    await page.route(/decifrar\.js$/, async (rota) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await rota.continue();
+    });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "commit" });
+    await expect.poll(() => page.evaluate(() => !!window.asciiHero?.caixa), { intervals: [20] }).toBe(true);
+    const primeira = await page.evaluate(() => window.asciiHero.caixa);
+    await expect(page.locator(".destaque-inicio")).toHaveClass(/quebra/);
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => window.asciiHero.caixa)).toEqual(primeira);
+    // E a posição final respeita o respiro abaixo dos botões.
+    const botoes = await page.locator(".conteudo-inicio .cta-group").boundingBox();
+    const hero = await page.locator("#inicio").boundingBox();
+    expect(hero.y + primeira.topo - (botoes.y + botoes.height)).toBeGreaterThanOrEqual(24);
+  });
+
   test("no desktop, a caneca fica alinhada com o texto e dentro da coluna", async ({ page, isMobile }) => {
     test.skip(isMobile, "no celular a caneca fica embaixo dos botões");
     for (const [w, h] of [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) {
