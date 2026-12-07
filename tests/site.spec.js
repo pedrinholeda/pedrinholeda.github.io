@@ -1009,8 +1009,20 @@ test.describe("tema claro e escuro", () => {
     const cta = page.locator(".cta-group .cta").first();
     for (const nome of ["claro", "escuro"]) {
       if ((await tema(page)) !== nome) await ajuste(page, "#tema-toggle");
-      await page.waitForTimeout(1500); // fim da entrada do topo
+      // Os botões entram de baixo da dobra. Um tempo fixo não basta num runner
+      // lento: o hover pegaria o botão ainda parado lá embaixo e rolaria a página.
+      await expect(page.locator(".cta-group")).toHaveClass(/aos-animate/);
+      await page.locator(".conteudo-inicio").evaluate((e) =>
+        Promise.all(
+          e
+            .getAnimations({ subtree: true })
+            .filter((a) => a.effect.getComputedTiming().endTime !== Infinity)
+            .map((a) => a.finished),
+        ),
+      );
       await cta.hover();
+      // Se o mouse foi buscar o botão lá embaixo, a página rolou e a barra sumiu.
+      expect(await page.evaluate(() => scrollY), "o hover não rola a página").toBe(0);
       await page.waitForTimeout(400); // fim da transição
       const cores = await cta.evaluate((el) => {
         const rgb = (c) => c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
