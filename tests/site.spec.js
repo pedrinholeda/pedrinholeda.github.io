@@ -842,7 +842,7 @@ test.describe("easter eggs", () => {
     expect(await figura(page)).toBe("caneca");
   });
 
-  test("o celular tem cara de celular: em pé, sem pires, com apps na tela", async ({ page }) => {
+  test("o celular tem cara de celular: em pé, sem pires, com o ícone salmão na tela", async ({ page }) => {
     await page.evaluate(() => window.asciiHero.usar("celular"));
     await page.waitForTimeout(300);
     const k = await page.evaluate(() => window.asciiHero.caixa);
@@ -850,9 +850,26 @@ test.describe("easter eggs", () => {
     expect((k.base - k.topo) / (k.direita - k.esquerda)).toBeGreaterThan(1.5);
     const m = await page.evaluate(() => window.asciiHero.materiais);
     expect(m.pires || 0, "sem pires embaixo").toBe(0);
-    // A tela é a maior parte da frente, com apps na cor de destaque.
+    // A tela é a maior parte da frente, com o ícone do aviso na cor de destaque.
     expect(m.tela).toBeGreaterThan((m.corpo || 0) * 1.5);
-    expect(m.apps).toBeGreaterThan(2);
+    expect(m.apps).toBeGreaterThanOrEqual(2);
+  });
+
+  test("a tela do celular é de bloqueio: hora grande, data e o aviso do café", async ({ page, isMobile }) => {
+    test.skip(isMobile, "no celular a figura é fundo, pequena demais para o relógio grande");
+    await page.evaluate(() => window.asciiHero.usar("celular"));
+    await page.waitForTimeout(300);
+    const m = await page.evaluate(() => window.asciiHero.materiais);
+    // 9:41 em blocos de 3x5: bem mais que as quatro letras da hora pequena.
+    expect(m.hora, "relógio grande em blocos").toBeGreaterThan(20);
+    expect(m.data, "data acima do relógio").toBeGreaterThanOrEqual(5);
+    // "CAFÉ PRONTO" inteiro: dez letras, sem o espaço.
+    expect(m.aviso, "aviso do café").toBe(10);
+    expect(m.ilha, "ilha no topo").toBeGreaterThan(2);
+    // De frente: virado, as linhas da tela cortariam as de caracteres e o
+    // aviso sairia quebrado em duas linhas.
+    const linhasDoAviso = await page.evaluate(() => window.asciiHero.linhasDoAviso);
+    expect(linhasDoAviso).toBe(1);
   });
 
   test("também vale com reduzir movimento", async ({ page }) => {
