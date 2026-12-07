@@ -51,6 +51,18 @@ test("carrega com título e seções principais", async ({ page }) => {
   }
 });
 
+test("em tela baixa, o Fale Comigo aparece sem precisar rolar", async ({ page }) => {
+  // Notebook 1366x768 com as barras do navegador deixa uns 650px de janela, e
+  // o botão para abaixo da linha em que o AOS dispara a entrada pela rolagem.
+  const { width } = page.viewportSize();
+  await page.setViewportSize({ width, height: 560 });
+  await page.reload();
+  const grupo = page.locator(".cta-group");
+  await expect(grupo).toHaveClass(/aos-animate/);
+  await expect.poll(() => grupo.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
 test("troca o idioma para inglês e volta", async ({ page }) => {
   await ajuste(page, "#lang-toggle");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
