@@ -2670,8 +2670,9 @@ button:active {
 }
 
 /* ---------- Café derramado ----------
-   Quando a caneca do topo tomba, o café escorre para fora do topo e deixa
-   marcas de caneca pelas seções, que aparecem conforme a página rola.
+   Quando a caneca do topo tomba, o café escorre para fora do topo até pingar
+   e deixa marcas de caneca pelas seções, em espaço vazio, que aparecem
+   conforme a página rola. Fios e marcas são SVG (assets/js/easterEggs.js).
    É decoração: não recebe cliques e fica fora do leitor de tela. */
 .cafe-espalhado {
   position: absolute;
@@ -2680,7 +2681,6 @@ button:active {
   pointer-events: none;
   z-index: 5;
   color: var(--cafe);
-  font: 600 11px/13px "JetBrains Mono", ui-monospace, monospace;
   transition: opacity 0.6s ease;
 }
 
@@ -2691,13 +2691,12 @@ button:active {
 .cafe-escorrido,
 .cafe-mancha {
   position: absolute;
-  margin: 0;
-  font: inherit;
-  white-space: pre;
+  overflow: visible;
 }
 
+/* O fio desce de cima para baixo, como líquido escorrendo. */
 .cafe-escorrido {
-  opacity: 0.85;
+  opacity: 0.95;
   clip-path: inset(0 0 100% 0);
   transition: clip-path var(--duracao, 2.4s) cubic-bezier(0.3, 0.6, 0.4, 1);
 }
@@ -2706,21 +2705,30 @@ button:active {
   clip-path: inset(0 0 0 0);
 }
 
+/* Cada célula do fio: fundo cor de café e uma letra, como no topo. */
+.cafe-escorrido > span {
+  display: block;
+  white-space: pre;
+  text-align: left;
+}
+
+/* A marca "pinga" no lugar: cresce um pouco e assenta. */
 .cafe-mancha {
   opacity: 0;
-  transform: rotate(var(--giro, 0deg)) scale(0.7);
+  transform: rotate(var(--giro, 0deg)) scale(0.85);
   transition:
-    opacity 0.5s ease,
-    transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 1.2, 0.4, 1);
 }
 
 .cafe-mancha.visivel {
-  opacity: 0.55;
+  opacity: 0.9;
   transform: rotate(var(--giro, 0deg)) scale(1);
 }
 
+/* No papel creme, a mancha tinge em vez de cobrir. */
 :root[data-tema="claro"] .cafe-mancha.visivel {
-  opacity: 0.45;
+  opacity: 1;
   mix-blend-mode: multiply;
 }
 
