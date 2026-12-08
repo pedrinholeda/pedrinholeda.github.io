@@ -181,6 +181,8 @@ document.addEventListener("DOMContentLoaded", function () {
       if (response.ok) {
         showFeedback(t("validation_success"), "success");
         form.reset();
+        // Só o fato de ter enviado; nada do que a pessoa escreveu.
+        window.estatistica?.("formulario-enviado");
       } else {
         throw new Error("Erro ao enviar mensagem");
       }

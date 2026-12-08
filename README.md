@@ -17,15 +17,17 @@ Portfólio pessoal focado em desenvolvimento mobile (React Native, Flutter, iOS)
 - Design responsivo (mobile e desktop)
 - Carrossel dos apps em produção, com ícones, números e links para App Store e Google Play
 - Formulário de contato (Formspree)
+- Estatísticas de visita sem cookies com o [Umami](https://umami.is): visitas, origem, aparelho e tempo de visita, mais eventos como Fale Comigo, lojas, redes, tema, idioma, formulário enviado e easter eggs achados (`assets/js/estatisticas.js`). Só conta no domínio do site, respeita o "não rastrear" do navegador e nunca envia o que a pessoa escreve
 - Internacionalização (PT/EN)
 - SEO e acessibilidade
 
 ## Configuração
 
 1. **Formspree** — Crie um formulário em [formspree.io](https://formspree.io) e substitua o `action` no `index.html`
-2. **Personalização** — Atualize imagens, textos e links em `index.html`; as traduções PT/EN ficam em `assets/js/i18n.js`
-3. **Cores** — Variáveis CSS em `assets/css/style.css`: `:root` para o tema escuro e `:root[data-tema="claro"]` para o claro
-4. **Ícones** — Só os ícones usados ficam em `assets/css/icons.css`, como SVG do [Bootstrap Icons](https://icons.getbootstrap.com). Para usar um novo, copie o SVG dele para uma classe `.bi-nome` no mesmo formato
+2. **Umami** — Crie o site em [cloud.umami.is](https://cloud.umami.is) e troque o `data-website-id` do script do Umami no `<head>` do `index.html` e do `404.html` (o ID é público, não é segredo)
+3. **Personalização** — Atualize imagens, textos e links em `index.html`; as traduções PT/EN ficam em `assets/js/i18n.js`
+4. **Cores** — Variáveis CSS em `assets/css/style.css`: `:root` para o tema escuro e `:root[data-tema="claro"]` para o claro
+5. **Ícones** — Só os ícones usados ficam em `assets/css/icons.css`, como SVG do [Bootstrap Icons](https://icons.getbootstrap.com). Para usar um novo, copie o SVG dele para uma classe `.bi-nome` no mesmo formato
 
 ## Estrutura
 
