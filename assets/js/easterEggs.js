@@ -116,15 +116,15 @@
       `<feDisplacementMap in="SourceGraphic" scale="7"/>` +
       `</filter>` +
       `<radialGradient id="${id}-aguado">` +
-      `<stop offset="0" stop-color="currentColor" stop-opacity="0.04"/>` +
-      `<stop offset="0.7" stop-color="currentColor" stop-opacity="0.1"/>` +
-      `<stop offset="0.92" stop-color="currentColor" stop-opacity="0.32"/>` +
+      `<stop offset="0" stop-color="currentColor" stop-opacity="0.1"/>` +
+      `<stop offset="0.7" stop-color="currentColor" stop-opacity="0.18"/>` +
+      `<stop offset="0.92" stop-color="currentColor" stop-opacity="0.42"/>` +
       `<stop offset="1" stop-color="currentColor" stop-opacity="0"/>` +
       `</radialGradient>` +
       `</defs>` +
       `<g filter="url(#${id}-borda)">` +
       `<circle r="44" fill="url(#${id}-aguado)"/>` +
-      `<circle r="43.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-opacity="0.55" stroke-dasharray="190 12 50 22" transform="rotate(${falha})"/>` +
+      `<circle r="43.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-opacity="0.7" stroke-dasharray="190 12 50 22" transform="rotate(${falha})"/>` +
       `<circle cx="3" cy="-2" r="46" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.25" stroke-dasharray="80 60" transform="rotate(${falha + 120})"/>` +
       `</g>` +
       respingos;
@@ -132,7 +132,7 @@
   }
 
   // O que não pode ficar debaixo de uma mancha.
-  const CONTEUDO = "h1, h2, h3, h4, p, li, a, button, label, input, textarea, img, .cracha, .apps-carrossel";
+  const CONTEUDO = "h1, h2, h3, h4, p, li, a, button, label, input, textarea, img, .cracha-area, .apps-carrossel";
 
   // Caixa do elemento no documento sem contar transform: o conteúdo entra
   // deslizando (AOS) e, medido no meio da animação, pareceria em outro lugar.

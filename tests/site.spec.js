@@ -936,7 +936,7 @@ test.describe("easter eggs", () => {
       };
       // O carrossel conta inteiro (os apps dentro dele passam rolando).
       const conteudo = [...document.querySelectorAll("main ~ section[id], #footer")]
-        .flatMap((s) => [...s.querySelectorAll("h1, h2, h3, h4, p, li, a, button, label, input, textarea, img, .cracha, .apps-carrossel")])
+        .flatMap((s) => [...s.querySelectorAll("h1, h2, h3, h4, p, li, a, button, label, input, textarea, img, .cracha-area, .apps-carrossel")])
         .filter((el) => el instanceof HTMLElement && !el.parentElement.closest(".apps-carrossel"))
         .map((el) => ({ el, c: caixa(el) }))
         .filter(({ c }) => c.w && c.h);
