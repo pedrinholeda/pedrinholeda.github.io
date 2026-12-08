@@ -5,11 +5,21 @@ const AxeBuilder = require("@axe-core/playwright").default;
 const posicaoTrilho = (page) =>
   page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector(".conteudo-apps")).transform).m41);
 
+// O Umami de verdade nunca carrega nos testes: um dublê guarda os eventos em
+// window.eventosUmami. Assim os testes não dependem da rede nem contam visita.
+const UMAMI = "https://cloud.umami.is/**";
+const dubleUmami = (rota) =>
+  rota.fulfill({
+    contentType: "application/javascript",
+    body: "window.umami = { track: (nome, dados) => (window.eventosUmami = window.eventosUmami || []).push({ nome, dados }) };",
+  });
+
 // Todo teste falha se a página lançar erro de JavaScript.
 let erros;
 test.beforeEach(async ({ page }) => {
   erros = [];
   page.on("pageerror", (e) => erros.push(e.message));
+  await page.route(UMAMI, dubleUmami);
   await page.goto("/");
 });
 
@@ -1412,4 +1422,93 @@ test("enviar o formulário de novo troca o aviso em vez de empilhar outro", asyn
   await enviar.click();
   // Conta na hora: o aviso some sozinho em 5 s e esconderia o empilhamento.
   expect(await page.locator(".form-feedback").count()).toBe(1);
+});
+
+test.describe("estatísticas (Umami)", () => {
+  const eventos = (page) => page.evaluate(() => window.eventosUmami || []);
+  const nomes = async (page) => (await eventos(page)).map((e) => e.nome);
+
+  for (const pagina of ["/", "/404.html"]) {
+    test(`o script do Umami em ${pagina}: sem travar a página, só no domínio do site e respeitando o não rastrear`, async ({ page }) => {
+      await page.goto(pagina);
+      const script = page.locator('script[src="https://cloud.umami.is/script.js"]');
+      await expect(script).toHaveCount(1);
+      await expect(script).toHaveAttribute("data-website-id", /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+      // Rodar localmente ou nos testes não conta visita.
+      await expect(script).toHaveAttribute("data-domains", "pedrinholeda.github.io");
+      await expect(script).toHaveAttribute("data-do-not-track", "true");
+      // async: um Umami lento ou bloqueado não segura o resto do site.
+      expect(await script.evaluate((s) => s.async)).toBe(true);
+    });
+  }
+
+  test("conta cliques no Fale Comigo, em Ver experiências, nas lojas e nas redes", async ({ page }) => {
+    // Só o evento interessa: nenhum clique sai da página.
+    await page.evaluate(() => window.addEventListener("click", (e) => e.preventDefault(), true));
+    const clicar = (seletor) =>
+      page.locator(seletor).first().evaluate((el) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
+    await clicar(".cta");
+    await clicar(".cta-secondary");
+    await clicar('a[href*="apps.apple.com/br/app/livelo"]');
+    await clicar('a[href*="play.google.com"][href*="natura"]');
+    await clicar('a[href*="linkedin.com"]');
+    await clicar('a[href*="github.com/pedrinholeda"]');
+    expect(await eventos(page)).toEqual([
+      { nome: "fale-comigo" },
+      { nome: "ver-experiencias" },
+      { nome: "loja", dados: { app: "Livelo", loja: "App Store" } },
+      { nome: "loja", dados: { app: "Natura", loja: "Google Play" } },
+      { nome: "rede", dados: { rede: "linkedin" } },
+      { nome: "rede", dados: { rede: "github" } },
+    ].map((e) => (e.dados ? e : { nome: e.nome, dados: undefined })));
+  });
+
+  test("conta troca de tema e de idioma", async ({ page }) => {
+    await ajuste(page, "#tema-toggle");
+    await ajuste(page, "#lang-toggle");
+    await expect.poll(() => eventos(page)).toEqual([
+      { nome: "tema", dados: { para: "escuro" } },
+      { nome: "idioma", dados: { para: "en" } },
+    ]);
+  });
+
+  test("conta os easter eggs achados", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!window.asciiHero.caixa)).toBe(true);
+    const logo = page.locator(".header .logo a");
+    for (let i = 0; i < 5; i++) await logo.click();
+    await page.evaluate(() => document.querySelector("#inicio").dispatchEvent(new CustomEvent("caneca-segurada", { bubbles: true })));
+    await page.locator(".cracha").click();
+    const achados = async () => (await eventos(page)).filter((e) => e.nome === "easter-egg").map((e) => e.dados.qual);
+    await expect.poll(achados).toEqual(["cafe-derramado", "segurar-caneca", "cracha"]);
+  });
+
+  test("conta o formulário enviado, sem mandar o que a pessoa escreveu", async ({ page }) => {
+    await page.route("https://formspree.io/**", (rota) => rota.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+    await page.locator("#contactForm [name=nome]").fill("Pessoa");
+    await page.locator("#contactForm [type=email]").fill("pessoa@exemplo.com");
+    await page.locator("#contactForm textarea").fill("Oi");
+    await page.locator("#submitBtn").click();
+    await expect.poll(() => nomes(page)).toContain("formulario-enviado");
+    expect(JSON.stringify(await eventos(page))).not.toMatch(/Pessoa|pessoa@exemplo|Oi/);
+  });
+
+  test("evento antes de o Umami carregar não se perde", async ({ page }) => {
+    let liberar;
+    await page.unroute(UMAMI);
+    await page.route(UMAMI, async (rota) => {
+      await new Promise((r) => (liberar = r));
+      await dubleUmami(rota);
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator(".cta").first().evaluate((el) => {
+      el.addEventListener("click", (e) => e.preventDefault());
+      el.click();
+    });
+    expect(await eventos(page)).toEqual([]);
+    await expect.poll(() => typeof liberar).toBe("function");
+    liberar();
+    await expect.poll(() => nomes(page)).toEqual(["fale-comigo"]);
+  });
 });
