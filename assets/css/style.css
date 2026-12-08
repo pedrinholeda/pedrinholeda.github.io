@@ -2705,6 +2705,13 @@ button:active {
   clip-path: inset(0 0 0 0);
 }
 
+/* Cada célula do fio: fundo cor de café e uma letra, como no topo. */
+.cafe-escorrido > span {
+  display: block;
+  white-space: pre;
+  text-align: left;
+}
+
 /* A marca "pinga" no lugar: cresce um pouco e assenta. */
 .cafe-mancha {
   opacity: 0;

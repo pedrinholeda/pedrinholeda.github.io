@@ -998,21 +998,20 @@
       ctx.fillStyle = solido && cor === tinta ? letra : cor;
       ctx.fillText(ch, x, y);
     }
-    if (figuraNome === "derramada") desenharFiletes(tonsCafe, tc);
+    if (figuraNome === "derramada") desenharFiletes(tonsCafe, letraClara, tc);
     ctx.globalAlpha = 1;
   }
 
   // ---------- Café que escorre ----------
   // Três filetes nascem na beira da frente da poça, um depois do outro, e
-  // descem até a base do topo: fio fino de café escuro que ondula de leve,
-  // afina logo depois de sair da poça e leva uma gota com brilho na ponta.
-  // Na base do topo, o resto da página (easterEggs.js) os continua, com a
-  // mesma cor e largura, e espalha manchas de café.
+  // descem até a base do topo. São feitos das mesmas células da caneca e da
+  // poça: uma coluna de fundo cor de café, com letras claras que descem
+  // (o líquido correndo) e uma gota "o" na ponta enquanto cai. Na base do
+  // topo, o resto da página (easterEggs.js) os continua no mesmo grid, com as
+  // mesmas cores, e espalha marcas de caneca.
   const FILETES = [-0.42, 0.04, 0.34]; // onde, ao longo da poça (fração do raio)
-  const LARGURAS = [3.4, 2.4, 2.9]; // px no começo do fio
-  const FINO = 0.7; // quanto do começo sobra depois de afinar
+  const CORRE = ["|", ":", "|", "'", "|", "."]; // letras que descem pelo fio
   let cafeAvisado = false;
-  const ondula = (y, i) => Math.sin(y * 0.045 + i * 1.7) * 1.2;
   const sobe = (k) => 1 - Math.pow(1 - k, 2.2); // corre rápido e desacelera
 
   // Onde a beira da frente da poça cheia cruza x (no mundo).
@@ -1026,64 +1025,70 @@
     return FILETES.map((f, i) => {
       const x = POCA.x + f * POCA.raio;
       const inicio = paraTela(x, 0, beiraDaPoca(x) + 0.03);
+      const c = Math.floor(inicio.x / celW);
       const k = Math.max(0, Math.min(1, (t - 1.2 - i * 0.35) / 1.6));
       const y1 = inicio.y + (altura - inicio.y) * sobe(k);
-      return { i, x: inicio.x, y0: inicio.y, y1, largura: LARGURAS[i], chegou: k >= 1 };
+      return { i, c, x: (c + 0.5) * celW, y0: inicio.y, y1, chegou: k >= 1 };
     });
   }
 
-  const corDoFilete = (tonsCafe) => tonsCafe[Math.round(0.2 * (NIVEIS - 1))];
+  // Tons do fio: o café da poça, um pouco mais claro na gota. A linha muda o
+  // tom de leve, como o líquido mais grosso ou mais fino.
+  const nivelDoFio = (l, i) => 0.16 + 0.05 * Math.sin(l * 1.3 + i * 2.1);
+  const corDoFio = (tonsCafe, nivel) => tonsCafe[Math.round(Math.max(0, Math.min(1, nivel)) * (NIVEIS - 1))];
+  const letraDoFio = (l, i, t) => CORRE[(((l - Math.floor(t * 7) + i * 2) % CORRE.length) + CORRE.length) % CORRE.length];
 
-  function desenharFiletes(tonsCafe, t) {
-    const corpo = corDoFilete(tonsCafe);
-    const brilho = tonsCafe[Math.round(0.85 * (NIVEIS - 1))];
-    ctx.globalAlpha = estreito ? 0.6 : 0.95;
+  function desenharFiletes(tonsCafe, letraClara, t) {
+    const forca = estreito ? 0.6 : 1;
     for (const f of filetes(t)) {
       if (f.y1 <= f.y0 + 1) continue;
-      // Largura: cheia ao sair da poça, afina nos primeiros 40 px.
-      const larg = (y) => f.largura * (1 - (1 - FINO) * Math.min(1, (y - f.y0) / 40));
-      const passos = Math.max(2, Math.ceil((f.y1 - f.y0) / 5));
-      ctx.fillStyle = corpo;
-      ctx.beginPath();
-      for (let s = 0; s <= passos; s++) {
-        const y = f.y0 + ((f.y1 - f.y0) * s) / passos;
-        const x = f.x + ondula(y, f.i) - larg(y) / 2;
-        if (s) ctx.lineTo(x, y);
-        else ctx.moveTo(x, y - 3);
+      const x = f.c * celW;
+      // Começa duas linhas acima, dentro da poça: sem fresta entre os dois.
+      const l0 = Math.floor(f.y0 / celH) - 2;
+      const l1 = Math.floor((f.y1 - 0.01) / celH);
+      for (let l = l0; l <= l1; l++) {
+        const ponta = l === l1 && !f.chegou;
+        // Ao sair da poça o fio é mais largo: células meio cobertas dos lados.
+        if (l - l0 >= 1 && l - l0 <= 2) {
+          ctx.globalAlpha = forca * (l - l0 === 1 ? 0.55 : 0.3);
+          ctx.fillStyle = corDoFio(tonsCafe, nivelDoFio(l, f.i));
+          ctx.fillRect(x - celW, l * celH, celW, celH);
+          ctx.fillRect(x + celW, l * celH, celW, celH);
+        }
+        // A gota é meio transparente: fica redonda, não um bloco.
+        ctx.globalAlpha = forca * (ponta ? 0.75 : 1);
+        ctx.fillStyle = corDoFio(tonsCafe, ponta ? 0.3 : nivelDoFio(l, f.i));
+        ctx.fillRect(x - 0.25, l * celH - 0.25, celW + 0.5, celH + 0.5);
+        ctx.globalAlpha = forca * (ponta ? 0.7 : 0.38);
+        ctx.fillStyle = letraClara;
+        ctx.fillText(ponta ? "o" : letraDoFio(l, f.i, calmo.matches ? 0 : t), x, l * celH);
       }
-      for (let s = passos; s >= 0; s--) {
-        const y = f.y0 + ((f.y1 - f.y0) * s) / passos;
-        ctx.lineTo(f.x + ondula(y, f.i) + larg(y) / 2, s ? y : y - 3);
-      }
-      ctx.closePath();
-      ctx.fill();
-      if (f.chegou) continue;
-      // Gota na ponta, mais larga que o fio, com um brilho.
-      const xp = f.x + ondula(f.y1, f.i);
-      ctx.beginPath();
-      ctx.ellipse(xp, f.y1, f.largura * 0.95, f.largura * 1.25, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = brilho;
-      ctx.globalAlpha *= 0.7;
-      ctx.beginPath();
-      ctx.ellipse(xp - f.largura * 0.35, f.y1 - f.largura * 0.45, f.largura * 0.22, f.largura * 0.3, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = estreito ? 0.6 : 0.95;
     }
   }
 
-  // Avisa a página onde os filetes saem do topo, em px do documento, com a
-  // largura e a cor com que chegam lá.
+  // Avisa a página onde os filetes saem do topo, em px do documento, com o
+  // grid (célula e fonte) e as cores, para ela continuar igual.
   function avisarCafe() {
     cafeAvisado = true;
     const r = canvas.getBoundingClientRect();
-    const cor = corDoFilete(cores().tonsCafe);
+    const { tonsCafe, letraClara } = cores();
     const pontos = filetes(tempoFigura()).map((f) => ({
-      x: r.left + window.scrollX + f.x + ondula(altura, f.i),
+      x: r.left + window.scrollX + f.c * celW,
       y: r.top + window.scrollY + altura,
-      largura: f.largura * FINO,
+      i: f.i,
     }));
-    document.dispatchEvent(new CustomEvent("cafe-derramado", { detail: { pontos, cor } }));
+    const tons = Array.from({ length: 24 }, (_, l) => corDoFio(tonsCafe, nivelDoFio(l, 0)));
+    document.dispatchEvent(new CustomEvent("cafe-derramado", {
+      detail: {
+        pontos,
+        celula: { w: celW, h: celH, fonte },
+        tons,
+        ponta: corDoFio(tonsCafe, 0.3),
+        letra: letraClara,
+        forca: estreito ? 0.6 : 1,
+        cor: corDoFio(tonsCafe, 0.16),
+      },
+    }));
   }
 
   function passo(agora) {
@@ -1423,9 +1428,8 @@
       if (figuraNome !== "derramada") return [];
       const r = canvas.getBoundingClientRect();
       return filetes(tempoFigura()).map((f) => ({
-        x: r.left + f.x + ondula(f.y1, f.i), // meio do fio onde ele está agora
+        x: r.left + f.x, // meio da coluna do fio
         y: r.top + f.y1,
-        largura: f.largura * FINO,
         chegou: f.chegou,
       }));
     },

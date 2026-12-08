@@ -51,7 +51,7 @@
 
   // ---------- Café espalhado pelo site ----------
   // Quando os filetes da caneca derramada chegam à base do topo (asciiHero.js
-  // avisa com "cafe-derramado", com onde, a largura e a cor de cada um), eles
+  // avisa com "cafe-derramado", com onde cada um sai, o grid e as cores), eles
   // continuam descendo pela página até pingar. As seções ganham marcas de
   // caneca de verdade (anel mais escuro na borda, miolo aguado, contorno
   // irregular), sempre em espaço vazio, nunca por cima de texto, e que
@@ -63,33 +63,35 @@
   let vigia = null;
   let marcas = 0; // para ids únicos dos filtros
 
-  // Continuação de um filete: fio que ondula de leve, afina e termina numa
-  // gota com brilho. Desenhado num SVG com a altura do comprimento.
-  function filete(p, comprimento, cor, i) {
-    const w = Math.max(1.6, p.largura);
-    const margem = 10;
-    const ondula = (y) => Math.sin(y * 0.045 + i * 2.3) * 1.2 * Math.min(1, y / 30);
-    const fimFio = comprimento - 10;
-    const esq = [];
-    const dir = [];
-    for (let y = 0; y <= fimFio; y += 5) {
-      const larg = w * (1 - 0.35 * (y / fimFio)); // afina até a gota
-      esq.push(`${(margem + ondula(y) - larg / 2).toFixed(1)},${y}`);
-      dir.unshift(`${(margem + ondula(y) + larg / 2).toFixed(1)},${y}`);
+  // Continuação de um filete: a mesma coluna de células do topo (largura,
+  // altura, fonte e tons iguais), com as letras do líquido descendo e a gota
+  // "o" na última célula.
+  const CORRE = ["|", ":", "|", "'", "|", "."];
+  function filete(p, linhas, estilo) {
+    const { celula, tons, ponta, letra, forca } = estilo;
+    const fio = document.createElement("div");
+    fio.className = "cafe-escorrido";
+    fio.style.left = `${p.x}px`;
+    fio.style.top = `${p.y}px`;
+    fio.style.width = `${celula.w}px`;
+    fio.style.font = `600 ${celula.fonte}px "JetBrains Mono", ui-monospace, monospace`;
+    fio.style.lineHeight = `${celula.h}px`;
+    fio.style.opacity = forca;
+    fio.style.setProperty("--duracao", `${((linhas * celula.h) / 120).toFixed(2)}s`);
+    for (let l = 0; l < linhas; l++) {
+      const gota = l === linhas - 1;
+      const c = document.createElement("span");
+      c.style.height = `${celula.h}px`;
+      c.style.background = gota ? ponta : tons[(l + p.i * 5) % tons.length];
+      c.style.color = letra;
+      if (gota) c.style.opacity = 0.75; // como no topo: redonda, não um bloco
+      const ch = document.createElement("span");
+      ch.textContent = gota ? "o" : CORRE[(l + p.i * 2) % CORRE.length];
+      ch.style.opacity = gota ? 0.7 : 0.38;
+      c.append(ch);
+      fio.append(c);
     }
-    const xg = margem + ondula(fimFio);
-    const svg = document.createElementNS(SVG, "svg");
-    svg.setAttribute("class", "cafe-escorrido");
-    svg.setAttribute("width", margem * 2);
-    svg.setAttribute("height", comprimento + 8);
-    svg.style.left = `${p.x - margem}px`;
-    svg.style.top = `${p.y}px`;
-    svg.style.setProperty("--duracao", `${(comprimento / 120).toFixed(2)}s`);
-    svg.innerHTML =
-      `<polygon points="${esq.join(" ")} ${dir.join(" ")}" fill="${cor}"/>` +
-      `<ellipse cx="${xg.toFixed(1)}" cy="${fimFio + 2}" rx="${(w * 1.3).toFixed(1)}" ry="${(w * 1.7).toFixed(1)}" fill="${cor}"/>` +
-      `<ellipse cx="${(xg - w * 0.45).toFixed(1)}" cy="${(fimFio + 2 - w * 0.6).toFixed(1)}" rx="${(w * 0.3).toFixed(1)}" ry="${(w * 0.42).toFixed(1)}" fill="#fff" opacity="0.35"/>`;
-    return svg;
+    return fio;
   }
 
   // Marca de caneca: miolo aguado, anel mais escuro onde o café secou, um
@@ -168,15 +170,15 @@
     return null;
   }
 
-  function espalharCafe({ pontos = [], cor = "var(--cafe)" } = {}) {
+  function espalharCafe({ pontos = [], ...estilo } = {}) {
     if (espalhado) return; // já tem café pela página: não empilha outro
     espalhado = document.createElement("div");
     espalhado.className = "cafe-espalhado";
     espalhado.setAttribute("aria-hidden", "true");
     espalhado.style.height = `${document.documentElement.scrollHeight}px`;
-    // Filetes: descem da base do topo, cada um com o seu comprimento.
-    for (const [i, p] of pontos.entries()) {
-      espalhado.append(filete(p, 80 + ((i * 2) % 3) * 55 + Math.random() * 50, cor, i));
+    // Filetes: descem da base do topo, cada um com o seu comprimento (em células).
+    for (const [i, p] of estilo.celula ? pontos.entries() : []) {
+      espalhado.append(filete(p, 6 + ((i * 2) % 3) * 4 + Math.floor(Math.random() * 4), estilo));
     }
     // Marcas de caneca nas seções, só onde não há conteúdo.
     const largura = document.documentElement.clientWidth;
