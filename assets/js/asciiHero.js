@@ -158,9 +158,26 @@
     return [gx, ly, lz];
   }
 
-  // Poça do café derramado: cresce da boca da caneca deitada até o raio cheio.
-  const POCA = { x: -0.55, z: -0.35, raio: 0.7 };
-  const raioPoca = (t) => Math.min(POCA.raio, 0.12 + Math.max(0, t) * 0.4);
+  // Poça do café derramado. Nasce no lábio de baixo da boca da caneca deitada
+  // e se espalha numa forma irregular (sem círculo perfeito), ligada à boca
+  // por uma "língua" de café. Cresce até o tamanho cheio em ~1,4 s.
+  const POCA = { x: -0.62, z: -0.5, raio: 0.66 };
+  const LABIO = { x: -0.2, z: -0.26 }; // onde o café sai da caneca
+  const crescePoca = (t) => Math.min(1, 0.15 + Math.max(0, t) * 0.6);
+  // Distância no plano da mesa até a borda da poça (negativa dentro). Não é
+  // uma distância exata, mas a poça é fina e o raio chega de cima.
+  function pocaNoPlano(x, z, k) {
+    const dx = x - POCA.x;
+    const dz = z - POCA.z;
+    const a = Math.atan2(dz, dx);
+    const r = POCA.raio * k * (1 + 0.13 * Math.sin(3 * a + 0.7) + 0.08 * Math.sin(5 * a + 2.1) + 0.04 * Math.sin(9 * a + 0.3));
+    const blob = comp(dx, dz) - r;
+    const ax = POCA.x - LABIO.x;
+    const az = POCA.z - LABIO.z;
+    const h = Math.max(0, Math.min(1, ((x - LABIO.x) * ax + (z - LABIO.z) * az) / (ax * ax + az * az)));
+    const lingua = comp(x - LABIO.x - ax * h, z - LABIO.z - az * h) - 0.17 * Math.min(1, k * 2);
+    return Math.min(blob, lingua);
+  }
 
   const cenas = {
     caneca(x, y, z) {
@@ -184,8 +201,12 @@
       // Gira 90 graus no eixo z: o fundo vai para a direita
       const [d, mat] = canecaEm(py, -gx + 0.66, gz);
       let res = [d, mat === 2 ? 1 : mat];
-      // Poça que cresce a partir da boca
-      const poca = cilindro(x - POCA.x, y + 0.005, z - POCA.z, raioPoca(t), 0.006);
+      // O resto do café, deitado no fundo de dentro da caneca: aparece pela
+      // boca como uma lâmina de café.
+      const dentro = Math.max(cilindro(py, -gx + 0.66 - 1.05, gz, R_DENTRO - 0.01, 0.9), y - 0.12);
+      if (dentro < res[0]) res = [dentro, 5];
+      // Poça que nasce no lábio e se espalha pela mesa
+      const poca = Math.max(pocaNoPlano(x, z, crescePoca(t)), Math.abs(y + 0.004) - 0.006);
       if (poca < res[0]) res = [poca, 5];
       const p = piresEm(x, y, z);
       if (p < res[0]) res = [p, 3];
@@ -439,21 +460,28 @@
     const tinta = css.getPropertyValue("--fg").trim() || "#f6f6f6";
     const fundo = css.getPropertyValue("--bg").trim() || "#000";
     const claro = document.documentElement.dataset.tema === "claro";
-    const chave = `${tinta}|${fundo}|${claro}`;
+    const cafe = css.getPropertyValue("--cafe").trim() || "#a0673f";
+    const chave = `${tinta}|${fundo}|${claro}|${cafe}`;
     if (paleta.chave !== chave) {
-      const escura = rgb(claro ? tinta : fundo);
-      const clara = rgb(claro ? fundo : tinta);
-      const tons = [];
-      for (let i = 0; i < NIVEIS; i++) {
-        const k = i / (NIVEIS - 1);
-        tons.push(`rgb(${escura.map((v, j) => Math.round(v + (clara[j] - v) * k)).join(",")})`);
-      }
+      const degrade = (de, ate) =>
+        Array.from({ length: NIVEIS }, (_, i) => {
+          const k = i / (NIVEIS - 1);
+          return `rgb(${de.map((v, j) => Math.round(v + (ate[j] - v) * k)).join(",")})`;
+        });
+      const tons = degrade(rgb(claro ? tinta : fundo), rgb(claro ? fundo : tinta));
+      // Café: do fundo da xícara, quase preto, à crema clara da borda.
+      const base = rgb(cafe);
+      const tonsCafe = degrade(
+        base.map((v) => v * 0.28),
+        base.map((v, j) => v + ([240, 214, 176][j] - v) * 0.6),
+      );
       // Letra escura por cima do tom: some na sombra e marca a luz.
-      paleta = { chave, tons, letra: claro ? "#161616" : "#0e0f13", letraClara: tons[NIVEIS - 1] };
+      paleta = { chave, tons, tonsCafe, letra: claro ? "#161616" : "#0e0f13", letraClara: tons[NIVEIS - 1] };
     }
     return {
       tinta,
-      cafe: css.getPropertyValue("--cafe").trim() || "#a0673f",
+      cafe,
+      tonsCafe: paleta.tonsCafe,
       destaque: css.getPropertyValue("--destaque-texto").trim() || "#ff4f5e",
       claro,
       tons: paleta.tons,
@@ -773,7 +801,7 @@
   }
 
   function desenhar() {
-    const { tinta, cafe, destaque, claro, tons, letra, letraClara } = cores();
+    const { tinta, tonsCafe, destaque, claro, tons, letra, letraClara } = cores();
     ctx.clearRect(0, 0, largura, altura);
     ctx.font = `600 ${fonte}px "JetBrains Mono", ui-monospace, monospace`;
 
@@ -897,12 +925,31 @@
         // correndo pelas bordas arredondadas.
         b = 0.02 + difusa * 0.62 + brilho * 0.9;
       } else if (k.mat === 5) {
-        // Café na mesa: marrom, com ondinhas claras correndo devagar.
-        const onda = Math.sin(k.x * 14 + k.z * 9 - tc * 3);
-        corFundo = cafe;
-        ch = onda > 0.7 ? "~" : onda > 0.35 ? "-" : " ";
-        alfa = ch === " " ? 0 : 0.3 + difusa * 0.35;
+        // Café: escuro no miolo, crema clara na borda, um reflexo da luz que
+        // passeia por cima e ondinhas saindo da boca da caneca. Dentro da
+        // caneca, só o café escuro.
+        const naMesa = k.y < 0.02;
+        const fundo = naMesa ? Math.min(1, -pocaNoPlano(k.x, k.z, crescePoca(tc)) / 0.22) : 1;
+        let nivel = naMesa ? 0.62 - Math.max(0, fundo) * 0.44 : 0.12;
+        const rx = (k.x - (POCA.x + 0.1 + luz[0] * 0.2)) / 0.3;
+        const rz = (k.z - (POCA.z + 0.18)) / 0.09;
+        const reflexo = naMesa ? Math.max(0, 1 - rx * rx - rz * rz) : 0;
+        nivel += reflexo * 0.42;
+        corFundo = tonsCafe[Math.round(Math.max(0, Math.min(1, nivel)) * (NIVEIS - 1))];
+        const onda = Math.sin(comp(k.x - LABIO.x, k.z - LABIO.z) * 22 - tc * 3.2);
         cor = letraClara;
+        ch = " ";
+        alfa = 0;
+        if (reflexo > 0.3) {
+          ch = reflexo > 0.7 ? "=" : "~";
+          alfa = 0.3 + reflexo * 0.45;
+        } else if (naMesa && fundo > 0.3 && onda > 0.85) {
+          ch = "~";
+          alfa = 0.16;
+        } else if (naMesa && fundo < 0.18) {
+          ch = "."; // crema na borda
+          alfa = 0.3;
+        }
       }
 
       // Fundo pintado com o tom da luz. No contorno, o fundo acompanha quanto
@@ -951,51 +998,92 @@
       ctx.fillStyle = solido && cor === tinta ? letra : cor;
       ctx.fillText(ch, x, y);
     }
-    if (figuraNome === "derramada") desenharFiletes(cafe, tc);
+    if (figuraNome === "derramada") desenharFiletes(tonsCafe, tc);
     ctx.globalAlpha = 1;
   }
 
   // ---------- Café que escorre ----------
   // Três filetes nascem na beira da frente da poça, um depois do outro, e
-  // descem até a base do topo. Lá o resto da página (easterEggs.js) os
-  // continua e espalha manchas de café.
-  const FILETES = [-0.45, -0.05, 0.3];
-  const FILETE = "#8%#S8"; // corpo do filete, o mesmo do easterEggs.js
+  // descem até a base do topo: fio fino de café escuro que ondula de leve,
+  // afina logo depois de sair da poça e leva uma gota com brilho na ponta.
+  // Na base do topo, o resto da página (easterEggs.js) os continua, com a
+  // mesma cor e largura, e espalha manchas de café.
+  const FILETES = [-0.42, 0.04, 0.34]; // onde, ao longo da poça (fração do raio)
+  const LARGURAS = [3.4, 2.4, 2.9]; // px no começo do fio
+  const FINO = 0.7; // quanto do começo sobra depois de afinar
   let cafeAvisado = false;
+  const ondula = (y, i) => Math.sin(y * 0.045 + i * 1.7) * 1.2;
+  const sobe = (k) => 1 - Math.pow(1 - k, 2.2); // corre rápido e desacelera
+
+  // Onde a beira da frente da poça cheia cruza x (no mundo).
+  function beiraDaPoca(x) {
+    let z = POCA.z;
+    while (z > POCA.z - 1.5 && pocaNoPlano(x, z, 1) < 0) z -= 0.01;
+    return z;
+  }
+
   function filetes(t) {
     return FILETES.map((f, i) => {
-      const dx = f * POCA.raio;
-      const inicio = paraTela(POCA.x + dx, 0, POCA.z - Math.sqrt(POCA.raio * POCA.raio - dx * dx));
-      const comprimento = Math.max(0, t - 1.5 - i * 0.3) * escala * 1.6;
-      const y1 = Math.min(altura, inicio.y + comprimento);
-      return { x: Math.floor(inicio.x / celW) * celW, y0: inicio.y, y1, chegou: y1 >= altura - 1 };
+      const x = POCA.x + f * POCA.raio;
+      const inicio = paraTela(x, 0, beiraDaPoca(x) + 0.03);
+      const k = Math.max(0, Math.min(1, (t - 1.2 - i * 0.35) / 1.6));
+      const y1 = inicio.y + (altura - inicio.y) * sobe(k);
+      return { i, x: inicio.x, y0: inicio.y, y1, largura: LARGURAS[i], chegou: k >= 1 };
     });
   }
 
-  function desenharFiletes(cafe, t) {
-    ctx.fillStyle = cafe;
-    ctx.globalAlpha = estreito ? 0.55 : 0.9;
+  const corDoFilete = (tonsCafe) => tonsCafe[Math.round(0.2 * (NIVEIS - 1))];
+
+  function desenharFiletes(tonsCafe, t) {
+    const corpo = corDoFilete(tonsCafe);
+    const brilho = tonsCafe[Math.round(0.85 * (NIVEIS - 1))];
+    ctx.globalAlpha = estreito ? 0.6 : 0.95;
     for (const f of filetes(t)) {
-      const c0 = Math.round(f.x / celW);
-      if (c0 < 0 || c0 >= colunas - 1 || f.y1 <= f.y0) continue;
-      const l1 = Math.min(linhas - 1, Math.floor(f.y1 / celH));
-      for (let l = Math.floor(f.y0 / celH); l <= l1; l++) {
-        // Dois caracteres de largura, densos como café; gota na ponta.
-        const ponta = l === l1 && !f.chegou;
-        for (let c = c0; c < c0 + 2; c++) {
-          if (ocupado[l * colunas + c]) continue; // por baixo da poça e do pires
-          ctx.fillText(ponta ? "@" : FILETE[(l * 3 + c) % FILETE.length], c * celW, l * celH);
-        }
+      if (f.y1 <= f.y0 + 1) continue;
+      // Largura: cheia ao sair da poça, afina nos primeiros 40 px.
+      const larg = (y) => f.largura * (1 - (1 - FINO) * Math.min(1, (y - f.y0) / 40));
+      const passos = Math.max(2, Math.ceil((f.y1 - f.y0) / 5));
+      ctx.fillStyle = corpo;
+      ctx.beginPath();
+      for (let s = 0; s <= passos; s++) {
+        const y = f.y0 + ((f.y1 - f.y0) * s) / passos;
+        const x = f.x + ondula(y, f.i) - larg(y) / 2;
+        if (s) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y - 3);
       }
+      for (let s = passos; s >= 0; s--) {
+        const y = f.y0 + ((f.y1 - f.y0) * s) / passos;
+        ctx.lineTo(f.x + ondula(y, f.i) + larg(y) / 2, s ? y : y - 3);
+      }
+      ctx.closePath();
+      ctx.fill();
+      if (f.chegou) continue;
+      // Gota na ponta, mais larga que o fio, com um brilho.
+      const xp = f.x + ondula(f.y1, f.i);
+      ctx.beginPath();
+      ctx.ellipse(xp, f.y1, f.largura * 0.95, f.largura * 1.25, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = brilho;
+      ctx.globalAlpha *= 0.7;
+      ctx.beginPath();
+      ctx.ellipse(xp - f.largura * 0.35, f.y1 - f.largura * 0.45, f.largura * 0.22, f.largura * 0.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = estreito ? 0.6 : 0.95;
     }
   }
 
-  // Avisa a página onde os filetes saem do topo, em px do documento.
+  // Avisa a página onde os filetes saem do topo, em px do documento, com a
+  // largura e a cor com que chegam lá.
   function avisarCafe() {
     cafeAvisado = true;
     const r = canvas.getBoundingClientRect();
-    const pontos = filetes(tempoFigura()).map((f) => ({ x: r.left + window.scrollX + f.x, y: r.top + window.scrollY + altura }));
-    document.dispatchEvent(new CustomEvent("cafe-derramado", { detail: { pontos } }));
+    const cor = corDoFilete(cores().tonsCafe);
+    const pontos = filetes(tempoFigura()).map((f) => ({
+      x: r.left + window.scrollX + f.x + ondula(altura, f.i),
+      y: r.top + window.scrollY + altura,
+      largura: f.largura * FINO,
+    }));
+    document.dispatchEvent(new CustomEvent("cafe-derramado", { detail: { pontos, cor } }));
   }
 
   function passo(agora) {
@@ -1334,7 +1422,12 @@
     get filetes() {
       if (figuraNome !== "derramada") return [];
       const r = canvas.getBoundingClientRect();
-      return filetes(tempoFigura()).map((f) => ({ x: r.left + f.x, y: r.top + f.y1, chegou: f.chegou }));
+      return filetes(tempoFigura()).map((f) => ({
+        x: r.left + f.x + ondula(f.y1, f.i), // meio do fio onde ele está agora
+        y: r.top + f.y1,
+        largura: f.largura * FINO,
+        chegou: f.chegou,
+      }));
     },
   };
 })();
