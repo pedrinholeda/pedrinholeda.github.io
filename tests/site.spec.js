@@ -908,13 +908,52 @@ test.describe("easter eggs", () => {
     expect(filetes.every((f) => f.chegou)).toBe(true);
     for (const [i, f] of filetes.entries()) {
       const caixa = await escorridos.nth(i).boundingBox();
-      expect(Math.abs(caixa.x - f.x), "filete emenda na mesma coluna").toBeLessThan(2);
+      // O SVG do filete tem 20px de largura, com o fio no meio.
+      expect(Math.abs(caixa.x + caixa.width / 2 - f.x), "filete emenda na mesma coluna").toBeLessThan(2);
       expect(Math.abs(caixa.y - f.y), "filete começa onde o do topo termina").toBeLessThan(2);
     }
-    // Uma marca de caneca por seção e no rodapé, sem alargar a página.
+    // No máximo uma marca de caneca por seção e no rodapé, sem alargar a página.
     const secoes = await page.locator("main ~ section[id], #footer").count();
-    await expect(cafe.locator(".cafe-mancha")).toHaveCount(secoes);
+    const manchas = await cafe.locator(".cafe-mancha").count();
+    expect(manchas).toBeGreaterThan(0);
+    expect(manchas).toBeLessThanOrEqual(secoes);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+
+  test("as marcas de café nunca ficam por cima de texto, botão ou foto", async ({ page }) => {
+    await derramarPeloLogo(page);
+    await expect(page.locator(".cafe-mancha").first()).toHaveCount(1, { timeout: 10000 });
+    const sobrepostos = await page.evaluate(() => {
+      // Onde o elemento fica depois de entrar (sem o transform da animação).
+      const caixa = (el) => {
+        let x = 0;
+        let y = 0;
+        for (let p = el; p; p = p.offsetParent) {
+          x += p.offsetLeft;
+          y += p.offsetTop;
+        }
+        return { x0: x, x1: x + el.offsetWidth, y0: y, y1: y + el.offsetHeight, w: el.offsetWidth, h: el.offsetHeight };
+      };
+      // O carrossel conta inteiro (os apps dentro dele passam rolando).
+      const conteudo = [...document.querySelectorAll("main ~ section[id], #footer")]
+        .flatMap((s) => [...s.querySelectorAll("h1, h2, h3, h4, p, li, a, button, label, input, textarea, img, .cracha, .apps-carrossel")])
+        .filter((el) => el instanceof HTMLElement && !el.parentElement.closest(".apps-carrossel"))
+        .map((el) => ({ el, c: caixa(el) }))
+        .filter(({ c }) => c.w && c.h);
+      const achados = [];
+      for (const m of document.querySelectorAll(".cafe-mancha")) {
+        // Caixa sem o giro (o giro só alarga o quadrado, não o círculo).
+        const base = m.parentElement.getBoundingClientRect();
+        const [x, y, t] = [parseFloat(m.style.left), parseFloat(m.style.top), Number(m.getAttribute("width"))];
+        const c = { x0: base.left + x, x1: base.left + x + t, y0: base.top + scrollY + y, y1: base.top + scrollY + y + t };
+        for (const o of conteudo) {
+          const toca = c.x0 < o.c.x1 && c.x1 > o.c.x0 && c.y0 < o.c.y1 && c.y1 > o.c.y0;
+          if (toca) achados.push(o.el.tagName + "." + o.el.className);
+        }
+      }
+      return achados;
+    });
+    expect(sobrepostos).toEqual([]);
   });
 
   test("as marcas de café aparecem conforme a página rola", async ({ page }) => {
@@ -945,9 +984,10 @@ test.describe("easter eggs", () => {
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!window.asciiHero.caixa)).toBe(true);
     await derramarPeloLogo(page);
-    const secoes = await page.locator("main ~ section[id], #footer").count();
-    await expect(page.locator(".cafe-mancha.visivel")).toHaveCount(secoes);
     await expect(page.locator(".cafe-escorrido.correndo")).toHaveCount(3);
+    const manchas = await page.locator(".cafe-mancha").count();
+    expect(manchas).toBeGreaterThan(0);
+    await expect(page.locator(".cafe-mancha.visivel")).toHaveCount(manchas);
   });
 
   test("também vale com reduzir movimento", async ({ page }) => {

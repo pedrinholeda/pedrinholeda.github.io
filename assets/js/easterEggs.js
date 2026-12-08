@@ -51,57 +51,124 @@
 
   // ---------- Café espalhado pelo site ----------
   // Quando os filetes da caneca derramada chegam à base do topo (asciiHero.js
-  // avisa com "cafe-derramado"), eles continuam descendo pela página, e cada
-  // seção ganha uma marca de caneca num canto, que aparece quando entra na
-  // tela. Fica até recarregar ou até segurar a caneca de novo, mesmo que
-  // alguém traga outro café.
+  // avisa com "cafe-derramado", com onde, a largura e a cor de cada um), eles
+  // continuam descendo pela página até pingar. As seções ganham marcas de
+  // caneca de verdade (anel mais escuro na borda, miolo aguado, contorno
+  // irregular), sempre em espaço vazio, nunca por cima de texto, e que
+  // aparecem quando entram na tela. Fica até recarregar ou até segurar a
+  // caneca de novo, mesmo que alguém traga outro café.
   const calmo = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const SVG = "http://www.w3.org/2000/svg";
   let espalhado = null;
   let vigia = null;
+  let marcas = 0; // para ids únicos dos filtros
 
-  // Uma marca de caneca em caracteres: anel falhado, mais grosso de um lado,
-  // e uns respingos em volta. Células são mais altas que largas: o anel
-  // leva mais colunas que linhas para sair redondo.
-  function marcaDeCaneca(raio) {
-    const linhas = raio * 2 + 3;
-    const colunas = Math.round(raio * 3.7) + 4;
-    const meioL = (linhas - 1) / 2;
-    const meioC = (colunas - 1) / 2;
-    const falha = Math.random() * Math.PI * 2;
-    const saida = [];
-    for (let l = 0; l < linhas; l++) {
-      let linha = "";
-      for (let c = 0; c < colunas; c++) {
-        const dx = (c - meioC) / 1.85;
-        const dy = l - meioL;
-        const d = Math.hypot(dx, dy);
-        const ang = Math.atan2(dy, dx);
-        const grosso = 0.5 + 0.35 * Math.cos(ang - falha - Math.PI);
-        const noAnel = Math.abs(d - raio) < grosso;
-        const falhado = Math.cos(ang - falha) > 0.86;
-        if (noAnel && !falhado) linha += Math.abs(d - raio) < grosso * 0.45 ? "@" : grosso > 0.6 ? "%" : ":";
-        else if (d > raio + 1 && Math.random() < 0.025) linha += Math.random() < 0.5 ? "." : "°";
-        else linha += " ";
-      }
-      saida.push(linha.replace(/\s+$/, ""));
+  // Continuação de um filete: fio que ondula de leve, afina e termina numa
+  // gota com brilho. Desenhado num SVG com a altura do comprimento.
+  function filete(p, comprimento, cor, i) {
+    const w = Math.max(1.6, p.largura);
+    const margem = 10;
+    const ondula = (y) => Math.sin(y * 0.045 + i * 2.3) * 1.2 * Math.min(1, y / 30);
+    const fimFio = comprimento - 10;
+    const esq = [];
+    const dir = [];
+    for (let y = 0; y <= fimFio; y += 5) {
+      const larg = w * (1 - 0.35 * (y / fimFio)); // afina até a gota
+      esq.push(`${(margem + ondula(y) - larg / 2).toFixed(1)},${y}`);
+      dir.unshift(`${(margem + ondula(y) + larg / 2).toFixed(1)},${y}`);
     }
-    return saida.join("\n");
+    const xg = margem + ondula(fimFio);
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("class", "cafe-escorrido");
+    svg.setAttribute("width", margem * 2);
+    svg.setAttribute("height", comprimento + 8);
+    svg.style.left = `${p.x - margem}px`;
+    svg.style.top = `${p.y}px`;
+    svg.style.setProperty("--duracao", `${(comprimento / 120).toFixed(2)}s`);
+    svg.innerHTML =
+      `<polygon points="${esq.join(" ")} ${dir.join(" ")}" fill="${cor}"/>` +
+      `<ellipse cx="${xg.toFixed(1)}" cy="${fimFio + 2}" rx="${(w * 1.3).toFixed(1)}" ry="${(w * 1.7).toFixed(1)}" fill="${cor}"/>` +
+      `<ellipse cx="${(xg - w * 0.45).toFixed(1)}" cy="${(fimFio + 2 - w * 0.6).toFixed(1)}" rx="${(w * 0.3).toFixed(1)}" ry="${(w * 0.42).toFixed(1)}" fill="#fff" opacity="0.35"/>`;
+    return svg;
   }
 
-  // Filete de dois caracteres de largura, denso como café, que afina e
-  // termina numa gota.
-  const FILETE = "#8%#S8"; // o mesmo do asciiHero.js, para emendar sem degrau
-  function filete(comprimento) {
-    const n = Math.max(4, Math.round(comprimento / 13));
-    const corpo = Array.from({ length: n - 3 }, (_, i) => {
-      const a = FILETE[(i * 3) % FILETE.length];
-      const b = FILETE[(i * 3 + 1) % FILETE.length];
-      return i > n - 7 ? ` ${a}` : a + b; // afina perto do fim
-    });
-    return [...corpo, " :", "(@)", " '"].join("\n");
+  // Marca de caneca: miolo aguado, anel mais escuro onde o café secou, um
+  // segundo anel deslocado (a caneca foi apoiada duas vezes) e respingos. O
+  // filtro de ruído deixa a borda irregular, como em papel.
+  function marcaDeCaneca(tamanho) {
+    const id = `cafe-marca-${++marcas}`;
+    const semente = Math.floor(Math.random() * 1000);
+    const falha = Math.round(Math.random() * 360);
+    const respingos = Array.from({ length: 4 + Math.floor(Math.random() * 4) }, () => {
+      const a = Math.random() * Math.PI * 2;
+      const r = 50 + Math.random() * 9;
+      return `<circle cx="${(Math.cos(a) * r).toFixed(1)}" cy="${(Math.sin(a) * r).toFixed(1)}" r="${(0.8 + Math.random() * 1.8).toFixed(1)}" fill="currentColor" opacity="${(0.25 + Math.random() * 0.3).toFixed(2)}"/>`;
+    }).join("");
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("class", "cafe-mancha");
+    svg.setAttribute("viewBox", "-64 -64 128 128");
+    svg.setAttribute("width", tamanho);
+    svg.setAttribute("height", tamanho);
+    svg.innerHTML =
+      `<defs>` +
+      `<filter id="${id}-borda" x="-20%" y="-20%" width="140%" height="140%">` +
+      `<feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="${semente}"/>` +
+      `<feDisplacementMap in="SourceGraphic" scale="7"/>` +
+      `</filter>` +
+      `<radialGradient id="${id}-aguado">` +
+      `<stop offset="0" stop-color="currentColor" stop-opacity="0.04"/>` +
+      `<stop offset="0.7" stop-color="currentColor" stop-opacity="0.1"/>` +
+      `<stop offset="0.92" stop-color="currentColor" stop-opacity="0.32"/>` +
+      `<stop offset="1" stop-color="currentColor" stop-opacity="0"/>` +
+      `</radialGradient>` +
+      `</defs>` +
+      `<g filter="url(#${id}-borda)">` +
+      `<circle r="44" fill="url(#${id}-aguado)"/>` +
+      `<circle r="43.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-opacity="0.55" stroke-dasharray="190 12 50 22" transform="rotate(${falha})"/>` +
+      `<circle cx="3" cy="-2" r="46" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity="0.25" stroke-dasharray="80 60" transform="rotate(${falha + 120})"/>` +
+      `</g>` +
+      respingos;
+    return svg;
   }
 
-  function espalharCafe(pontos) {
+  // O que não pode ficar debaixo de uma mancha.
+  const CONTEUDO = "h1, h2, h3, h4, p, li, a, button, label, input, textarea, img, .cracha, .apps-carrossel";
+
+  // Caixa do elemento no documento sem contar transform: o conteúdo entra
+  // deslizando (AOS) e, medido no meio da animação, pareceria em outro lugar.
+  function caixaSemGiro(el) {
+    if (!(el instanceof HTMLElement)) {
+      const b = el.getBoundingClientRect();
+      return { x: b.left + window.scrollX, y: b.top + window.scrollY, w: b.width, h: b.height };
+    }
+    let x = 0;
+    let y = 0;
+    for (let p = el; p; p = p.offsetParent) {
+      x += p.offsetLeft;
+      y += p.offsetTop;
+    }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+  }
+
+  // Um lugar vazio na seção para uma mancha de tamanho t (px do documento),
+  // ou null se não sobrar espaço. Pode sair um pouco pela lateral da tela.
+  function lugarVazio(secao, t, largura) {
+    const r = secao.getBoundingClientRect();
+    const topo = r.top + window.scrollY;
+    const ocupados = [...secao.querySelectorAll(CONTEUDO)]
+      .map(caixaSemGiro)
+      .filter((b) => b.w && b.h)
+      .map((b) => ({ x0: b.x - 10, x1: b.x + b.w + 10, y0: b.y - 10, y1: b.y + b.h + 10 }));
+    for (let tentativa = 0; tentativa < 60; tentativa++) {
+      const x = -t * 0.3 + Math.random() * (largura - t * 0.4);
+      const y = topo + Math.random() * Math.max(0, r.height - t);
+      const livre = ocupados.every((o) => x + t < o.x0 || x > o.x1 || y + t < o.y0 || y > o.y1);
+      if (livre) return { x, y };
+    }
+    return null;
+  }
+
+  function espalharCafe({ pontos = [], cor = "var(--cafe)" } = {}) {
     if (espalhado) return; // já tem café pela página: não empilha outro
     espalhado = document.createElement("div");
     espalhado.className = "cafe-espalhado";
@@ -109,35 +176,19 @@
     espalhado.style.height = `${document.documentElement.scrollHeight}px`;
     // Filetes: descem da base do topo, cada um com o seu comprimento.
     for (const [i, p] of pontos.entries()) {
-      const comprimento = 90 + ((i * 97) % 3) * 70 + Math.random() * 60;
-      const el = document.createElement("pre");
-      el.className = "cafe-escorrido";
-      el.textContent = filete(comprimento);
-      el.style.left = `${p.x}px`;
-      el.style.top = `${p.y}px`;
-      el.style.setProperty("--duracao", `${(comprimento / 110).toFixed(2)}s`);
-      espalhado.append(el);
+      espalhado.append(filete(p, 80 + ((i * 2) % 3) * 55 + Math.random() * 50, cor, i));
     }
-    // Uma marca por seção, alternando os cantos, longe do meio do texto.
-    const secoes = [...document.querySelectorAll("main ~ section[id], #footer")];
+    // Marcas de caneca nas seções, só onde não há conteúdo.
     const largura = document.documentElement.clientWidth;
+    const tamanho = largura < 600 ? 104 : 150;
     const manchas = [];
-    for (const [i, secao] of secoes.entries()) {
-      const r = secao.getBoundingClientRect();
-      const mancha = document.createElement("pre");
-      mancha.className = "cafe-mancha";
-      const raio = largura < 600 ? 4 : 5 + (i % 2);
-      mancha.textContent = marcaDeCaneca(raio);
-      // Largura da marca em px (7px por coluna, como no topo): encosta no
-      // canto, com um pedaço para fora da tela.
-      const larguraMarca = (Math.round(raio * 3.7) + 4) * 7;
-      const esquerda = i % 2 === 0;
-      const x = esquerda
-        ? -larguraMarca * (0.15 + Math.random() * 0.15)
-        : largura - larguraMarca * (0.7 + Math.random() * 0.15);
-      mancha.style.left = `${Math.round(x)}px`;
-      mancha.style.top = `${Math.round(r.top + window.scrollY + r.height * (0.2 + Math.random() * 0.5))}px`;
-      mancha.style.setProperty("--giro", `${Math.round(Math.random() * 60 - 30)}deg`);
+    for (const secao of document.querySelectorAll("main ~ section[id], #footer")) {
+      const lugar = lugarVazio(secao, tamanho, largura);
+      if (!lugar) continue;
+      const mancha = marcaDeCaneca(tamanho);
+      mancha.style.left = `${Math.round(lugar.x)}px`;
+      mancha.style.top = `${Math.round(lugar.y)}px`;
+      mancha.style.setProperty("--giro", `${Math.round(Math.random() * 360)}deg`);
       espalhado.append(mancha);
       manchas.push(mancha);
     }
@@ -171,7 +222,7 @@
     setTimeout(() => indo.remove(), calmo.matches ? 0 : 600);
   }
 
-  document.addEventListener("cafe-derramado", (e) => espalharCafe(e.detail?.pontos || []));
+  document.addEventListener("cafe-derramado", (e) => espalharCafe(e.detail || {}));
   document.addEventListener("caneca-segurada", limparCafe);
 
   // ---------- Cinco cliques no logo ----------
